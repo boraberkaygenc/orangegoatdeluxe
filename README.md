@@ -5,6 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.35: What If Manager'a kolay ulaşım
+
+- **Kendi Sub deck'i:** Fon sayfasında Özet · İçerik ve İşlem · Pointer · Geçmiş'in yanına beşinci Sub deck olarak **What If** eklendi; telefonda beşi tek sırada durur.
+- **Özet'te şerit:** Fonun Özet'inde "What If Manager" şeridine dokununca doğrudan What If Sub deck'i açılır.
+- **Hisse ve döviz sayfası:** Sayfanın en üstündeki What If Manager düğmesi panele kaydırır.
+- **Her yerden:** ⋯ menüsünün ilk satırı ve Ctrl K'da `what if`; açık fon yoksa fon seçtirir, tek fon varsa onu açar.
+
 ## v2.34: Dengeleme, karşılaştırma, senaryolar, temettü, risk profili, kurum maliyeti, alarmlar
 
 - **Yeniden dengeleme bekçisi:** Fonun İçerik ve İşlem sayfasında hedef ağırlıklar; bir kalem bandın dışına çıkınca yapılacaklar listesinde uyarı ve "Şimdi dengele" ile dolu işlem girişi.

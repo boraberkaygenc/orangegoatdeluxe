@@ -379,6 +379,7 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 266. **[yapıldı v2.34]** **Risk profili anketi:** 6–8 soruluk anketle risk toleransı belirlenir; öneriler, risk bütçesi ve hedef planlayıcı buna göre ayarlanır.
 267. **[yapıldı v2.34]** **Aracı kurum maliyet karşılaştırması:** Komisyon, saklama ve döviz makası farklarıyla aynı işlemlerin hangi kurumda kaça mal olacağı.
 268. **[yapıldı v2.34]** **Fiyat alarmı merkezi:** Her hisse için fiyat, puan bandı değişimi ve haber alarmları tek listede; bildirimlerle bağlı.
+269. **[yapıldı v2.35]** **What If Manager'ı kolay bulmak (kullanıcı: mobilde bulamadım):** Fon sayfasında kendi Sub deck'i "What If" (telefonda beş sütun), fonun Özet'inde ona götüren şerit, hisse ve döviz sayfasının en üstünde atlama düğmesi, ⋯ menüsünün ilk satırı ve Ctrl K'da "what if".
 
 ## Kullanıcının ekledikleri
 (boş)

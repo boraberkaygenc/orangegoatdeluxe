@@ -6192,6 +6192,44 @@ window.__gncV234 = { rp: rpGet, rbDrift: id => rbDrift(state.packages.find(p => 
 document.head.insertAdjacentHTML('beforeend', `<style id="v234-hdr">@media (max-width:1599px){.ltb-l{display:none}header.top .tools #cmd{width:150px}header.top .tools{gap:4px}}@media (max-width:1300px){header.top .tools #cmd{width:120px}}</style>`);
 { const _ac = alCheck; alCheck = function () { const n = _ac.apply(this, arguments); const el = $('dlx-alc'); if (el && n) el.outerHTML = alHTML(); return n; }; }
 
+/* ---- v2.35 · What If Manager easier to find: its own fund Sub deck, a link strip on the fund Summary, a jump button at the top of a
+   share page, an entry in the ⋯ menu and in Ctrl K ("what if"). On a phone the fund Sub decks become five columns. ---- */
+DL_FTABS.push(['wim', ['What If', 'What If']]);
+DL_FTAB_OF['dlx-wim'] = 'wim'; DL_FTAB_OF['wim-strip'] = 'ov';
+FT_ICONS.wim = 'M3 13.5V9a4 4 0 0 1 4-4h6M10.5 2.5 13 5l-2.5 2.5M3 13.5h4.5';
+function wimScroll() { setTimeout(() => { const p = $('dlx-wim'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); }
+function wimOpenFund(id) { if (!state.sheet || state.sheet.type !== 'pkg' || state.sheet.id !== id) openSheet({ type: 'pkg', id }); state.dlxFTab = 'wim'; try { dlApplyFtabs(); } catch (e) { } const sh = $('sheet'); if (sh) sh.scrollTop = 0; }
+function wimGo() { const w = state.sheet;
+  if (w && w.type === 'pkg') return wimOpenFund(w.id);
+  if (w && w.type === 'sym' && $('dlx-wim')) return wimScroll();
+  const fs = state.packages.filter(p => p.status !== 'closed');
+  if (!fs.length) { toast(DL('Create a fund first, or open a share or currency page.', 'Önce bir fon oluşturun ya da bir hisse veya döviz sayfası açın.')); return; }
+  if (fs.length === 1) return wimOpenFund(fs[0].id);
+  scModal(`${WIM_LOGO} What If Manager`, `<p class="hint">${DL('Which fund?', 'Hangi fon?')}</p><div class="wim-pick">${fs.map(p => `<button data-wim-fund="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div><p class="hint">${DL('For a share or currency, open its page: the panel is at the top.', 'Hisse veya döviz için o sayfayı açın: panel en üstte yer alır.')}</p>`); }
+function wimStripHTML() { return `<div class="panel wide wim-strip" id="wim-strip"><button class="wim-strip-b" data-wim-go>${WIM_LOGO}<span><b>What If Manager</b><small>${DL('This fund’s profit against a deposit and other choices', 'Bu fonun kârı; mevduata ve başka seçimlere göre')}</small></span><i aria-hidden="true">›</i></button></div>`; }
+{ const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); try { const w = state.sheet; if (!w) return;
+  if (w.type === 'pkg' && !$('wim-strip') && $('dlx-wim')) { const g = $('dlx-glance'); if (g) { g.insertAdjacentHTML('afterend', wimStripHTML()); dlApplyFtabs(); } }
+  if (w.type === 'sym' && $('dlx-wim') && !$('wim-jump')) { const grid = $('sheet') && $('sheet').querySelector('.grid'); if (grid) grid.insertAdjacentHTML('afterbegin', `<div class="panel wide wim-strip" id="wim-jump"><button class="wim-strip-b" data-wim-go>${WIM_LOGO}<span><b>What If Manager</b><small>${DL('What this would have earned, against a deposit and other choices', 'Bunun ne kazandırdığı; mevduata ve başka seçimlere göre')}</small></span><i aria-hidden="true">›</i></button></div>`); }
+} catch (e) { console.error(e); } }; }
+document.addEventListener('click', e => { const t = e.target;
+  const f = t.closest && t.closest('[data-wim-fund]'); if (f) { e.stopPropagation(); const m = $('modal'); if (m) { m.hidden = true; m.innerHTML = ''; } wimOpenFund(f.dataset.wimFund); return; }
+  if (t.closest && t.closest('[data-wim-go]')) { e.stopPropagation(); wimGo(); return; }
+  const mi = t.closest && t.closest('#dlx-menu [data-m="wim"]'); if (mi) { e.stopPropagation(); $('dlx-menu').hidden = true; wimGo(); } }, true);
+new MutationObserver(() => { const m = $('dlx-menu'); if (m && !m.querySelector('[data-m="wim"]')) m.insertAdjacentHTML('afterbegin', `<button data-m="wim">${WIM_LOGO} What If Manager</button>`); }).observe(document.body, { childList: true, subtree: true });
+V2_CMD.unshift([/^(what ?if|what if manager|wim|ya olsaydı|olsaydı)$/i, () => { wimGo(); return true; }]);
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || e.target.id !== 'cmd') return; const v = e.target.value.trim(); if (!/^(what ?if|wim|olsaydı)$/i.test(v)) return; e.preventDefault(); e.stopImmediatePropagation(); e.target.value = ''; e.target.blur(); wimGo(); }, true);
+window.__gncWimGo = { go: wimGo, open: wimOpenFund, sym: s => openSheet({ type: 'sym', symbol: s }) };
+document.head.insertAdjacentHTML('beforeend', `<style id="wim-loc-css">
+.wim-strip{padding:0!important;background:none;border:0;box-shadow:none}
+.wim-strip-b{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--rule,#ddd);background:linear-gradient(90deg,color-mix(in srgb,var(--c1,#e8742a) 12%,transparent),transparent 70%);color:inherit;cursor:pointer;margin:0}
+.wim-strip-b:hover{border-color:var(--c1,#e8742a)}.wim-strip-b .wim-logo{flex:none;color:var(--c1,#e8742a)}
+.wim-strip-b span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.wim-strip-b small{color:var(--muted,#777);font-size:12px;line-height:1.3}
+.wim-strip-b i{font-style:normal;font-size:20px;color:var(--muted,#777)}
+.wim-pick{display:flex;flex-direction:column;gap:6px;margin:8px 0}.wim-pick button{text-align:left;padding:10px 12px}
+#dlx-menu [data-m="wim"] .wim-logo{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+@media (max-width:700px){#dlx-nav.dlx-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#dlx-nav.dlx-nav button[data-ftab]{font-size:11.5px;padding:6px 1px}#dlx-nav.dlx-nav button[data-ftab] .sd-ico{display:block;margin:0 auto 2px}}
+</style>`);
+
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
   'Glossary': 'Sözlük', 'Add fund from external investment report': 'Dış yatırım raporundan fon ekle', 'TRY time deposit': 'TL vadeli mevduat', 'Money-market fund': 'Para piyasası fonu', 'BIST 100 index fund': 'BIST 100 endeks fonu', 'USD deposit': 'USD mevduat', 'Inflation (CPI) — value kept': 'Enflasyon (TÜFE) — korunan değer' });
