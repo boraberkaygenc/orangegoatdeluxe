@@ -5,6 +5,11 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.36: Bütün "what if" araçları tek Sub deck'te
+
+- **What If Sub deck'i:** Fonun What If Manager'ı, Simülasyonlar paneli (ya olursa · olası yollar · geçmişte · krizler · deneme işlemi) ve "Ya şöyle olursa" kaydırıcıları artık Pointer'da değil, fonun **What If** Sub deck'inde bu sırayla durur. Pointer yalnızca analizi gösterir.
+- **Simüle et:** Al/sat çubuğundaki "🧪 Simüle et" de What If Sub deck'ini açar.
+
 ## v2.35: What If Manager'a kolay ulaşım
 
 - **Kendi Sub deck'i:** Fon sayfasında Özet · İçerik ve İşlem · Pointer · Geçmiş'in yanına beşinci Sub deck olarak **What If** eklendi; telefonda beşi tek sırada durur.

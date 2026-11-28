@@ -6229,6 +6229,15 @@ document.head.insertAdjacentHTML('beforeend', `<style id="wim-loc-css">
 #dlx-menu [data-m="wim"] .wim-logo{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 @media (max-width:700px){#dlx-nav.dlx-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#dlx-nav.dlx-nav button[data-ftab]{font-size:11.5px;padding:6px 1px}#dlx-nav.dlx-nav button[data-ftab] .sd-ico{display:block;margin:0 auto 2px}}
 </style>`);
+// every "what if" tool of a fund on the one What If Sub deck: What If Manager first, then Simulations (what if · paths · past · crises · trial trade) and the "What if …" sliders; Pointer keeps the analysis
+DL_FTAB_OF['dlx-wi'] = 'wim'; DL_FTAB_OF['dlx-scen'] = 'wim'; { const i = DL_PTR_MORE.indexOf('dlx-scen'); if (i >= 0) DL_PTR_MORE.splice(i, 1); }
+{ const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); try { const w = state.sheet; if (!w || w.type !== 'pkg') return; const m = $('dlx-wim'); if (!m) return; let a = m;
+  for (const id of ['dlx-wi', 'dlx-scen']) { const el = $(id); if (!el) continue; const host = el.closest('details.dlx-fold'); if (a.nextElementSibling !== el) a.insertAdjacentElement('afterend', el); a = el; if (host && !host.querySelector('.panel')) host.remove(); }
+  dlApplyFtabs(); } catch (e) { console.error(e); } }; }
+{ const _st = stGo; stGo = function () { const p = wiFund(); if (!p) return; state.wiSeg = 'trade'; state.dlxFTab = 'wim'; try { dlApplyFtabs(); } catch (e) { } setTimeout(() => { const w = $('dlx-wi'); if (w) { wiRender(p); w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else _st(); }, 250); }; }
+// the phone Sub deck row grows when its icons arrive: keep the sticky trade bar right under it
+{ const wimRO = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { try { dlTabsFit(); } catch (e) { } }) : null; let seen = null;
+  const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); const n = $('dlx-nav'); if (wimRO && n && n !== seen) { if (seen) wimRO.unobserve(seen); wimRO.observe(n); seen = n; } }; }
 
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',

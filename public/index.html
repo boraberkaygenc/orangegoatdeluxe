@@ -182,7 +182,7 @@ abbr[data-explain],[data-explain]{text-decoration:underline dotted var(--muted);
 </style>
 <script>(function(){window.__dlxT0=Date.now();var tr=(navigator.language||'').toLowerCase().indexOf('tr')===0,seen=false;try{var s=localStorage.getItem('dlx_lang');if(s)tr=s==='tr';seen=!!localStorage.getItem('dlx_seen')}catch(e){}var sp=document.getElementById('dlx-splash');if(seen&&sp){sp.remove();window.__dlxSplash=function(){};return}var lg=sp&&sp.querySelector('.lg');var mx=0;window.__dlxSplash=function(p,msgEn,msgTr){if(p<mx)return;mx=p;var b=document.getElementById('sp-bar'),m=document.getElementById('sp-msg');if(b)b.style.width=Math.round(p)+'%';if(m)m.textContent=tr?msgTr:msgEn;if(lg){if(p>=10)lg.classList.add('s1');if(p>=35)lg.classList.add('s2');if(p>=60)lg.classList.add('s3');if(p>=100)lg.classList.add('s4')}};window.__dlxSplash(10,'Opening… 1/4','Açılıyor… 1/4');setTimeout(function(){window.__dlxSplash(35,'Loading your data… 2/4','Verileriniz yükleniyor… 2/4')},230);setTimeout(function(){window.__dlxSplash(60,'Loading prices… 3/4','Fiyatlar yükleniyor… 3/4')},460);setTimeout(function(){var s=document.getElementById('dlx-splash');if(!s)return;window.__dlxSplash(100,'Showing what is ready','Hazır olanlar gösteriliyor');setTimeout(function(){s.classList.add('out');setTimeout(function(){if(s)s.remove()},300)},450)},2600);})();</script>
 <header class="top">
-  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v5.35 · orangegoat v2.35 Deluxe · 2026-11-25</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
+  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v5.36 · orangegoat v2.36 Deluxe · 2026-11-25</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
   <nav class="tabs" id="tabs">
     <button data-group="TODAY">Today<span class="k">F1</span></button>
     <button data-group="MARKETS">Markets<span class="k">F2</span></button>
@@ -11815,6 +11815,15 @@ document.head.insertAdjacentHTML('beforeend', `<style id="wim-loc-css">
 #dlx-menu [data-m="wim"] .wim-logo{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 @media (max-width:700px){#dlx-nav.dlx-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#dlx-nav.dlx-nav button[data-ftab]{font-size:11.5px;padding:6px 1px}#dlx-nav.dlx-nav button[data-ftab] .sd-ico{display:block;margin:0 auto 2px}}
 </style>`);
+// every "what if" tool of a fund on the one What If Sub deck: What If Manager first, then Simulations (what if · paths · past · crises · trial trade) and the "What if …" sliders; Pointer keeps the analysis
+DL_FTAB_OF['dlx-wi'] = 'wim'; DL_FTAB_OF['dlx-scen'] = 'wim'; { const i = DL_PTR_MORE.indexOf('dlx-scen'); if (i >= 0) DL_PTR_MORE.splice(i, 1); }
+{ const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); try { const w = state.sheet; if (!w || w.type !== 'pkg') return; const m = $('dlx-wim'); if (!m) return; let a = m;
+  for (const id of ['dlx-wi', 'dlx-scen']) { const el = $(id); if (!el) continue; const host = el.closest('details.dlx-fold'); if (a.nextElementSibling !== el) a.insertAdjacentElement('afterend', el); a = el; if (host && !host.querySelector('.panel')) host.remove(); }
+  dlApplyFtabs(); } catch (e) { console.error(e); } }; }
+{ const _st = stGo; stGo = function () { const p = wiFund(); if (!p) return; state.wiSeg = 'trade'; state.dlxFTab = 'wim'; try { dlApplyFtabs(); } catch (e) { } setTimeout(() => { const w = $('dlx-wi'); if (w) { wiRender(p); w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else _st(); }, 250); }; }
+// the phone Sub deck row grows when its icons arrive: keep the sticky trade bar right under it
+{ const wimRO = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { try { dlTabsFit(); } catch (e) { } }) : null; let seen = null;
+  const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); const n = $('dlx-nav'); if (wimRO && n && n !== seen) { if (seen) wimRO.unobserve(seen); wimRO.observe(n); seen = n; } }; }
 
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
