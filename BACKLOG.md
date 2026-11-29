@@ -447,6 +447,7 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 328. **[yapıldı v2.37]** **Tuşlar:** Alt+1…9 sıradaki Deck; [ ve ] Sub deck'ler (fon sayfasında fonun Sub deck'leri) arasında.
 329. **[yapıldı v2.37]** **Kayan işaret:** Açık Deck'i gösteren işaret yeni Deck'e kayarak geçer.
 330. **[yapıldı v2.37]** **Telefonda çekilen çubuk:** Aşağı kaydırırken alt çubuk çekilir, yukarı kaydırınca gelir; kapatılabilir.
+331. **[yapıldı v2.38]** **Tema telefonda bulunamıyordu (kullanıcı):** Üst çubuğa Görünüm'ü açan palet düğmesi; ⋯ düğmesi belirgin; menüde Görünüm ilk sırada; menüdeki İngilizce kalan satırlar uygulama diline çevrildi.
 
 ## Kullanıcının ekledikleri
 (boş)

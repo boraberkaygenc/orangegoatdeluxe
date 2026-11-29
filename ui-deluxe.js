@@ -6617,6 +6617,22 @@ document.head.insertAdjacentHTML('beforeend', `<style id="dk2-css">
 :root[data-motion="off"] #dk2-ind,:root[data-motion="off"] #tabs{transition:none!important}
 </style>`);
 
+/* ---- v2.38 · themes easy to find on a phone: a palette button in the top bar opens Appearance; the ⋯ button looks like a button;
+   the ⋯ menu items always follow the app language (some were written before the language was known) and carry an icon. ---- */
+const FB_PAL = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 0 0 15c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5h1.8a3.8 3.8 0 0 0 3.8-3.8C18 5.6 14.4 2.5 10 2.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.3" cy="9.4" r="1.2" fill="#e4572e"/><circle cx="8.6" cy="6" r="1.2" fill="#ffc914"/><circle cx="12.4" cy="5.9" r="1.2" fill="#17bebb"/><circle cx="15" cy="8.6" r="1.2" fill="#7a5cd6"/></svg>`;
+const FB_MENU = () => ({ wim: [WIM_LOGO, 'What If Manager', 'What If Manager'], look: [FB_PAL, 'Appearance: theme, colours, font', 'Görünüm: tema, renk, yazı tipi'], sync: ['🔐', 'Sync between devices', 'Cihazlar arası eşitleme'], bank: ['🏦', 'Import a bank statement', 'Banka ekstresi içe aktar'], notify: ['🔔', 'Notifications', 'Bildirimler'], lock: ['🔒', 'App lock', 'Uygulama kilidi'], emerg: ['🗂', 'Emergency file', 'Acil durum dosyası'], risk: ['🧭', 'My risk profile', 'Risk profilim'], cmp: ['⚖', 'Compare shares', 'Hisse karşılaştır'], brk: ['💸', 'Broker costs', 'Aracı kurum maliyetleri'], alc: ['🔔', 'Alert centre', 'Alarm merkezi'] });
+function fbMenu() { const m = document.getElementById('dlx-menu'); if (!m) return; const L = FB_MENU(); m.querySelectorAll('button[data-m]').forEach(b => { const x = L[b.dataset.m]; if (!x) return; const h = `<span class="fb-ic">${x[0]}</span>${esc(DL(x[1], x[2]))}`; if (b.innerHTML !== h) b.innerHTML = h; }); const lk = m.querySelector('[data-m="look"]'), wm = m.querySelector('[data-m="wim"]'); if (lk && m.firstElementChild !== lk) m.insertBefore(lk, m.firstElementChild); if (wm && lk && lk.nextElementSibling !== wm) lk.after(wm); }
+function fbBtn() { const host = document.querySelector('header .tools .dlx-menu-host'); if (!host || document.getElementById('fb-look')) return; host.insertAdjacentHTML('beforebegin', `<button id="fb-look" class="quiet" type="button" aria-label="${DL('Appearance: theme, colours, font', 'Görünüm: tema, renk, yazı tipi')}" title="${DL('Appearance', 'Görünüm')}">${FB_PAL}</button>`); }
+document.addEventListener('click', e => { const t = e.target; if (!t.closest) return; if (t.closest('#fb-look')) { e.stopPropagation(); const m = document.getElementById('dlx-menu'); if (m) m.hidden = true; lkOpen(); return; } if (t.closest('#dlx-more')) fbMenu(); }, true);
+new MutationObserver(() => { fbBtn(); }).observe(document.body, { childList: true, subtree: true }); fbBtn(); setTimeout(fbMenu, 0);
+window.__gncFind = { menu: fbMenu };
+document.head.insertAdjacentHTML('beforeend', `<style id="fb-css">
+#fb-look{display:inline-grid;place-items:center;width:34px;height:32px;padding:0;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--fg2);cursor:pointer}#fb-look:hover{border-color:var(--accent);color:var(--fg)}
+#dlx-more{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--rule)!important;border-radius:9px;background:var(--panel);font-size:18px;line-height:1;color:var(--fg)}
+#dlx-menu button[data-m]{display:flex;align-items:center;gap:8px}.fb-ic{display:inline-grid;place-items:center;width:20px;flex:none}.fb-ic svg{width:17px;height:17px}
+@media (max-width:700px){#fb-look,#dlx-more{width:40px;height:38px}#dlx-more{font-size:20px}}
+</style>`);
+
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
   'Glossary': 'Sözlük', 'Add fund from external investment report': 'Dış yatırım raporundan fon ekle', 'TRY time deposit': 'TL vadeli mevduat', 'Money-market fund': 'Para piyasası fonu', 'BIST 100 index fund': 'BIST 100 endeks fonu', 'USD deposit': 'USD mevduat', 'Inflation (CPI) — value kept': 'Enflasyon (TÜFE) — korunan değer' });

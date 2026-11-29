@@ -5,6 +5,12 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.38: Temalar telefonda da tek dokunuşla
+
+- **Palet düğmesi:** Üst çubukta, zilin yanında renkli palet simgesi; dokununca Görünüm (tema, renk, yazı tipi, Deck'ler) açılır.
+- **⋯ düğmesi:** Artık çerçeveli, belirgin bir düğme; menüde Görünüm ilk sırada.
+- **Menü dili:** ⋯ menüsündeki bütün satırlar uygulamanın diliyle (Türkçe) ve simgeleriyle görünür; bazı satırlar önceden İngilizce kalıyordu.
+
 ## v2.37: What If 20 yeni yolla; Deck yerleşiminde 10, ışık, görsel, animasyon, yükleme, arayüz ve renkte 30 yenilik
 
 ### What If: alternatif senaryolar (fonun What If Sub deck'i, hisse ve döviz sayfaları)
