@@ -5,6 +5,30 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.37: What If 20 yeni yolla; ışık, görsel, animasyon, yükleme, arayüz ve renkte 30 yenilik
+
+### What If: alternatif senaryolar (fonun What If Sub deck'i, hisse ve döviz sayfaları)
+- **Senaryo galerisi:** Gerçekte yatırdığınız tarih ve tutarlarla 20'ye yakın senaryo aynı anda hesaplanır ve kârına göre sıralanır. Her kartta kâr, size göre fark, en büyük düşüş ve küçük bir çizgi bulunur.
+- **Varlıklar:** Mevduat, dolar, gram altın, BIST 100 ve S&P 500.
+- **Karmalar:** Sürekli portföy (dörtte bir), 60/40, altın + dolar, yerli + global.
+- **Kural senaryoları:** Eşit ağırlık ve aylık denge, hiç satmasaydım, %15 zararda kes, %25 kârda sat.
+- **Zamanlama senaryoları:** Bir ay erken / geç alsaydım, 6 aya yayarak alsaydım, zirvede / dipte çıksaydım, en iyi 5 günü kaçırsaydım, en kötü 5 günden kaçsaydım.
+- **Gruplar:** Tümü · Varlıklar · Karmalar · Zamanlama · Kurallar.
+- **Yan yana grafik:** Karta dokununca en çok 3 senaryo gerçek ve mevduat çizgisiyle birlikte çizilir. ▶ Oynat ile grafik gün gün akar. ⬇ CSV ile tablo indirilir.
+- **Dönem ve birim:** 1A · 3A · 6A · YB · 1Y · Tümü (ana grafik de buna uyar). Kâr TL, dolar veya gram altın cinsinden gösterilebilir.
+- **Mevduat faizi kaydırıcısı:** Farklı bir faizle bütün mevduat karşılaştırmaları yeniden hesaplanır; "bugünkü" ile geri dönülür.
+- **Özet ve sıra göstergesi:** Seçiminizin senaryolar arasındaki sırası, en iyi ve en kötü senaryo, mevduata göre durum ve "en iyi günleri kaçırmanın bedeli" tek paragrafta; senaryolar bir ölçek çubuğunda gösterilir.
+- **Kalem katkısı:** Her kalemin mevduata göre ne kazandırdığı veya kaybettirdiği çubuklarla gösterilir.
+- **Buradan sonra ya olursa:** Fonun kendi günlük hareketlerinden 12 aylık iyi / orta / kötü yelpaze, mevduat çizgisi ve mevduatı geçme olasılığı (kısa geçmişte beklenti mevduata doğru çekilir).
+
+### Işık, görsel, animasyon, yükleme, arayüz ve renk
+- **Işıklar:** Açık piyasanın ışığında seansın ne kadarının geçtiğini gösteren halka; kapalı piyasa ışıkları yavaşça nefes alır; acil ışıklarda dalga; yeni bir ışık belirdiğinde halka; koyu temalarda parıltı; ⋯ › Görünüm › Işıklar ile renk + şekil (renk körü dostu).
+- **Görseller:** Piyasa kartlarında harf avatarları; her fon ve hisse sayfasında kendine özgü kapak renk tonu; boş mesajlarda çizim; Görünüm'de temalar küçük ekran önizlemesi olarak.
+- **Animasyonlar:** Sub deck değişince paneller kayarak, Deck değişince sırayla gelir; grafik çizgileri kendini çizer; dokunuşta dalga; Görünüm › Hareket: Tam / Az / Kapalı.
+- **Yükleme:** Veri gelirken üstte ince ilerleme çubuğu; temanın vurgu rengiyle parlayan iskeletler; What If hesaplanırken hayalet grafik; ilk açılış ekranında ipuçları; bağlantı kopunca "Çevrimdışı" şeridi.
+- **Arayüz:** Sayfa kayınca buzlu cam üst çubuk; telefonda fon sayfasında sağa-sola kaydırarak Sub deck değişir; telefonda önemli dokunuşlarda hafif titreşim; uzun sayfalarda "Başa dön" düğmesi; klavyeyle gezinmede belirgin odak halkası.
+- **Renkler:** Dört yeni tema (Gün batımı, Kutup ışığı, Gül, orangegoat) ve "Saate göre" (07–19 açık, sonra gece mavisi); Görünüm'de vurgu rengi ve yoğunluk kısayolları (Ayarlar'daki aynı tercihler); tablolarda kâr/zarar için yumuşak renk zemini; temaya uygun kaydırma çubukları ve seçim rengi.
+
 ## v2.36: Bütün "what if" araçları tek Sub deck'te
 
 - **What If Sub deck'i:** Fonun What If Manager'ı, Simülasyonlar paneli (ya olursa · olası yollar · geçmişte · krizler · deneme işlemi) ve "Ya şöyle olursa" kaydırıcıları artık Pointer'da değil, fonun **What If** Sub deck'inde bu sırayla durur. Pointer yalnızca analizi gösterir.
