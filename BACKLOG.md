@@ -382,5 +382,71 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 269. **[yapıldı v2.35]** **What If Manager'ı kolay bulmak (kullanıcı: mobilde bulamadım):** Fon sayfasında kendi Sub deck'i "What If" (telefonda beş sütun), fonun Özet'inde ona götüren şerit, hisse ve döviz sayfasının en üstünde atlama düğmesi, ⋯ menüsünün ilk satırı ve Ctrl K'da "what if".
 270. **[yapıldı v2.36]** **Bütün "what if" araçları ayrı bir fon Sub deck'inde (kullanıcı: What If Pointer'da görünüyor):** Simülasyonlar paneli ve "Ya şöyle olursa" kaydırıcıları Pointer'dan What If Sub deck'ine taşındı; "Simüle et" oraya gider.
 
+### What If: alternatif senaryolar, 20 yol (kullanıcı: "what if bana alternatif senaryolar göstersin", 2026-11-29)
+271. **[yapıldı v2.37]** **Senaryo galerisi:** Gerçek tarih ve tutarlarla hesaplanan senaryolar kârına göre sıralı kartlarda: kâr, size göre fark, en büyük düşüş, küçük çizgi.
+272. **[yapıldı v2.37]** **Varlık senaryoları:** Hepsi mevduatta, dolarda, gram altında, BIST 100'de, S&P 500'de.
+273. **[yapıldı v2.37]** **Karma portföyler:** Sürekli portföy (dörtte bir), 60/40, altın + dolar, yerli + global.
+274. **[yapıldı v2.37]** **Eşit ağırlık, aylık denge:** Aynı isimler eşit ağırlıkla, her ay yeniden eşitlenir, satış yok.
+275. **[yapıldı v2.37]** **Zamanlama: bir ay erken / geç:** Her alış 30 gün önce veya sonra; bekleyen para mevduatta.
+276. **[yapıldı v2.37]** **Kademeli alım:** Her alış altı aylık eşit parçada; kalanı mevduatta bekler.
+277. **[yapıldı v2.37]** **Hiç satmasaydım:** Satışların hiçbiri yapılmasa ne olurdu (satış varsa).
+278. **[yapıldı v2.37]** **Zirvede / dipte çıksaydım:** Fonun en yüksek ve en düşük gününde hepsi satılıp mevduata geçseydi.
+279. **[yapıldı v2.37]** **Zarar kes:** Maliyetinin %15 altına düşen kalem mevduata geçer.
+280. **[yapıldı v2.37]** **Kâr al:** Maliyetinin %25 üstüne çıkan kalem mevduata geçer.
+281. **[yapıldı v2.37]** **En iyi / en kötü 5 gün:** Piyasanın en iyi beş gününü kaçırmak ve en kötü beş gününden kaçmak.
+282. **[yapıldı v2.37]** **Ölçü birimi:** Kâr TL, dolar veya gram altın cinsinden.
+283. **[yapıldı v2.37]** **Dönem seçici:** 1A, 3A, 6A, YB, 1Y, Tümü; ana grafik de uyar.
+284. **[yapıldı v2.37]** **Mevduat faizi kaydırıcısı:** Farklı faizle bütün mevduat karşılaştırmaları; bugünkü faize dönüş.
+285. **[yapıldı v2.37]** **Yan yana grafik:** Karta dokununca en çok 3 senaryo gerçek ve mevduatla aynı grafikte.
+286. **[yapıldı v2.37]** **Sıra göstergesi:** Seçiminizin bütün senaryolar arasındaki yeri bir ölçek çubuğunda.
+287. **[yapıldı v2.37]** **Kalem katkısı:** Her kalemin mevduata göre kazandırdığı / kaybettirdiği, çubuklarla.
+288. **[yapıldı v2.37]** **Buradan sonra ya olursa:** Fonun günlük hareketlerinden 12 aylık iyi / orta / kötü yelpaze ve mevduatı geçme olasılığı.
+289. **[yapıldı v2.37]** **Oynat:** Yan yana grafik ilk günden bugüne akarak çizilir.
+290. **[yapıldı v2.37]** **Özet paragrafı ve CSV:** Sıra, en iyi / en kötü senaryo, mevduata göre durum ve en iyi günlerin bedeli tek paragrafta; senaryo tablosu CSV olarak.
+
+### Işık, görsel, animasyon, yükleme, arayüz ve renk, 30 yol (2026-11-29)
+291. **[yapıldı v2.37]** **Seans halkası:** Açık piyasa ışığının çevresinde seansın geçen kısmı.
+292. **[yapıldı v2.37]** **Işık şekilleri:** Görünüm › Işıklar: renk + şekil (kırmızı elmas, turuncu üçgen, gri halka …).
+293. **[yapıldı v2.37]** **Acil ışık dalgası:** Hızlı yanıp sönen ışıktan yayılan dalga.
+294. **[yapıldı v2.37]** **Yeni ışık halkası:** Bir ışık belirdiğinde bir kez açılan halka.
+295. **[yapıldı v2.37]** **Koyu tema parıltısı ve nefes:** Koyu temalarda ışık parıltısı; kapalı piyasa ışıkları yavaşça nefes alır.
+296. **[yapıldı v2.37]** **Harf avatarları:** Piyasa kartlarında sembolden üretilen renkli harf rozeti.
+297. **[yapıldı v2.37]** **Kapak tonu:** Her fon ve hisse sayfasının üst çubuğunda kendine özgü renk tonu.
+298. **[yapıldı v2.37]** **Boş durum çizimi:** Boş mesajların üstünde küçük grafik çizimi.
+299. **[yapıldı v2.37]** **Tema önizlemesi:** Görünüm'de temalar küçük ekran olarak.
+300. **[yapıldı v2.37]** **Sub deck geçişi:** Sub deck değişince paneller kayarak gelir.
+301. **[yapıldı v2.37]** **Deck geçişi:** Deck değişince kartlar sırayla gelir.
+302. **[yapıldı v2.37]** **Kendini çizen grafikler:** Grafik çizgileri ilk açılışta çizilerek belirir.
+303. **[yapıldı v2.37]** **Dokunma dalgası:** Düğmeye dokunulan noktada kısa dalga.
+304. **[yapıldı v2.37]** **Hareket ayarı:** Görünüm › Hareket: Tam / Az / Kapalı.
+305. **[yapıldı v2.37]** **İlerleme çubuğu:** Veri gelirken üstte ince çubuk (0,3 sn'den uzun yüklemelerde).
+306. **[yapıldı v2.37]** **Vurgu renkli iskelet:** Yükleme iskeletleri temanın vurgu rengiyle parlar.
+307. **[yapıldı v2.37]** **Hayalet grafik:** What If hesaplanırken kesik çizgili hayalet grafik.
+308. **[yapıldı v2.37]** **Açılış ipuçları:** İlk açılış ekranında dönen ipuçları.
+309. **[yapıldı v2.37]** **Çevrimdışı şeridi:** Bağlantı kopunca alt şerit, gelince kısa bildirim.
+310. **[yapıldı v2.37]** **Buzlu cam üst çubuk:** Sayfa kayınca üst çubuk buzlu cam olur.
+311. **[yapıldı v2.37]** **Kaydırarak Sub deck:** Telefonda fon sayfasında sağa-sola kaydırma.
+312. **[yapıldı v2.37]** **Hafif titreşim:** Telefonda önemli dokunuşlarda 8 ms titreşim.
+313. **[yapıldı v2.37]** **Başa dön:** Uzun sayfalarda yuvarlak ↑ düğmesi.
+314. **[yapıldı v2.37]** **Yoğunluk kısayolu:** Görünüm'de Ayarlar'daki yoğunluk tercihine kısayol (Terminal, Analist, Rahat, Okuma).
+315. **[yapıldı v2.37]** **Odak halkası:** Klavyeyle gezinmede vurgu renkli odak halkası.
+316. **[yapıldı v2.37]** **Dört yeni tema:** Gün batımı, Kutup ışığı, Gül, orangegoat.
+317. **[yapıldı v2.37]** **Saate göre tema:** 07–19 Kâğıt, sonra Gece mavisi; 10 dakikada bir kontrol.
+318. **[yapıldı v2.37]** **Vurgu rengi kısayolu:** Görünüm'de Ayarlar'daki vurgu rengi tercihine kısayol.
+319. **[yapıldı v2.37]** **Kâr/zarar zemini:** Tablolarda kâr ve zarar hücrelerine yumuşak renk zemini.
+320. **[yapıldı v2.37]** **Kaydırma çubuğu ve seçim:** Temaya uygun ince kaydırma çubukları ve metin seçim rengi.
+
+### Deck yerleşimi, 10 yol (kullanıcı: "deck yerleşimini 10 yolla geliştir", 2026-11-29)
+321. **[yapıldı v2.37]** **Bilgisayarda Deck yeri:** Üstte, sol kenarda (dikey şerit) veya altta (yüzen çubuk).
+322. **[yapıldı v2.37]** **Telefonda Deck yeri:** Altta veya üstte.
+323. **[yapıldı v2.37]** **Deck sırası:** Görünüm'de ↑ ↓ ile; tarayıcıda saklanır.
+324. **[yapıldı v2.37]** **Deck gizleme:** Kullanılmayan Deck gizlenir; Özet ve Ayarlar hep kalır; açık olan gizli Deck geçici görünür.
+325. **[yapıldı v2.37]** **"+" düğmesi:** Gizlenen Deck'ler çubuğun sonundaki "+" menüsünden tek dokunuşla açılır.
+326. **[yapıldı v2.37]** **Görünür kalan çubuk:** Bilgisayarda sayfa kayarken üst çubuk ve Deck'ler görünür kalır; istenirse kayar.
+327. **[yapıldı v2.37]** **Sub deck menüsü:** Deck üzerinde durunca, sağ tıklayınca veya telefonda uzun basınca o Deck'in Sub deck'leri.
+328. **[yapıldı v2.37]** **Tuşlar:** Alt+1…9 sıradaki Deck; [ ve ] Sub deck'ler (fon sayfasında fonun Sub deck'leri) arasında.
+329. **[yapıldı v2.37]** **Kayan işaret:** Açık Deck'i gösteren işaret yeni Deck'e kayarak geçer.
+330. **[yapıldı v2.37]** **Telefonda çekilen çubuk:** Aşağı kaydırırken alt çubuk çekilir, yukarı kaydırınca gelir; kapatılabilir.
+
 ## Kullanıcının ekledikleri
 (boş)
