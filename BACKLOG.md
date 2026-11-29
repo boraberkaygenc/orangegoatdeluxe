@@ -436,5 +436,17 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 319. **[yapıldı v2.37]** **Kâr/zarar zemini:** Tablolarda kâr ve zarar hücrelerine yumuşak renk zemini.
 320. **[yapıldı v2.37]** **Kaydırma çubuğu ve seçim:** Temaya uygun ince kaydırma çubukları ve metin seçim rengi.
 
+### Deck yerleşimi, 10 yol (kullanıcı: "deck yerleşimini 10 yolla geliştir", 2026-11-29)
+321. **[yapıldı v2.37]** **Bilgisayarda Deck yeri:** Üstte, sol kenarda (dikey şerit) veya altta (yüzen çubuk).
+322. **[yapıldı v2.37]** **Telefonda Deck yeri:** Altta veya üstte.
+323. **[yapıldı v2.37]** **Deck sırası:** Görünüm'de ↑ ↓ ile; tarayıcıda saklanır.
+324. **[yapıldı v2.37]** **Deck gizleme:** Kullanılmayan Deck gizlenir; Özet ve Ayarlar hep kalır; açık olan gizli Deck geçici görünür.
+325. **[yapıldı v2.37]** **"+" düğmesi:** Gizlenen Deck'ler çubuğun sonundaki "+" menüsünden tek dokunuşla açılır.
+326. **[yapıldı v2.37]** **Görünür kalan çubuk:** Bilgisayarda sayfa kayarken üst çubuk ve Deck'ler görünür kalır; istenirse kayar.
+327. **[yapıldı v2.37]** **Sub deck menüsü:** Deck üzerinde durunca, sağ tıklayınca veya telefonda uzun basınca o Deck'in Sub deck'leri.
+328. **[yapıldı v2.37]** **Tuşlar:** Alt+1…9 sıradaki Deck; [ ve ] Sub deck'ler (fon sayfasında fonun Sub deck'leri) arasında.
+329. **[yapıldı v2.37]** **Kayan işaret:** Açık Deck'i gösteren işaret yeni Deck'e kayarak geçer.
+330. **[yapıldı v2.37]** **Telefonda çekilen çubuk:** Aşağı kaydırırken alt çubuk çekilir, yukarı kaydırınca gelir; kapatılabilir.
+
 ## Kullanıcının ekledikleri
 (boş)

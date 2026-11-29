@@ -12110,6 +12110,99 @@ table td.up,table td.down{background:color-mix(in srgb,currentColor 7%,transpare
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg2) 35%,transparent) transparent}::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg2) 30%,transparent);border-radius:9px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--accent) 55%,transparent)}::-webkit-scrollbar-track{background:transparent}
 </style>`);
 
+/* ---- v2.37 · Deck placement, 10 ways (321–330): where the Deck bar sits on a computer (top / left rail / bottom dock) and on a phone
+   (bottom / top), your own order, Decks you hide (still one tap away under "+"), a bar that stays in view, a Sub deck menu on hover or
+   long press, keys (Alt+1…9 and [ ]), a sliding marker under the open Deck, and a phone bar that gets out of the way while you scroll.
+   All of it in ⋯ › Appearance › Decks; Settings stays as it is. ---- */
+const DK2_FIXED = ['TODAY', 'SET'];
+const dk2J = (k, d) => { try { const v = pref.get(k, ''); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const dk2Btns = () => [...document.querySelectorAll('#tabs > button[data-group]')];
+const dk2Name = b => ((b.querySelector('.tab-l') || b).textContent || '').replace(/\d+$/, '').replace(/[✓!]/g, '').trim() || b.dataset.group;
+const dk2Phone = () => matchMedia('(max-width:700px)').matches;
+let DK2_DEF = null;
+function dk2Order() { const t = document.getElementById('tabs'); if (!t) return; if (!DK2_DEF && dk2Btns().length) DK2_DEF = dk2Btns().map(b => b.dataset.group); const want = dk2J('deckorder', []), hid = new Set(dk2J('deckhidden', []).filter(g => !DK2_FIXED.includes(g))), bs = dk2Btns(); if (!bs.length) return;
+  const rank = g => { const i = want.indexOf(g); return i < 0 ? 100 + (DK2_DEF || []).indexOf(g) : i; }, sorted = bs.slice().sort((a, b) => rank(a.dataset.group) - rank(b.dataset.group));
+  if (sorted.some((b, i) => b !== bs[i])) { const more = document.getElementById('dk2-more'), ind = document.getElementById('dk2-ind'); sorted.forEach(b => t.appendChild(b)); if (more) t.appendChild(more); if (ind) t.appendChild(ind); }
+  bs.forEach(b => { const h = hid.has(b.dataset.group) && !b.classList.contains('active'); if (b.classList.contains('dk2-hid') !== h) b.classList.toggle('dk2-hid', h); });
+  // 325 · hidden Decks one tap away
+  let more = document.getElementById('dk2-more'); const nh = bs.filter(b => hid.has(b.dataset.group)).length;
+  if (nh && !more) { t.insertAdjacentHTML('beforeend', `<button id="dk2-more" type="button" aria-label="${DL('More Decks', 'Diğer Deck’ler')}" title="${DL('Hidden Decks', 'Gizli Deck’ler')}">+${nh}</button>`); more = document.getElementById('dk2-more'); }
+  else if (!nh && more) more.remove(); else if (more && more.textContent !== '+' + nh) more.textContent = '+' + nh; }
+function dk2Ind() { const t = document.getElementById('tabs'); if (!t) return; let i = document.getElementById('dk2-ind'); if (!i) { t.insertAdjacentHTML('beforeend', '<span id="dk2-ind" aria-hidden="true"></span>'); i = document.getElementById('dk2-ind'); }
+  const a = t.querySelector('button[data-group].active'); if (!a || a.offsetParent === null) { i.style.opacity = '0'; return; } i.style.opacity = '1'; i.style.left = a.offsetLeft + 'px'; i.style.width = a.offsetWidth + 'px'; i.style.top = a.offsetTop + 'px'; i.style.height = a.offsetHeight + 'px'; }
+function dk2Apply() { const r = document.documentElement; for (const k of ['deckpos', 'deckposm', 'deckstick', 'deckhide']) { const v = pref.get(k, ''); if (v) r.setAttribute('data-' + k, v); else r.removeAttribute('data-' + k); }
+  const h = document.querySelector('header.top'); if (h) r.style.setProperty('--dk2-top', (h.offsetHeight || 0) + 'px'); dk2Order(); requestAnimationFrame(dk2Ind); }
+// appearance picker: a Decks section
+const DK2_OPT = () => [['deckpos', DL('Deck bar on a computer', 'Bilgisayarda Deck çubuğu'), [['', DL('Top', 'Üstte')], ['left', DL('Left rail', 'Sol kenarda')], ['bottom', DL('Bottom dock', 'Altta')]]], ['deckposm', DL('Deck bar on a phone', 'Telefonda Deck çubuğu'), [['', DL('Bottom', 'Altta')], ['top', DL('Top', 'Üstte')]]], ['deckstick', DL('While scrolling', 'Kaydırırken'), [['', DL('Stays in view', 'Görünür kalsın')], ['off', DL('Scrolls away', 'Kaysın')]]], ['deckhide', DL('Phone bar while scrolling down', 'Telefonda aşağı kaydırırken çubuk'), [['', DL('Hides', 'Gizlensin')], ['off', DL('Stays', 'Kalsın')]]]];
+function dk2ListHTML() { const hid = new Set(dk2J('deckhidden', [])), bs = dk2Btns();
+  return `<div class="dk2-list">${bs.map((b, i) => { const g = b.dataset.group, fx = DK2_FIXED.includes(g); return `<div class="dk2-row"><label><input type="checkbox" data-dk2-show="${g}" ${hid.has(g) ? '' : 'checked'} ${fx ? 'disabled' : ''}> ${esc(dk2Name(b))}</label><span><button class="quiet" data-dk2-mv="${g}" data-d="-1" ${i ? '' : 'disabled'} aria-label="${DL('up', 'yukarı')}">↑</button><button class="quiet" data-dk2-mv="${g}" data-d="1" ${i < bs.length - 1 ? '' : 'disabled'} aria-label="${DL('down', 'aşağı')}">↓</button></span></div>`; }).join('')}</div><p class="dim" style="font-size:11.5px;margin:4px 0 0">${DL('Summary and Settings always stay. Hidden Decks sit under “+”.', 'Özet ve Ayarlar hep kalır. Gizlenen Deck’ler “+” altında durur.')}</p>`; }
+{ const _p = lkPanelHTML; lkPanelHTML = function () { const h = _p.apply(this, arguments), cur = k => pref.get(k, '') || '';
+  const sec = `<h4>${DL('Decks', 'Deck’ler')}</h4>${DK2_OPT().map(([k, t, L]) => `<div class="dk2-o"><span>${t}</span><div class="lk-seg">${L.map(([v, n]) => `<button data-lk="${k}" data-v="${v}" class="${cur(k) === v ? 'on' : ''}">${esc(n)}</button>`).join('')}</div></div>`).join('')}<div class="dk2-o"><span>${DL('Order and which Decks to show', 'Sıra ve görünen Deck’ler')}</span>${dk2ListHTML()}</div>`;
+  return h.replace('<div class="lk-f">', sec + '<div class="lk-f">'); }; }
+{ const _a = lkApply; lkApply = function () { _a.apply(this, arguments); try { dk2Apply(); } catch (e) { } }; }
+const dk2Repaint = () => { const p = document.getElementById('lk-pop'); if (p) { const st = p.scrollTop; p.outerHTML = lkPanelHTML(); const q = document.getElementById('lk-pop'); if (q) q.scrollTop = st; } };
+document.addEventListener('click', e => { const t = e.target; if (!t.closest) return; let el;
+  if ((el = t.closest('#lk-pop [data-dk2-mv]'))) { e.stopPropagation(); const g = el.dataset.dk2Mv, d = +el.dataset.d, o = dk2Btns().map(b => b.dataset.group), i = o.indexOf(g), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; pref.set('deckorder', JSON.stringify(o)); dk2Apply(); dk2Repaint(); return; }
+  if ((el = t.closest('#lk-pop [data-lk-reset]'))) { for (const k of ['deckpos', 'deckposm', 'deckstick', 'deckhide', 'deckorder', 'deckhidden']) pref.set(k, ''); dk2Apply(); setTimeout(dk2Repaint, 0); return; }
+  if ((el = t.closest('#dk2-more'))) { e.stopPropagation(); dk2Pop(el, dk2Btns().filter(b => b.classList.contains('dk2-hid')).map(b => [b.dataset.group, dk2Name(b), 'g'])); return; }
+  if ((el = t.closest('#dk2-pop [data-dk2-go]'))) { e.stopPropagation(); const [k, v] = [el.dataset.k, el.dataset.dk2Go]; dk2Close(); if (k === 'g') { const b = document.querySelector(`#tabs [data-group="${v}"]`); if (b) b.click(); else showView(v); } else showView(v); return; }
+  if (!t.closest('#dk2-pop')) dk2Close(); }, true);
+document.addEventListener('change', e => { const t = e.target; if (!t.matches || !t.matches('#lk-pop [data-dk2-show]')) return; const hid = new Set(dk2J('deckhidden', [])); if (t.checked) hid.delete(t.dataset.dk2Show); else hid.add(t.dataset.dk2Show); pref.set('deckhidden', JSON.stringify([...hid])); dk2Apply(); });
+// 327 · a Deck's Sub decks on hover (computer) or long press (phone)
+function dk2Subs(g) { const L = (typeof GROUPS_NAV !== 'undefined' && GROUPS_NAV[g]) || []; return L.filter(([v]) => document.getElementById('view-' + v)).map(([v, en]) => { const l = (typeof DL_SUBL !== 'undefined' && DL_SUBL[v]) || null; return [v, l ? DL(l[0], l[1]) : en, 'v']; }); }
+function dk2Pop(anchor, items) { dk2Close(); if (!items.length) return; const r = anchor.getBoundingClientRect(); document.body.insertAdjacentHTML('beforeend', `<div id="dk2-pop" role="menu">${items.map(([v, l, k]) => `<button role="menuitem" data-dk2-go="${esc(v)}" data-k="${k}">${esc(l)}</button>`).join('')}</div>`); const p = document.getElementById('dk2-pop'), pr = p.getBoundingClientRect(), up = r.top > innerHeight / 2;
+  p.style.left = Math.max(8, Math.min(innerWidth - pr.width - 8, r.left + (document.documentElement.getAttribute('data-deckpos') === 'left' && !dk2Phone() ? r.width + 6 : 0))) + 'px'; p.style.top = (document.documentElement.getAttribute('data-deckpos') === 'left' && !dk2Phone() ? r.top : up ? r.top - pr.height - 6 : r.bottom + 6) + 'px'; }
+function dk2Close() { const p = document.getElementById('dk2-pop'); if (p) p.remove(); }
+{ let tm = 0, lp = 0, lpFired = false;
+  document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); if (!b || dk2Phone()) return; clearTimeout(tm); tm = setTimeout(() => { if (b.matches(':hover')) { const s = dk2Subs(b.dataset.group); if (s.length > 1) dk2Pop(b, s); } }, 450); });
+  document.addEventListener('mouseout', e => { const to = e.relatedTarget; if (to && to.closest && (to.closest('#dk2-pop') || to.closest('#tabs > button[data-group]'))) return; clearTimeout(tm); if (document.getElementById('dk2-pop') && !(to && to.closest && to.closest('#dk2-pop'))) setTimeout(() => { const p = document.getElementById('dk2-pop'); if (p && !p.matches(':hover')) dk2Close(); }, 250); });
+  document.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); if (!b) return; const s = dk2Subs(b.dataset.group); if (s.length > 1) { e.preventDefault(); dk2Pop(b, s); } });
+  document.addEventListener('touchstart', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); lpFired = false; if (!b) return; clearTimeout(lp); lp = setTimeout(() => { const s = dk2Subs(b.dataset.group); if (s.length > 1) { lpFired = true; dk2Pop(b, s); try { navigator.vibrate && navigator.vibrate(10); } catch (er) { } } }, 480); }, { passive: true });
+  document.addEventListener('touchend', () => clearTimeout(lp), { passive: true }); document.addEventListener('touchmove', () => clearTimeout(lp), { passive: true });
+  document.addEventListener('click', e => { if (lpFired && e.target.closest && e.target.closest('#tabs > button[data-group]')) { e.preventDefault(); e.stopPropagation(); lpFired = false; } }, true); }
+// 328 · Alt+1…9 opens the n-th Deck in your order; [ and ] step through Sub decks
+document.addEventListener('keydown', e => { const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; if (document.querySelector('#modal:not([hidden]) .modal')) return;
+  if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-9]$/.test(e.code)) { const vis = dk2Btns().filter(b => !b.classList.contains('dk2-hid')), b = vis[+e.code.slice(5) - 1]; if (b) { e.preventDefault(); b.click(); } return; }
+  if ((e.key === '[' || e.key === ']') && !e.altKey && !e.ctrlKey && !e.metaKey) { if (state.sheet) { const bs = [...document.querySelectorAll('#dlx-nav button[data-ftab]')], i = bs.findIndex(b => b.classList.contains('active')), nx = bs[i + (e.key === ']' ? 1 : -1)]; if (nx) { e.preventDefault(); nx.click(); } return; }
+    const bs = [...document.querySelectorAll('#subtabs button[data-view]')].filter(b => b.offsetParent !== null), i = bs.findIndex(b => b.classList.contains('active')), nx = bs[i + (e.key === ']' ? 1 : -1)]; if (nx) { e.preventDefault(); nx.click(); } } });
+// 330 · on a phone the bottom bar steps aside while you scroll down
+{ let lastY = 0; document.addEventListener('scroll', e => { if (e.target !== document && e.target !== document.scrollingElement) return; const y = document.scrollingElement.scrollTop, t = document.getElementById('tabs'); if (!t) return; const on = dk2Phone() && pref.get('deckhide', '') !== 'off' && pref.get('deckposm', '') !== 'top';
+  if (!on) { t.classList.remove('dk2-away'); lastY = y; return; } if (y > lastY + 8 && y > 160) t.classList.add('dk2-away'); else if (y < lastY - 8 || y < 80) t.classList.remove('dk2-away'); lastY = y; }, { capture: true, passive: true }); }
+// keep it applied: the Deck bar is redrawn by the app now and then
+{ const _sv = showView; showView = function () { const r = _sv.apply(this, arguments); try { dk2Order(); requestAnimationFrame(dk2Ind); } catch (e) { } return r; }; }
+addEventListener('resize', () => { try { dk2Apply(); } catch (e) { } });
+{ let q = 0; const ob = new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; try { dk2Order(); dk2Ind(); } catch (e) { } }); }); const hook = () => { const t = document.getElementById('tabs'); if (t) ob.observe(t, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }; hook(); setTimeout(() => { dk2Apply(); }, 50); setTimeout(dk2Apply, 1500); }
+window.__gncDk2 = { apply: dk2Apply, subs: dk2Subs };
+document.head.insertAdjacentHTML('beforeend', `<style id="dk2-css">
+#tabs .dk2-hid{display:none!important}
+#dk2-more{border:1px dashed var(--rule);background:transparent;color:var(--fg2);border-radius:8px;padding:2px 9px;font-size:12px;cursor:pointer;align-self:center}
+#dk2-ind{position:absolute;pointer-events:none;z-index:0;border-radius:9px;background:color-mix(in srgb,var(--accent) 11%,transparent);box-shadow:inset 0 -2px 0 var(--accent);transition:left .32s cubic-bezier(.3,.7,.2,1),top .32s cubic-bezier(.3,.7,.2,1),width .32s cubic-bezier(.3,.7,.2,1),height .32s cubic-bezier(.3,.7,.2,1),opacity .2s}
+#tabs>button[data-group]{position:relative;z-index:1}
+#dk2-pop{position:fixed;z-index:90;min-width:170px;max-width:260px;display:flex;flex-direction:column;padding:5px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);animation:v3In .18s ease both}
+#dk2-pop button{text-align:left;border:0;background:transparent;color:var(--fg);padding:7px 10px;border-radius:7px;font-size:13px;cursor:pointer}#dk2-pop button:hover,#dk2-pop button:focus-visible{background:var(--sel)}
+.dk2-o{margin:6px 0}.dk2-o>span{display:block;font-size:12px;color:var(--fg2);margin-bottom:4px}
+.dk2-list{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:8px;overflow:hidden}.dk2-row{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-top:1px solid var(--rule);font-size:12.5px}.dk2-row:first-child{border-top:0}.dk2-row label{display:flex;gap:6px;align-items:center}.dk2-row button{padding:1px 8px;min-width:28px}
+@media (min-width:701px){
+ :root:not([data-deckstick="off"]) body{height:auto!important;min-height:100vh}:root:not([data-deckstick="off"]) header.top{position:sticky;top:0;z-index:45}
+ :root[data-deckpos="left"] #tabs{position:fixed!important;top:var(--dk2-top,48px);left:0;bottom:0;width:92px;flex-direction:column!important;align-items:stretch;gap:2px;padding:10px 6px;overflow-y:auto;background:var(--bg);border-right:1px solid var(--rule);z-index:44;display:flex!important}
+ :root[data-deckpos="left"] #tabs>button[data-group]{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;font-size:11.5px;text-align:center;white-space:normal;line-height:1.15}
+ :root[data-deckpos="left"] #tabs>button .k{display:none}
+ :root[data-deckpos="left"] #dk2-ind{box-shadow:inset 3px 0 0 var(--accent)}
+ :root[data-deckpos="left"] body{padding-left:92px}:root[data-deckpos="left"] header.top{margin-left:-92px}
+ :root[data-deckpos="bottom"] #tabs{position:fixed!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:44;display:flex!important;gap:2px;padding:5px;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--rule);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+ :root[data-deckpos="bottom"] #dk2-ind{box-shadow:inset 0 2px 0 var(--accent)}
+ :root[data-deckpos="bottom"] body{padding-bottom:78px}
+}
+@media (max-width:700px){
+ #tabs{transition:transform .28s ease}#tabs.dk2-away{transform:translateY(110%)}
+ #dk2-ind{box-shadow:inset 0 2px 0 var(--accent)}
+ :root[data-deckposm="top"] #tabs{position:sticky!important;top:0;bottom:auto!important;z-index:45;box-shadow:0 1px 0 var(--rule)}
+ :root[data-deckposm="top"] #dk2-ind{box-shadow:inset 0 -2px 0 var(--accent)}
+ :root[data-deckposm="top"] body{padding-bottom:0!important}
+}
+:root[data-motion="off"] #dk2-ind,:root[data-motion="off"] #tabs{transition:none!important}
+</style>`);
+
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
   'Glossary': 'Sözlük', 'Add fund from external investment report': 'Dış yatırım raporundan fon ekle', 'TRY time deposit': 'TL vadeli mevduat', 'Money-market fund': 'Para piyasası fonu', 'BIST 100 index fund': 'BIST 100 endeks fonu', 'USD deposit': 'USD mevduat', 'Inflation (CPI) — value kept': 'Enflasyon (TÜFE) — korunan değer' });

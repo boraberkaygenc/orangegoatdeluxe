@@ -5,7 +5,7 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
-## v2.37: What If 20 yeni yolla; ışık, görsel, animasyon, yükleme, arayüz ve renkte 30 yenilik
+## v2.37: What If 20 yeni yolla; Deck yerleşiminde 10, ışık, görsel, animasyon, yükleme, arayüz ve renkte 30 yenilik
 
 ### What If: alternatif senaryolar (fonun What If Sub deck'i, hisse ve döviz sayfaları)
 - **Senaryo galerisi:** Gerçekte yatırdığınız tarih ve tutarlarla 20'ye yakın senaryo aynı anda hesaplanır ve kârına göre sıralanır. Her kartta kâr, size göre fark, en büyük düşüş ve küçük bir çizgi bulunur.
@@ -20,6 +20,16 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 - **Özet ve sıra göstergesi:** Seçiminizin senaryolar arasındaki sırası, en iyi ve en kötü senaryo, mevduata göre durum ve "en iyi günleri kaçırmanın bedeli" tek paragrafta; senaryolar bir ölçek çubuğunda gösterilir.
 - **Kalem katkısı:** Her kalemin mevduata göre ne kazandırdığı veya kaybettirdiği çubuklarla gösterilir.
 - **Buradan sonra ya olursa:** Fonun kendi günlük hareketlerinden 12 aylık iyi / orta / kötü yelpaze, mevduat çizgisi ve mevduatı geçme olasılığı (kısa geçmişte beklenti mevduata doğru çekilir).
+
+### Deck yerleşimi (⋯ › Görünüm › Deck'ler)
+- **Bilgisayarda yer:** Deck çubuğu üstte, sol kenarda (dikey şerit) veya altta (yüzen çubuk).
+- **Telefonda yer:** Altta (varsayılan) veya üstte.
+- **Sıra ve görünürlük:** Deck'lerin sırası ↑ ↓ ile değişir; kullanılmayan Deck gizlenir (Özet ve Ayarlar hep kalır), gizlenenler çubuğun sonundaki "+" düğmesinden açılır.
+- **Görünür kalan çubuk:** Bilgisayarda sayfa kayarken üst çubuk ve Deck'ler görünür kalır (istenirse "Kaysın").
+- **Sub deck menüsü:** Bir Deck'in üzerinde biraz durunca (bilgisayar), sağ tıklayınca veya uzun basınca (telefon) o Deck'in Sub deck'leri açılır; tek dokunuşla gidilir.
+- **Tuşlar:** Alt+1…9 sıranıza göre Deck açar; [ ve ] Sub deck'ler (fon sayfasında fonun Sub deck'leri) arasında geçer.
+- **Kayan işaret:** Açık Deck'in altındaki işaret yeni Deck'e kayarak geçer.
+- **Telefonda çekilen çubuk:** Aşağı kaydırırken alt çubuk çekilir, yukarı kaydırınca geri gelir (istenirse kapatılır).
 
 ### Işık, görsel, animasyon, yükleme, arayüz ve renk
 - **Işıklar:** Açık piyasanın ışığında seansın ne kadarının geçtiğini gösteren halka; kapalı piyasa ışıkları yavaşça nefes alır; acil ışıklarda dalga; yeni bir ışık belirdiğinde halka; koyu temalarda parıltı; ⋯ › Görünüm › Işıklar ile renk + şekil (renk körü dostu).
