@@ -91,7 +91,8 @@ try {
       if (ics.length) { const m = ics.reduce((a, b) => a + b, 0) / ics.length, sd = Math.sqrt(ics.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, ics.length - 1)); test.res.push({ h, market: mk ? 'US' : 'BIST', n: ics.length, ic: +m.toFixed(3), t: ics.length > 1 && sd ? +(m / (sd / Math.sqrt(ics.length))).toFixed(2) : null }); } }
     fs.writeFileSync(path.join(SITE, 'data', 'fundtest.json'), JSON.stringify(test)); } catch (e) { notes.push('fundamentals log: ' + e.message); }
   // a tiny file the open page polls; it downloads view.json again only when this changes
-  fs.writeFileSync(path.join(SITE, 'data', 'stamp.json'), JSON.stringify({ generatedAt: payload.generatedAt, nextRun: payload.nextRun }));
+  const appVer = ((fs.readFileSync(path.join(DIR, 'public', 'index.html'), 'utf8').match(/orangegoat v(\d+\.\d+) Deluxe/) || [])[1]) || null; // the page compares it with its own version
+  fs.writeFileSync(path.join(SITE, 'data', 'stamp.json'), JSON.stringify({ generatedAt: payload.generatedAt, nextRun: payload.nextRun, ver: appVer }));
   fs.writeFileSync(path.join(SITE, 'data', 'series.json'), JSON.stringify({ generatedAt: payload.generatedAt, series }));
   // weekly closes since 2015, one small file per symbol (data/long/<SYM>.json), loaded only when a fund's history player or crisis cards ask for it
   { const SD = path.join(DIR, 'data', 'series'), LD = path.join(SITE, 'data', 'long'); let n = 0;

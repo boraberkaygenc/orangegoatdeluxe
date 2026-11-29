@@ -5,6 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.40: Yeni sürüm telefona gecikmeden gelir
+
+- **Önbellek düzeltmesi:** Yüklü uygulama (ve tarayıcı) sayfayı açarken tarayıcının kendi önbelleğini atlayıp yayımlanmış son sayfayı ister; önceden yeni sürüm bazen ancak birkaç açılış sonra görünüyordu.
+- **Kendiliğinden güncelleme:** Uygulama açılırken yayımlanmış sürümü kontrol eder; daha yeni bir sürüm varsa bir kez kendini yeniler.
+- **"Yeni sürüm hazır" şeridi:** Uygulama açıkken yeni sürüm yayımlanırsa altta "Yeni sürüm hazır — Yenile" şeridi çıkar.
+- **Verileriniz:** Güncelleme yalnızca sayfayı yeniler; fonlarınız ve ayarlarınız tarayıcıda olduğu gibi kalır.
+
 ## v2.39: Simetrik Deck çubuğu ve fon sayfasını örten üst çubuk düzeltmesi
 
 - **Simetrik alt çubuk (telefon):** Deck düğmeleri eşit genişlikte; bütün simgeler aynı boyutta ve aynı hizada; rozetler simgenin sağ üst köşesinde, ışık noktası sol üst köşesinde (artık bazı etiketlerin altında fazladan satır açmıyor); etiketler kelime ortasından bölünmüyor; açık Deck işareti düğmeyi eşit kenar boşluğuyla sarıyor.

@@ -117,4 +117,20 @@
   window.__GNC_APP = true;
   window.claude = { use: async n => ({ db, downloads, mcp, user: { id: async () => 'local', isOwner: () => true } })[n] || null };
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register(BASE + 'sw.js').catch(() => { }));
+  /* ---- v2.40 · a new version is noticed: on opening, the page reloads itself once onto the new version; later, a strip offers it ---- */
+  const myVer = () => { const m = (document.getElementById('app-ver') || {}).textContent || document.body.textContent.slice(0, 4000); const x = /orangegoat v(\d+\.\d+) Deluxe/.exec(m || ''); return x ? x[1] : null; };
+  const tr = () => { try { const l = localStorage.getItem('dlx_lang'); if (l) return l === 'tr'; } catch (e) { } return document.documentElement.lang === 'tr' || /^tr/i.test(navigator.language || ''); };
+  async function freshen(v) { try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) { } try { await fetch(BASE + 'index.html', { cache: 'reload' }); await fetch(BASE, { cache: 'reload' }); } catch (e) { } try { sessionStorage.setItem('dlx_upd', v); } catch (e) { } location.reload(); }
+  async function checkVer(atStart) { const mine = myVer(); if (!mine) return; const st = await fetch(BASE + 'data/stamp.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null); const v = st && st.ver; if (!v || v === mine || parseFloat(v) < parseFloat(mine)) return;
+    let done = null; try { done = sessionStorage.getItem('dlx_upd'); } catch (e) { }
+    if (atStart && done !== v) return freshen(v);
+    if (document.getElementById('dlx-upd')) return; const b = document.createElement('div'); b.id = 'dlx-upd'; b.setAttribute('role', 'status');
+    b.innerHTML = `<span>${tr() ? 'Yeni sürüm hazır: v' + v : 'A new version is ready: v' + v}</span><button type="button">${tr() ? 'Yenile' : 'Reload'}</button><button type="button" aria-label="close" class="x">✕</button>`;
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:400;display:flex;gap:10px;align-items:center;background:#1f2933;color:#fff;padding:9px 12px 9px 16px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.3);font:13px system-ui,sans-serif;max-width:calc(100vw - 24px)';
+    const [go, x] = b.querySelectorAll('button'); go.style.cssText = 'background:#f07a1a;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer'; x.style.cssText = 'background:transparent;color:#fff;border:0;cursor:pointer;font-size:14px';
+    go.onclick = () => freshen(v); x.onclick = () => b.remove(); document.body.appendChild(b); }
+  window.addEventListener('load', () => setTimeout(() => checkVer(true), 1500));
+  setInterval(() => { if (document.visibilityState === 'visible') checkVer(false); }, 10 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVer(false); });
+  window.__GNC_VER = { check: checkVer, mine: myVer };
 })();
