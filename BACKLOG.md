@@ -451,6 +451,11 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 332. **[yapıldı v2.39]** **Deck çubuğundaki asimetri (kullanıcı, telefon ekran görüntüsü):** Eşit sütunlar, aynı simge kutusu, rozet simgenin sağ üstünde, ışık noktası sol üstünde, etiketler bölünmeden.
 333. **[yapıldı v2.39]** **Üst çubuk fon sayfasını örtüyordu (test turunda bulundu):** Görünür kalan üst çubuğun katman sırası fon sayfasının altına alındı.
 334. **[yapıldı v2.40]** **Yeni sürüm telefonda görünmüyordu (kullanıcı: "hiçbiri olmamış"):** Servis çalışanı sayfayı tarayıcı önbelleğini atlayarak ister; yayın damgasında sürüm numarası; açılışta yeni sürüm varsa bir kez kendini yeniler, açıkken "Yeni sürüm hazır" şeridi.
+335. **[yapıldı v2.41]** **Palet Ayarlar'ın içinde (kullanıcı):** Görünüm bölümü Ayarlar'ın en üstünde; üst çubuktaki palet düğmesi kaldırıldı; ⋯ › Görünüm ve Ctrl K oraya gider.
+336. **[yapıldı v2.41]** **Alt Deck çubuğu boşluksuz ve eşit (kullanıcı):** Altı eşit hücre, kenardan kenara ve en alta; eski gizli işaret öğesi (sağdaki boşluğun sebebi) kaldırıldı.
+337. **[yapıldı v2.41]** **Kaydırınca yerinden oynayan Deck çubuğu (bulundu):** Buzlu cam efekti sabit çubuğun çerçevesini değiştiriyordu; Deck çubuğu sabitken efekt kapalı.
+338. **[yapıldı v2.41]** **Ayarlar simgesi iki dişli (kullanıcı).**
+339. **[yapıldı v2.41]** **Sub deck menüsü tıklamadan sonra açılmaz; telefonda çubuğun gizlenmesi varsayılan kapalı.**
 
 ## Kullanıcının ekledikleri
 (boş)

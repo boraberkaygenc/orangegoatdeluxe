@@ -5,6 +5,15 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.41: Palet Ayarlar'da, alt Deck çubuğu ekranı dolduruyor, Ayarlar'a iki dişli
+
+- **Palet Ayarlar'da:** Görünüm (tema, renk, yazı tipi, vurgu, yoğunluk, hareket, ışıklar, Deck'ler) Ayarlar'ın en üstünde bir bölüm; üst çubuktaki palet düğmesi kaldırıldı. ⋯ › Görünüm ve Ctrl K "tema" Ayarlar'daki bu bölüme götürür.
+- **Alt Deck çubuğu (telefon):** Altı Deck eşit hücrelerle ekranı kenardan kenara ve en alta kadar doldurur. Sağdaki boşluğa eski sürümden kalan gizli bir işaret öğesi yol açıyordu; kaldırıldı.
+- **Kaydırınca kayan çubuk düzeltildi:** v2.37'deki buzlu cam üst çubuk, sayfa kaydırılınca alttaki Deck çubuğunu (ve bilgisayarda sol kenar / alt çubuğu) yerinden oynatıyordu; artık çubuk hep yerinde.
+- **Çubuğun gizlenmesi isteğe bağlı:** Telefonda aşağı kaydırırken çubuğun çekilmesi artık varsayılan olarak kapalı (Görünüm › Deck'ler'den açılabilir).
+- **Sub deck menüsü:** Bilgisayarda bir Deck'e tıkladıktan sonra fare üzerinde kalınca menü kendiliğinden açılmaz; sayfa kayınca kapanır.
+- **Ayarlar simgesi:** İki dişli.
+
 ## v2.40: Yeni sürüm telefona gecikmeden gelir
 
 - **Önbellek düzeltmesi:** Yüklü uygulama (ve tarayıcı) sayfayı açarken tarayıcının kendi önbelleğini atlayıp yayımlanmış son sayfayı ister; önceden yeni sürüm bazen ancak birkaç açılış sonra görünüyordu.

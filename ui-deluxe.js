@@ -5258,11 +5258,11 @@ function lkOpen() { let p = document.getElementById('lk-pop'); if (p) { p.remove
 document.addEventListener('click', e => { const t = e.target;
   const b = t.closest && t.closest('#lk-pop [data-lk]'); if (b) { const k = b.dataset.lk, v = b.dataset.v; pref.set(k, (k === 'pal' && v === 'default') || (k === 'updn' && v === 'gr') || (k === 'corner' && v === 'soft') ? '' : v);
     try { applyLook(); } catch (er) { } lkApply(); const p = document.getElementById('lk-pop'); if (p) p.outerHTML = lkPanelHTML(); try { if (k === 'pal' || k === 'updn' || k === 'look') { renderAll(); } } catch (er) { } return; }
-  if (t.closest && (t.closest('[data-lk-close]'))) { const p = document.getElementById('lk-pop'); if (p) p.remove(); return; }
+  if (t.closest && (t.closest('[data-lk-close]'))) { const p = document.getElementById('lk-pop'); if (p && !p.classList.contains('lk-inline')) p.remove(); return; }
   if (t.closest && t.closest('[data-lk-reset]')) { for (const k of ['look', 'font', 'pal', 'updn', 'textsize', 'corner']) pref.set(k, ({ look: 'auto', font: 'plex', textsize: 'm' })[k] || ''); lkApply(); try { applyLook(); renderAll(); } catch (er) { } const p = document.getElementById('lk-pop'); if (p) p.outerHTML = lkPanelHTML(); return; }
   if (t.closest && t.closest('#dlx-menu [data-m="look"]')) { e.stopPropagation(); const m = document.getElementById('dlx-menu'); if (m) m.hidden = true; lkOpen(); return; }
-  const p = document.getElementById('lk-pop'); if (p && !t.closest('#lk-pop') && !t.closest('#dlx-more')) p.remove(); }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('lk-pop'); if (p) p.remove(); } });
+  const p = document.getElementById('lk-pop'); if (p && !p.classList.contains('lk-inline') && !t.closest('#lk-pop') && !t.closest('#dlx-more')) p.remove(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('lk-pop'); if (p && !p.classList.contains('lk-inline')) p.remove(); } });
 // the ⋯ menu gets "Appearance" as its first item
 new MutationObserver(() => { const m = document.getElementById('dlx-menu'); if (m && !m.querySelector('[data-m="look"]')) m.insertAdjacentHTML('afterbegin', `<button data-m="look">${DL('Appearance: theme, colours, font', 'Görünüm: tema, renk, yazı tipi')}</button>`); }).observe(document.body, { childList: true, subtree: true });
 lkApply();
@@ -6547,7 +6547,7 @@ function dk2Ind() { const t = document.getElementById('tabs'); if (!t) return; l
 function dk2Apply() { const r = document.documentElement; for (const k of ['deckpos', 'deckposm', 'deckstick', 'deckhide']) { const v = pref.get(k, ''); if (v) r.setAttribute('data-' + k, v); else r.removeAttribute('data-' + k); }
   const h = document.querySelector('header.top'); if (h) r.style.setProperty('--dk2-top', (h.offsetHeight || 0) + 'px'); dk2Order(); requestAnimationFrame(dk2Ind); }
 // appearance picker: a Decks section
-const DK2_OPT = () => [['deckpos', DL('Deck bar on a computer', 'Bilgisayarda Deck çubuğu'), [['', DL('Top', 'Üstte')], ['left', DL('Left rail', 'Sol kenarda')], ['bottom', DL('Bottom dock', 'Altta')]]], ['deckposm', DL('Deck bar on a phone', 'Telefonda Deck çubuğu'), [['', DL('Bottom', 'Altta')], ['top', DL('Top', 'Üstte')]]], ['deckstick', DL('While scrolling', 'Kaydırırken'), [['', DL('Stays in view', 'Görünür kalsın')], ['off', DL('Scrolls away', 'Kaysın')]]], ['deckhide', DL('Phone bar while scrolling down', 'Telefonda aşağı kaydırırken çubuk'), [['', DL('Hides', 'Gizlensin')], ['off', DL('Stays', 'Kalsın')]]]];
+const DK2_OPT = () => [['deckpos', DL('Deck bar on a computer', 'Bilgisayarda Deck çubuğu'), [['', DL('Top', 'Üstte')], ['left', DL('Left rail', 'Sol kenarda')], ['bottom', DL('Bottom dock', 'Altta')]]], ['deckposm', DL('Deck bar on a phone', 'Telefonda Deck çubuğu'), [['', DL('Bottom', 'Altta')], ['top', DL('Top', 'Üstte')]]], ['deckstick', DL('While scrolling', 'Kaydırırken'), [['', DL('Stays in view', 'Görünür kalsın')], ['off', DL('Scrolls away', 'Kaysın')]]], ['deckhide', DL('Phone bar while scrolling down', 'Telefonda aşağı kaydırırken çubuk'), [['', DL('Stays', 'Kalsın')], ['on', DL('Hides', 'Gizlensin')]]]];
 function dk2ListHTML() { const hid = new Set(dk2J('deckhidden', [])), bs = dk2Btns();
   return `<div class="dk2-list">${bs.map((b, i) => { const g = b.dataset.group, fx = DK2_FIXED.includes(g); return `<div class="dk2-row"><label><input type="checkbox" data-dk2-show="${g}" ${hid.has(g) ? '' : 'checked'} ${fx ? 'disabled' : ''}> ${esc(dk2Name(b))}</label><span><button class="quiet" data-dk2-mv="${g}" data-d="-1" ${i ? '' : 'disabled'} aria-label="${DL('up', 'yukarı')}">↑</button><button class="quiet" data-dk2-mv="${g}" data-d="1" ${i < bs.length - 1 ? '' : 'disabled'} aria-label="${DL('down', 'aşağı')}">↓</button></span></div>`; }).join('')}</div><p class="dim" style="font-size:11.5px;margin:4px 0 0">${DL('Summary and Settings always stay. Hidden Decks sit under “+”.', 'Özet ve Ayarlar hep kalır. Gizlenen Deck’ler “+” altında durur.')}</p>`; }
 { const _p = lkPanelHTML; lkPanelHTML = function () { const h = _p.apply(this, arguments), cur = k => pref.get(k, '') || '';
@@ -6567,9 +6567,11 @@ function dk2Subs(g) { const L = (typeof GROUPS_NAV !== 'undefined' && GROUPS_NAV
 function dk2Pop(anchor, items) { dk2Close(); if (!items.length) return; const r = anchor.getBoundingClientRect(); document.body.insertAdjacentHTML('beforeend', `<div id="dk2-pop" role="menu">${items.map(([v, l, k]) => `<button role="menuitem" data-dk2-go="${esc(v)}" data-k="${k}">${esc(l)}</button>`).join('')}</div>`); const p = document.getElementById('dk2-pop'), pr = p.getBoundingClientRect(), up = r.top > innerHeight / 2;
   p.style.left = Math.max(8, Math.min(innerWidth - pr.width - 8, r.left + (document.documentElement.getAttribute('data-deckpos') === 'left' && !dk2Phone() ? r.width + 6 : 0))) + 'px'; p.style.top = (document.documentElement.getAttribute('data-deckpos') === 'left' && !dk2Phone() ? r.top : up ? r.top - pr.height - 6 : r.bottom + 6) + 'px'; }
 function dk2Close() { const p = document.getElementById('dk2-pop'); if (p) p.remove(); }
-{ let tm = 0, lp = 0, lpFired = false;
-  document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); if (!b || dk2Phone()) return; clearTimeout(tm); tm = setTimeout(() => { if (b.matches(':hover')) { const s = dk2Subs(b.dataset.group); if (s.length > 1) dk2Pop(b, s); } }, 450); });
+{ let tm = 0, lp = 0, lpFired = false, quiet = null; // quiet: the Deck just clicked stays without a hover menu until the pointer leaves it
+  document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); if (quiet && b !== quiet) quiet = null; if (!b || dk2Phone() || b === quiet) return; clearTimeout(tm); tm = setTimeout(() => { if (b.matches(':hover')) { const s = dk2Subs(b.dataset.group); if (s.length > 1) dk2Pop(b, s); } }, 450); });
   document.addEventListener('mouseout', e => { const to = e.relatedTarget; if (to && to.closest && (to.closest('#dk2-pop') || to.closest('#tabs > button[data-group]'))) return; clearTimeout(tm); if (document.getElementById('dk2-pop') && !(to && to.closest && to.closest('#dk2-pop'))) setTimeout(() => { const p = document.getElementById('dk2-pop'); if (p && !p.matches(':hover')) dk2Close(); }, 250); });
+  document.addEventListener('mousedown', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); if (b) { quiet = b; clearTimeout(tm); dk2Close(); } }, true);
+  document.addEventListener('scroll', () => { clearTimeout(tm); dk2Close(); }, { capture: true, passive: true });
   document.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); if (!b) return; const s = dk2Subs(b.dataset.group); if (s.length > 1) { e.preventDefault(); dk2Pop(b, s); } });
   document.addEventListener('touchstart', e => { const b = e.target.closest && e.target.closest('#tabs > button[data-group]'); lpFired = false; if (!b) return; clearTimeout(lp); lp = setTimeout(() => { const s = dk2Subs(b.dataset.group); if (s.length > 1) { lpFired = true; dk2Pop(b, s); try { navigator.vibrate && navigator.vibrate(10); } catch (er) { } } }, 480); }, { passive: true });
   document.addEventListener('touchend', () => clearTimeout(lp), { passive: true }); document.addEventListener('touchmove', () => clearTimeout(lp), { passive: true });
@@ -6580,7 +6582,7 @@ document.addEventListener('keydown', e => { const t = e.target; if (t && (t.isCo
   if ((e.key === '[' || e.key === ']') && !e.altKey && !e.ctrlKey && !e.metaKey) { if (state.sheet) { const bs = [...document.querySelectorAll('#dlx-nav button[data-ftab]')], i = bs.findIndex(b => b.classList.contains('active')), nx = bs[i + (e.key === ']' ? 1 : -1)]; if (nx) { e.preventDefault(); nx.click(); } return; }
     const bs = [...document.querySelectorAll('#subtabs button[data-view]')].filter(b => b.offsetParent !== null), i = bs.findIndex(b => b.classList.contains('active')), nx = bs[i + (e.key === ']' ? 1 : -1)]; if (nx) { e.preventDefault(); nx.click(); } } });
 // 330 · on a phone the bottom bar steps aside while you scroll down
-{ let lastY = 0; document.addEventListener('scroll', e => { if (e.target !== document && e.target !== document.scrollingElement) return; const y = document.scrollingElement.scrollTop, t = document.getElementById('tabs'); if (!t) return; const on = dk2Phone() && pref.get('deckhide', '') !== 'off' && pref.get('deckposm', '') !== 'top';
+{ let lastY = 0; document.addEventListener('scroll', e => { if (e.target !== document && e.target !== document.scrollingElement) return; const y = document.scrollingElement.scrollTop, t = document.getElementById('tabs'); if (!t) return; const on = dk2Phone() && pref.get('deckhide', '') === 'on' && pref.get('deckposm', '') !== 'top'; // v2.41: off unless chosen
   if (!on) { t.classList.remove('dk2-away'); lastY = y; return; } if (y > lastY + 8 && y > 160) t.classList.add('dk2-away'); else if (y < lastY - 8 || y < 80) t.classList.remove('dk2-away'); lastY = y; }, { capture: true, passive: true }); }
 // keep it applied: the Deck bar is redrawn by the app now and then
 { const _sv = showView; showView = function () { const r = _sv.apply(this, arguments); try { dk2Order(); requestAnimationFrame(dk2Ind); } catch (e) { } return r; }; }
@@ -6624,7 +6626,7 @@ const FB_MENU = () => ({ wim: [WIM_LOGO, 'What If Manager', 'What If Manager'], 
 function fbMenu() { const m = document.getElementById('dlx-menu'); if (!m) return; const L = FB_MENU(); m.querySelectorAll('button[data-m]').forEach(b => { const x = L[b.dataset.m]; if (!x) return; const h = `<span class="fb-ic">${x[0]}</span>${esc(DL(x[1], x[2]))}`; if (b.innerHTML !== h) b.innerHTML = h; }); const lk = m.querySelector('[data-m="look"]'), wm = m.querySelector('[data-m="wim"]'); if (lk && m.firstElementChild !== lk) m.insertBefore(lk, m.firstElementChild); if (wm && lk && lk.nextElementSibling !== wm) lk.after(wm); }
 function fbBtn() { const host = document.querySelector('header .tools .dlx-menu-host'); if (!host || document.getElementById('fb-look')) return; host.insertAdjacentHTML('beforebegin', `<button id="fb-look" class="quiet" type="button" aria-label="${DL('Appearance: theme, colours, font', 'Görünüm: tema, renk, yazı tipi')}" title="${DL('Appearance', 'Görünüm')}">${FB_PAL}</button>`); }
 document.addEventListener('click', e => { const t = e.target; if (!t.closest) return; if (t.closest('#fb-look')) { e.stopPropagation(); const m = document.getElementById('dlx-menu'); if (m) m.hidden = true; lkOpen(); return; } if (t.closest('#dlx-more')) fbMenu(); }, true);
-new MutationObserver(() => { fbBtn(); }).observe(document.body, { childList: true, subtree: true }); fbBtn(); setTimeout(fbMenu, 0);
+setTimeout(fbMenu, 0); // v2.41: the palette moved into Settings, so no top-bar button any more
 window.__gncFind = { menu: fbMenu };
 document.head.insertAdjacentHTML('beforeend', `<style id="fb-css">
 #fb-look{display:inline-grid;place-items:center;width:34px;height:32px;padding:0;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--fg2);cursor:pointer}#fb-look:hover{border-color:var(--accent);color:var(--fg)}
@@ -6651,6 +6653,45 @@ document.head.insertAdjacentHTML('beforeend', `<style id="sym-css">
  :root #tabs>button[data-group].active{background:transparent!important;box-shadow:none!important;border:0!important}
  :root #dk2-ind{border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 2px 0 var(--accent)}
 }
+</style>`);
+
+/* ---- v2.41 · the palette (Appearance: theme, colours, font, Decks …) lives at the top of Settings; the ⋯ menu item and Ctrl K "tema"
+   take you there. A full-width phone Deck bar: six equal cells that reach the screen edges and the bottom (above the home bar). ---- */
+function stLookHost() { const v = document.getElementById('view-SET'); if (!v) return null; const g = v.querySelector('.grid') || v; let h = document.getElementById('set-look');
+  if (!h) { g.insertAdjacentHTML('afterbegin', `<section class="panel wide" id="set-look"><h2><span class="st-pal">${FB_PAL}</span>${DL('Appearance', 'Görünüm')} <span class="sub">${DL('theme, colours, font, Decks — this browser', 'tema, renk, yazı tipi, Deck’ler — bu tarayıcı')}</span></h2><div class="body" id="set-look-b"></div></section>`); h = document.getElementById('set-look'); }
+  const b = document.getElementById('set-look-b'); if (b && !b.querySelector('#lk-pop')) { const old = document.getElementById('lk-pop'); if (old) old.remove(); b.innerHTML = lkPanelHTML(); } return h; }
+{ const _p = lkPanelHTML; lkPanelHTML = function () { return _p.apply(this, arguments).replace('<div id="lk-pop" role="dialog"', '<div id="lk-pop" class="lk-inline" role="group"'); }; }
+lkOpen = function () { showView('SET'); setTimeout(() => { const h = stLookHost(); if (h) { h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.classList.remove('st-flash'); void h.offsetWidth; h.classList.add('st-flash'); } }, 60); };
+{ const _sv = showView; showView = function (v) { const r = _sv.apply(this, arguments); try { if (document.getElementById('view-SET') && document.getElementById('view-SET').offsetParent !== null) stLookHost(); } catch (e) { } return r; }; }
+new MutationObserver(() => { const v = document.getElementById('view-SET'); if (v && v.offsetParent !== null && !document.getElementById('lk-pop')) stLookHost(); }).observe(document.body, { childList: true, subtree: true });
+document.head.insertAdjacentHTML('beforeend', `<style id="set-css">
+#lk-pop.lk-inline{position:static!important;inset:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;padding:0!important;background:transparent!important;z-index:auto!important}
+#lk-pop.lk-inline .lk-h{display:none}#lk-pop.lk-inline>h4:first-of-type{margin-top:2px}
+.st-pal{display:inline-flex;vertical-align:-3px;margin-right:6px}
+#set-look.st-flash{animation:stFlash 1.4s ease}@keyframes stFlash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+#fb-look,#dlx-tabind{display:none!important}
+#tabs>button[data-group] svg.st-gears{padding:0!important;width:19px!important;height:17px!important;opacity:.85}#tabs>button[data-group].active svg.st-gears{opacity:1}
+@media (max-width:700px){
+ :root:not([data-deckposm="top"]) #tabs{left:0!important;right:0!important;bottom:0!important;width:100%!important;margin:0!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;border-radius:0!important;gap:0!important;grid-template-columns:repeat(var(--dk-n,6),minmax(0,1fr))!important;grid-auto-flow:row!important;box-sizing:border-box}
+ #tabs>button[data-group]{border-radius:0!important;padding:10px 2px 9px!important;min-height:64px}
+ #dk2-ind{border-radius:0!important}
+}
+</style>`);
+{ const n = () => { const t = document.getElementById('tabs'); if (!t) return; const c = [...t.children].filter(e => e.matches('button') && getComputedStyle(e).display !== 'none').length; if (c) document.documentElement.style.setProperty('--dk-n', c); }; setTimeout(n, 100); setTimeout(n, 1500); addEventListener('resize', n); new MutationObserver(n).observe(document.documentElement, { attributes: true, attributeFilter: ['data-deckposm'] }); }
+// Settings gets a two-gear mark (Deck bar, Sub deck and page logo)
+const ST_GEARS = (() => { // two solid gears (outline with teeth, a hole in the middle), drawn once
+  const gear = (cx, cy, ro, ri, hole, n, rot) => { const pts = []; for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n, w = Math.PI / n; for (const [r, da] of [[ri, -w * .62], [ro, -w * .34], [ro, w * .34], [ri, w * .62]]) pts.push(`${(cx + Math.cos(a + da) * r).toFixed(2)} ${(cy + Math.sin(a + da) * r).toFixed(2)}`); }
+    const h = `M${(cx + hole).toFixed(2)} ${cy}a${hole} ${hole} 0 1 0 ${(-2 * hole).toFixed(2)} 0a${hole} ${hole} 0 1 0 ${(2 * hole).toFixed(2)} 0z`; return `M${pts.join('L')}Z${h}`; };
+  const d = gear(8, 12.4, 6.6, 4.9, 2.1, 8, 0) + gear(17.2, 5.6, 4.1, 3, 1.3, 6, .3);
+  return sz => `<svg class="tab-ico st-gears" viewBox="0 0 22 20" width="${Math.round(sz * 1.1)}" height="${sz}" aria-hidden="true"><path d="${d}" fill="currentColor" fill-rule="evenodd"/></svg>`; })();
+function stGearPaint() { const b = document.querySelector('#tabs [data-group="SET"]'); if (b && !b.querySelector('.st-gears')) { const old = b.querySelector(':scope > svg, :scope > .tab-ico'); if (old) old.outerHTML = ST_GEARS(17); else b.insertAdjacentHTML('afterbegin', ST_GEARS(17)); }
+  const s = document.querySelector('#subtabs [data-view="SET"] .sd-ico'); if (s && !s.classList.contains('st-gears')) s.outerHTML = ST_GEARS(14).replace('class="tab-ico st-gears"', 'class="sd-ico st-gears"'); }
+new MutationObserver(() => stGearPaint()).observe(document.body, { childList: true, subtree: true }); stGearPaint();
+// the frosted top bar (v2.37) made the header the frame of the fixed Deck bar inside it, so after any scroll the phone bar (and the
+// computer's left rail / bottom dock) jumped up into the header: no blur where the Deck bar is fixed
+document.head.insertAdjacentHTML('beforeend', `<style id="set-css2">
+@media (max-width:700px){header.top.v3-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}}
+:root:is([data-deckpos="left"],[data-deckpos="bottom"]) header.top.v3-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 </style>`);
 
 /* v2.14 end */
