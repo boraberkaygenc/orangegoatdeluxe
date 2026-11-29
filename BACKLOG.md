@@ -456,6 +456,7 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 337. **[yapıldı v2.41]** **Kaydırınca yerinden oynayan Deck çubuğu (bulundu):** Buzlu cam efekti sabit çubuğun çerçevesini değiştiriyordu; Deck çubuğu sabitken efekt kapalı.
 338. **[yapıldı v2.41]** **Ayarlar simgesi iki dişli (kullanıcı).**
 339. **[yapıldı v2.41]** **Sub deck menüsü tıklamadan sonra açılmaz; telefonda çubuğun gizlenmesi varsayılan kapalı.**
+340. **[yapıldı v2.42]** **Telefon kenarındaki turuncu çubuklar tema renginde (kullanıcı):** theme-color temanın arka planını izler; bildirim dosyasında koyu nötr renk.
 
 ## Kullanıcının ekledikleri
 (boş)

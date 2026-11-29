@@ -5,6 +5,10 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.42: Telefonun kenar çubukları temanın renginde
+
+- **Kenar rengi:** Telefonun üstteki durum çubuğu ve yüklü uygulamada sistem çubukları sabit turuncu yerine seçili temanın arka plan rengini alır; tema değişince onlar da değişir. Uygulama bildirim dosyasındaki tema rengi de koyu nötr (#0f1115) yapıldı.
+
 ## v2.41: Palet Ayarlar'da, alt Deck çubuğu ekranı dolduruyor, Ayarlar'a iki dişli
 
 - **Palet Ayarlar'da:** Görünüm (tema, renk, yazı tipi, vurgu, yoğunluk, hareket, ışıklar, Deck'ler) Ayarlar'ın en üstünde bir bölüm; üst çubuktaki palet düğmesi kaldırıldı. ⋯ › Görünüm ve Ctrl K "tema" Ayarlar'daki bu bölüme götürür.

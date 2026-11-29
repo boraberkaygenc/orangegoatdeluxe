@@ -6694,6 +6694,18 @@ document.head.insertAdjacentHTML('beforeend', `<style id="set-css2">
 :root:is([data-deckpos="left"],[data-deckpos="bottom"]) header.top.v3-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 </style>`);
 
+/* ---- v2.42 · the phone's own bars (status bar on top, and in the installed app the system bars) take the theme's background
+   instead of a fixed orange: <meta name="theme-color"> follows the look in use, and changes with it. ---- */
+function chSync() { try { const r = document.documentElement, h = document.querySelector('header.top'); let c = getComputedStyle(r).getPropertyValue('--bg').trim();
+    if (!c && h) c = getComputedStyle(h).backgroundColor; if (!c) c = getComputedStyle(document.body).backgroundColor; if (!c) return;
+    let m = document.querySelector('meta[name="theme-color"]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+    if (m.getAttribute('content') !== c) m.setAttribute('content', c); document.querySelectorAll('meta[name="theme-color"][media]').forEach(x => x.remove()); } catch (e) { } }
+{ const _a = lkApply; lkApply = function () { const r = _a.apply(this, arguments); chSync(); return r; }; }
+{ const _al = applyLook; applyLook = function () { const r = _al.apply(this, arguments); chSync(); return r; }; }
+new MutationObserver(() => requestAnimationFrame(chSync)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-look', 'data-accent', 'class', 'style'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(chSync, 50)); } catch (e) { }
+chSync(); setTimeout(chSync, 800);
+
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
   'Glossary': 'Sözlük', 'Add fund from external investment report': 'Dış yatırım raporundan fon ekle', 'TRY time deposit': 'TL vadeli mevduat', 'Money-market fund': 'Para piyasası fonu', 'BIST 100 index fund': 'BIST 100 endeks fonu', 'USD deposit': 'USD mevduat', 'Inflation (CPI) — value kept': 'Enflasyon (TÜFE) — korunan değer' });

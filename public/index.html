@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GNC Terminal</title>
-<link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#D93D00">
+<link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1115">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
@@ -182,7 +182,7 @@ abbr[data-explain],[data-explain]{text-decoration:underline dotted var(--muted);
 </style>
 <script>(function(){window.__dlxT0=Date.now();var tr=(navigator.language||'').toLowerCase().indexOf('tr')===0,seen=false;try{var s=localStorage.getItem('dlx_lang');if(s)tr=s==='tr';seen=!!localStorage.getItem('dlx_seen')}catch(e){}var sp=document.getElementById('dlx-splash');if(seen&&sp){sp.remove();window.__dlxSplash=function(){};return}var lg=sp&&sp.querySelector('.lg');var mx=0;window.__dlxSplash=function(p,msgEn,msgTr){if(p<mx)return;mx=p;var b=document.getElementById('sp-bar'),m=document.getElementById('sp-msg');if(b)b.style.width=Math.round(p)+'%';if(m)m.textContent=tr?msgTr:msgEn;if(lg){if(p>=10)lg.classList.add('s1');if(p>=35)lg.classList.add('s2');if(p>=60)lg.classList.add('s3');if(p>=100)lg.classList.add('s4')}};window.__dlxSplash(10,'Opening… 1/4','Açılıyor… 1/4');setTimeout(function(){window.__dlxSplash(35,'Loading your data… 2/4','Verileriniz yükleniyor… 2/4')},230);setTimeout(function(){window.__dlxSplash(60,'Loading prices… 3/4','Fiyatlar yükleniyor… 3/4')},460);setTimeout(function(){var s=document.getElementById('dlx-splash');if(!s)return;window.__dlxSplash(100,'Showing what is ready','Hazır olanlar gösteriliyor');setTimeout(function(){s.classList.add('out');setTimeout(function(){if(s)s.remove()},300)},450)},2600);})();</script>
 <header class="top">
-  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v5.41 · orangegoat v2.41 Deluxe · 2026-11-25</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
+  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v5.42 · orangegoat v2.42 Deluxe · 2026-11-25</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
   <nav class="tabs" id="tabs">
     <button data-group="TODAY">Today<span class="k">F1</span></button>
     <button data-group="MARKETS">Markets<span class="k">F2</span></button>
@@ -12279,6 +12279,18 @@ document.head.insertAdjacentHTML('beforeend', `<style id="set-css2">
 @media (max-width:700px){header.top.v3-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}}
 :root:is([data-deckpos="left"],[data-deckpos="bottom"]) header.top.v3-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 </style>`);
+
+/* ---- v2.42 · the phone's own bars (status bar on top, and in the installed app the system bars) take the theme's background
+   instead of a fixed orange: <meta name="theme-color"> follows the look in use, and changes with it. ---- */
+function chSync() { try { const r = document.documentElement, h = document.querySelector('header.top'); let c = getComputedStyle(r).getPropertyValue('--bg').trim();
+    if (!c && h) c = getComputedStyle(h).backgroundColor; if (!c) c = getComputedStyle(document.body).backgroundColor; if (!c) return;
+    let m = document.querySelector('meta[name="theme-color"]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+    if (m.getAttribute('content') !== c) m.setAttribute('content', c); document.querySelectorAll('meta[name="theme-color"][media]').forEach(x => x.remove()); } catch (e) { } }
+{ const _a = lkApply; lkApply = function () { const r = _a.apply(this, arguments); chSync(); return r; }; }
+{ const _al = applyLook; applyLook = function () { const r = _al.apply(this, arguments); chSync(); return r; }; }
+new MutationObserver(() => requestAnimationFrame(chSync)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-look', 'data-accent', 'class', 'style'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(chSync, 50)); } catch (e) { }
+chSync(); setTimeout(chSync, 800);
 
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
