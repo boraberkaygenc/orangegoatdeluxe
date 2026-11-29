@@ -448,6 +448,8 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 329. **[yapıldı v2.37]** **Kayan işaret:** Açık Deck'i gösteren işaret yeni Deck'e kayarak geçer.
 330. **[yapıldı v2.37]** **Telefonda çekilen çubuk:** Aşağı kaydırırken alt çubuk çekilir, yukarı kaydırınca gelir; kapatılabilir.
 331. **[yapıldı v2.38]** **Tema telefonda bulunamıyordu (kullanıcı):** Üst çubuğa Görünüm'ü açan palet düğmesi; ⋯ düğmesi belirgin; menüde Görünüm ilk sırada; menüdeki İngilizce kalan satırlar uygulama diline çevrildi.
+332. **[yapıldı v2.39]** **Deck çubuğundaki asimetri (kullanıcı, telefon ekran görüntüsü):** Eşit sütunlar, aynı simge kutusu, rozet simgenin sağ üstünde, ışık noktası sol üstünde, etiketler bölünmeden.
+333. **[yapıldı v2.39]** **Üst çubuk fon sayfasını örtüyordu (test turunda bulundu):** Görünür kalan üst çubuğun katman sırası fon sayfasının altına alındı.
 
 ## Kullanıcının ekledikleri
 (boş)

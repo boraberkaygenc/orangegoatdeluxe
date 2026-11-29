@@ -5,6 +5,11 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v2.39: Simetrik Deck çubuğu ve fon sayfasını örten üst çubuk düzeltmesi
+
+- **Simetrik alt çubuk (telefon):** Deck düğmeleri eşit genişlikte; bütün simgeler aynı boyutta ve aynı hizada; rozetler simgenin sağ üst köşesinde, ışık noktası sol üst köşesinde (artık bazı etiketlerin altında fazladan satır açmıyor); etiketler kelime ortasından bölünmüyor; açık Deck işareti düğmeyi eşit kenar boşluğuyla sarıyor.
+- **Hata düzeltmesi (bilgisayar):** v2.37'de görünür kalması sağlanan üst çubuk, açılan fon ve hisse sayfasının üst kısmını (Sub deck düğmelerini) örtüyordu; artık sayfanın altında kalıyor.
+
 ## v2.38: Temalar telefonda da tek dokunuşla
 
 - **Palet düğmesi:** Üst çubukta, zilin yanında renkli palet simgesi; dokununca Görünüm (tema, renk, yazı tipi, Deck'ler) açılır.

@@ -6597,20 +6597,20 @@ document.head.insertAdjacentHTML('beforeend', `<style id="dk2-css">
 .dk2-o{margin:6px 0}.dk2-o>span{display:block;font-size:12px;color:var(--fg2);margin-bottom:4px}
 .dk2-list{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:8px;overflow:hidden}.dk2-row{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-top:1px solid var(--rule);font-size:12.5px}.dk2-row:first-child{border-top:0}.dk2-row label{display:flex;gap:6px;align-items:center}.dk2-row button{padding:1px 8px;min-width:28px}
 @media (min-width:701px){
- :root:not([data-deckstick="off"]) body{height:auto!important;min-height:100vh}:root:not([data-deckstick="off"]) header.top{position:sticky;top:0;z-index:45}
- :root[data-deckpos="left"] #tabs{position:fixed!important;top:var(--dk2-top,48px);left:0;bottom:0;width:92px;flex-direction:column!important;align-items:stretch;gap:2px;padding:10px 6px;overflow-y:auto;background:var(--bg);border-right:1px solid var(--rule);z-index:44;display:flex!important}
+ :root:not([data-deckstick="off"]) body{height:auto!important;min-height:100vh}:root:not([data-deckstick="off"]) header.top{position:sticky;top:0;z-index:5}
+ :root[data-deckpos="left"] #tabs{position:fixed!important;top:var(--dk2-top,48px);left:0;bottom:0;width:92px;flex-direction:column!important;align-items:stretch;gap:2px;padding:10px 6px;overflow-y:auto;background:var(--bg);border-right:1px solid var(--rule);z-index:6;display:flex!important}
  :root[data-deckpos="left"] #tabs>button[data-group]{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;font-size:11.5px;text-align:center;white-space:normal;line-height:1.15}
  :root[data-deckpos="left"] #tabs>button .k{display:none}
  :root[data-deckpos="left"] #dk2-ind{box-shadow:inset 3px 0 0 var(--accent)}
  :root[data-deckpos="left"] body{padding-left:92px}:root[data-deckpos="left"] header.top{margin-left:-92px}
- :root[data-deckpos="bottom"] #tabs{position:fixed!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:44;display:flex!important;gap:2px;padding:5px;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--rule);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+ :root[data-deckpos="bottom"] #tabs{position:fixed!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:6;display:flex!important;gap:2px;padding:5px;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--rule);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
  :root[data-deckpos="bottom"] #dk2-ind{box-shadow:inset 0 2px 0 var(--accent)}
  :root[data-deckpos="bottom"] body{padding-bottom:78px}
 }
 @media (max-width:700px){
  #tabs{transition:transform .28s ease}#tabs.dk2-away{transform:translateY(110%)}
  #dk2-ind{box-shadow:inset 0 2px 0 var(--accent)}
- :root[data-deckposm="top"] #tabs{position:sticky!important;top:0;bottom:auto!important;z-index:45;box-shadow:0 1px 0 var(--rule)}
+ :root[data-deckposm="top"] #tabs{position:sticky!important;top:0;bottom:auto!important;z-index:6;box-shadow:0 1px 0 var(--rule)}
  :root[data-deckposm="top"] #dk2-ind{box-shadow:inset 0 -2px 0 var(--accent)}
  :root[data-deckposm="top"] body{padding-bottom:0!important}
 }
@@ -6631,6 +6631,26 @@ document.head.insertAdjacentHTML('beforeend', `<style id="fb-css">
 #dlx-more{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--rule)!important;border-radius:9px;background:var(--panel);font-size:18px;line-height:1;color:var(--fg)}
 #dlx-menu button[data-m]{display:flex;align-items:center;gap:8px}.fb-ic{display:inline-grid;place-items:center;width:20px;flex:none}.fb-ic svg{width:17px;height:17px}
 @media (max-width:700px){#fb-look,#dlx-more{width:40px;height:38px}#dlx-more{font-size:20px}}
+</style>`);
+
+/* ---- v2.39 · a symmetric Deck bar on phones: equal columns, every icon in the same 24 × 20 box on one line, badges pinned to the
+   icon's top-right corner, the light dot pinned to its top-left corner (no extra row under some labels), labels on up to two lines
+   from the same top line, and the open-Deck marker inset evenly. ---- */
+document.head.insertAdjacentHTML('beforeend', `<style id="sym-css">
+@media (max-width:700px){
+ :root #tabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:2px;padding-left:4px!important;padding-right:4px!important}
+ :root #tabs>button[data-group]{overflow:visible!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;width:auto!important;margin:0!important;padding:9px 2px 7px!important;position:relative;border-radius:12px;line-height:1.15}
+ :root #tabs>button[data-group]>svg,:root #tabs>button[data-group]>.tab-ico{flex:none;width:24px!important;height:20px!important;display:flex!important;align-items:center;justify-content:center;margin:0!important}
+ :root #tabs>button[data-group]>svg{padding:2px 4px;box-sizing:border-box}
+ :root #tabs>button[data-group]>.tab-ico svg{max-width:21px;max-height:18px;width:auto;height:auto}
+ :root #tabs>button[data-group] .tab-l{display:block;text-align:center;font-size:11px;letter-spacing:-.15px;width:calc(100% + 4px);margin:0 -2px;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;min-height:2.3em}
+ :root #tabs>button[data-group] .k{display:none!important}
+ :root #tabs .dk-bdg{position:absolute!important;top:3px!important;left:calc(50% + 7px)!important;right:auto!important;margin:0!important;min-width:16px!important;height:16px!important;padding:0 4px!important;font-size:9.5px!important;line-height:16px!important;display:inline-grid;place-items:center;box-sizing:border-box}
+ :root #tabs .dlx-tabdot{position:absolute!important;top:6px!important;left:calc(50% - 21px)!important;right:auto!important;margin:0!important;width:7px!important;height:7px!important}
+ :root #tabs #dk2-more{align-self:center;justify-self:center}
+ :root #tabs>button[data-group].active{background:transparent!important;box-shadow:none!important;border:0!important}
+ :root #dk2-ind{border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 2px 0 var(--accent)}
+}
 </style>`);
 
 /* v2.14 end */
