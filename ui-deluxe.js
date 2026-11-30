@@ -6842,7 +6842,7 @@ const exDaysSince = d => { try { return Math.max(0, E.bizDays(d, exToday())); } 
 function exCardHTML(x) { const d = exDecide(x); if (!d) return ''; const pl = d.pl, i = EX_ORDER.indexOf(d.act), hd = typeof dlHoldOf === 'function' ? dlHoldOf(x) : null, card = exCard(), cb = card.by[d.act];
   const since = exDaysSince(d.since), held = d.held;
   return `<div class="panel wide ex-card" id="ex-card"><div class="body">
-    <div class="ex-lbl">${DL('Executive decision', 'Executive kararı')}${held ? ` · ${DL('in your funds', 'fonlarınızda')} %${Math.round(held.w * 100)}` : ` · ${DL('not in your funds', 'fonlarınızda yok')}`}</div>
+    <div class="ex-lbl">${DL('<span lang="en">Executive</span> decision', '<span lang="en">Executive</span> kararı')}${held ? ` · ${DL('in your funds', 'fonlarınızda')} %${Math.round(held.w * 100)}` : ` · ${DL('not in your funds', 'fonlarınızda yok')}`}</div>
     <div class="ex-dec">${exPill(d.act, true)}<div><div class="ex-score">${d.act === 'wait' ? '—' : d.score}<small> /100</small></div><div class="ex-sub">${DL('Confidence', 'Güven')}: <b>${exConfL(d.conf)}</b>${d.act !== 'wait' ? ` · ${since ? DL(`the same call for ${since} trading days`, `${since} iş günüdür aynı karar`) : DL('new today', 'bugün değişti')}` : ''}${d.pending ? ` · <span class="ex-pend">${DL('may turn to', 'dönebilir')}: ${esc(exL(EX_ACTS[d.pending]))}</span>` : ''}</div></div></div>
     ${d.act !== 'wait' ? `<div class="ex-scale">${EX_ORDER.map((k, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div><div class="ex-scl">${EX_ORDER.map((k, j) => `<span class="${j === i ? 'on' : ''}">${esc(exL(EX_ACTS[k]))}</span>`).join('')}</div>` : ''}
     ${!held && (d.act === 'sell' || d.act === 'trim') ? `<p class="ex-note">${DL('You do not own it: this means do not buy now.', 'Elinizde yok: şimdi almayın demektir.')}</p>` : ''}
@@ -6976,7 +6976,7 @@ function exRulesPlace() { const v = $('view-SET'); if (!v || v.hidden) return; c
 state.hooks.push(v => { if ((v || state.view) === 'SET') setTimeout(() => { try { exRulesPlace(); } catch (e) { console.error(e); } }, 60); });
 
 /* ---------- 361, 365 · a quieter top bar; Markets fold ---------- */
-function exHeader() { const h = document.querySelector('header.top'); if (!h) return; const br = h.querySelector('.brand'); if (br && !br.querySelector('.ex-wm')) br.insertAdjacentHTML('beforeend', `<span class="ex-logo">${EX_MONO(34)}</span><span class="ex-wm"><b>orangegoat</b><small>Executive Line</small></span>`);
+function exHeader() { const h = document.querySelector('header.top'); if (!h) return; const br = h.querySelector('.brand'); if (br && !br.querySelector('.ex-wm')) br.insertAdjacentHTML('beforeend', `<span class="ex-logo">${EX_MONO(34)}</span><span class="ex-wm"><b>orangegoat</b><small lang="en">Executive Line</small></span>`);
   let st = $('ex-status'); const mk = $('mkt-badges'); if (!st && mk) { mk.insertAdjacentHTML('beforebegin', '<div id="ex-status"></div>'); st = $('ex-status'); } if (!st) return;
   for (const id of ['v2-orb', 'dlx-clock']) { const el = $(id); if (el && el.parentElement !== st) st.prepend(el); } if (mk && mk.parentElement !== st) st.appendChild(mk);
   for (const id of ['v2-eye', 'dlx-ltbtn']) { const el = $(id); if (el && el.parentElement !== st) st.appendChild(el); } }
