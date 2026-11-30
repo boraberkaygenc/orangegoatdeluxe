@@ -1,9 +1,21 @@
-# orangegoat Deluxe
+# orangegoat Executive Line
 
 Kişisel yatırım uygulaması: BIST, ABD hisseleri, TEFAS fonları, gram altın, nakit/mevduat ve VİOP; fon simülasyonu,
 stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama olarak yüklenir**; bilgisayara program kurmak gerekmez.
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
+
+## v3.0: orangegoat Executive Line
+
+- **Tek karar motoru:** Hisse sayfası, Piyasalar listeleri, Özet ve fonlar aynı motordan beslenir; karar her yerde beş kelimeden biridir: Sat, Azalt, Tut, Ekle, Güçlü al (veri eskiyse Bekle).
+- **Executive Puanı (0–100):** Üç ayak: Getiri (maliyet ve vergi sonrası mevduata göre beklenti, v3 puanı ve mevduatı geçme olasılığı), Risk (dalgalanma, en büyük düşüş, tehlike sinyalleri), Uyum (risk profiliniz, fondaki pay, likidite). Ağırlıklar profile göre değişir.
+- **Kurallar:** Gecikme payı (yeni karar 3 iş günü sürmeli veya bant sınırını belirgin aşmalı), eski veriyle karar yok, zarar-kes/izleyen stop anında Sat, hedefte Azalt, tehlike sinyalinde en fazla Azalt, pay sınırında Ekle yok, Güçlü al için mevduatı geçme olasılığı en az %55, günde en fazla 3 önemli uyarı. Hepsi Ayarlar › Kural kataloğu'nda açılıp kapatılır.
+- **Karar kartı:** Hisse sayfası karar, puan, güven, üç ayak, en güçlü 4 sebep, kararı değiştirecek fiyatlar ve bir sonraki gözden geçirme tarihiyle açılır.
+- **Yönetici brifingi:** Özet'te toplam varlık, bugünkü değişim, mevduata göre beklenti, önem sırasıyla en fazla 3 karar (tek dokunuşla taslak işlem) ve portföy sağlığı; eski listeler katlanır.
+- **Fon sağlığı ve tek düzeltme:** Her fonda Getiri, Risk, Çeşitlilik, Maliyet alt puanlı sağlık puanı ve en faydalı tek işlem, önce/sonra ve maliyetiyle.
+- **Danışman Deck'i:** "Elimde X TL var" sorusuna profile göre dağılım, beklenen getiri ve kötü yıl senaryosu; Pointer, Yönetim Kurulu, What If ve Tavsiye karnesi burada. Karne her kararı 21 gün sonra mevduata göre kontrol eder.
+- **Kolay kullanım:** Beş Deck (Özet, Portföy, Piyasalar, Danışman, Ayarlar), üç soruluk başlangıç, sade üst çubuk ve durum satırı, Piyasalar'da katlanan bölümler, Basit görünüm varsayılan.
+- **Görünüm:** Gece laciverti ve Fildişi temaları, şampanya altını vurgu, altın çerçeveli keçi monogramı, başlık ve rakamlarda serif yazı. Eski temalar Ayarlar › Görünüm'de duruyor.
 
 ## v2.42: Telefonun kenar çubukları temanın renginde
 

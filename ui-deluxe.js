@@ -6706,6 +6706,391 @@ new MutationObserver(() => requestAnimationFrame(chSync)).observe(document.docum
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(chSync, 50)); } catch (e) { }
 chSync(); setTimeout(chSync, 800);
 
+/* ---- v3.0 Executive Line · one decision engine (341–353).
+   Every screen asks exDecide(x) and gets the same answer: one of five words (or Wait), a 0–100 Executive score built from three pillars
+   (Return against the deposit, Risk, Fit with you), a confidence, the four strongest reasons, what would change the call and when to look again.
+   A call only changes when the new one has held for 3 trading days or the score moved clearly past the band (hysteresis); stops act at once. ---- */
+const EX_ACTS = { sell: ['Sell', 'Sat', -2, 'bad'], trim: ['Trim', 'Azalt', -1, 'warn'], hold: ['Hold', 'Tut', 0, 'mid'], add: ['Add', 'Ekle', 1, 'good'], strong: ['Strong buy', 'Güçlü al', 2, 'good'], wait: ['Wait', 'Bekle', null, 'wait'] };
+const EX_ORDER = ['sell', 'trim', 'hold', 'add', 'strong'];
+const EX_BANDS = [[78, 'strong'], [62, 'add'], [45, 'hold'], [32, 'trim'], [-1, 'sell']];
+const EX_RULES = [
+  ['stale', ['Old data means Wait', 'Eski veriyle karar yok'], ['If the last price is more than 2 trading days old the call is Wait and says why.', 'Son fiyat 2 iş gününden eskiyse karar Bekle olur ve nedeni yazılır.'], ['data hygiene', 'veri hijyeni']],
+  ['hyst', ['Hysteresis', 'Gecikme payı (histerezis)'], ['A new call is shown only after it has held 3 trading days or the score moved 4+ points past the band edge.', 'Yeni karar ancak 3 iş günü sürerse veya puan bant sınırını 4 puandan fazla aşarsa gösterilir.'], ['avoids flip-flopping', 'gidip gelmeyi önler']],
+  ['stop', ['Stop and trailing stop', 'Zarar-kes ve izleyen stop'], ['A close below the stop or the trailing stop makes the call Sell at once.', 'Zarar-kes veya izleyen stop altında kapanış kararı hemen Sat yapar.'], ['ATR stops, 2017–2026 test', 'ATR stopları, 2017–2026 testi']],
+  ['target', ['Target reached', 'Hedefe ulaşma'], ['At the target price the call is Trim: take half, protect the rest with the trailing stop.', 'Hedef fiyatta karar Azalt olur: yarısı alınır, kalanı izleyen stopla korunur.'], ['position management', 'pozisyon yönetimi']],
+  ['avoid', ['Danger signals', 'Tehlike sinyalleri'], ['A failed eligibility gate or a tested danger signal (limit-type fall, lottery jump) caps the call at Trim.', 'Uygunluk kapısından geçememe veya test edilmiş tehlike sinyali (taban benzeri düşüş, piyango sıçraması) kararı en fazla Azalt yapar.'], ['BIST event study', 'BIST olay çalışması']],
+  ['cap', ['Position limit', 'Pozisyon sınırı'], ['A holding at or above the single-name limit cannot be Add or Strong buy.', 'Tek hisse sınırında veya üstündeki kalem Ekle veya Güçlü al olamaz.'], ['UCITS 5/10/40 idea', 'UCITS 5/10/40 fikri']],
+  ['anchor', ['Absolute anchor', 'Mutlak çıpa'], ['Strong buy needs at least a 55% chance of beating the deposit over 12 months, after costs and tax.', 'Güçlü al için 12 ayda maliyet ve vergi sonrası mevduatı geçme olasılığı en az %55 olmalı.'], ['deposit benchmark', 'mevduat ölçütü']],
+  ['profile', ['Your risk profile', 'Risk profiliniz'], ['Shares that swing far beyond your risk budget lose Fit points; a cautious profile weighs risk more.', 'Risk bütçenizin çok üstünde dalgalanan hisseler Uyum puanı kaybeder; temkinli profilde risk daha ağır basar.'], ['suitability', 'uygunluk']],
+  ['budget', ['Alert budget', 'Uyarı bütçesi'], ['At most 3 important alerts a day; repeats merge, a topic stays quiet for 7 days after you see it.', 'Günde en fazla 3 önemli uyarı; tekrarlar birleşir, gördüğünüz konu 7 gün susar.'], ['less noise', 'daha az gürültü']]];
+const exRuleOn = id => { try { return localStorage.getItem('ex_rule_' + id) !== '0'; } catch (e) { return true; } };
+const exL = a => DL(a[0], a[1]);
+const exPhi = z => 0.5 * (1 + DX.erf(z / Math.SQRT2));
+const exClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let EX_NOW = null; // test hook: a fixed "today"
+const exToday = () => EX_NOW || (ctx().M && ctx().M.today) || today();
+// the profile: risk budget (yearly ± %) and how much risk weighs
+function exProfile() { const R = (typeof rpGet === 'function' && rpGet()) || null, vol = R && R.vol ? +R.vol : 20, name = R && R.name ? R.name : ['Balanced', 'Dengeli'];
+  const wRisk = vol <= 14 ? 0.35 : vol >= 30 ? 0.18 : 0.25; return { vol, name, set: !!R, w: { ret: 0.75 - wRisk, risk: wRisk, fit: 0.25 }, horizon: R && R.ans ? ['3m', '12m', '12m', '12m'][Math.max(0, (R.ans[0] || 3) - 1)] : '12m' }; }
+// where a symbol sits in my funds: biggest weight, value, the row (stop / target / trail)
+let EX_HELD = { t: 0, m: null };
+function exHeldMap() { if (EX_HELD.m && Date.now() - EX_HELD.t < 1500) return EX_HELD.m; const m = {};
+  try { const M = ctx().M; for (const p of (state.packages || []).filter(q => q.status !== 'closed')) { let rows = []; try { rows = E.holdingsView([], [{ ...p, lines: (p.lines || []).filter(l => !l.closed) }], state.map, M, state.S); } catch (e) { }
+    const pos = (typeof dlPositions === 'function' ? dlPositions(p) : []).filter(q => q.valueTRY > 0), V = pos.reduce((a, q) => a + q.valueTRY, 0) || 1;
+    for (const r of rows) { if (!(r.value > 0)) continue; const w = r.value / V, o = m[r.symbol] || (m[r.symbol] = { w: 0, value: 0, rows: [], funds: [] }); o.w = Math.max(o.w, w); o.value += r.value; o.rows.push(r); o.funds.push(p.id); } } } catch (e) { }
+  EX_HELD = { t: Date.now(), m }; return m; }
+// the three pillars
+function exPillars(x, P, held) { const e = x.e || {}, dep = dlDep12(); let ex = null; try { ex = dlExp1y(x); } catch (er) { }
+  const mu = ex ? ex.mu : null, sig = ex ? Math.max(5, ex.sig || 25) : null, excess = ex ? ex.excess : null, p12 = ex ? exPhi(excess / sig) : null;
+  const v3 = x.score != null ? x.score : 50;
+  const ret = ex ? Math.round(exClamp(0.5 * v3 + 0.5 * p12 * 100 + exClamp(excess, -20, 20) * 0.6, 0, 100)) : Math.round(v3);
+  const vol = e.volUsed || e.vol || 30, mdd = Math.abs(e.mdd || 0);
+  let risk = 100 - exClamp((vol - 10) * 1.5, 0, 70) - exClamp((mdd - 15) * 0.5, 0, 20); if (x.gate && !x.gate.ok) risk -= 25; if (x.ccy === 'TRY' && e.maxDay5 >= 7) risk -= 15; risk = Math.round(exClamp(risk, 0, 100));
+  let fit = 80; const over = vol / P.vol; if (over > 1.6) fit -= Math.min(40, (over - 1.6) * 40); if (held) { const cap = (+state.S.capStock || 10) / 100; if (held.w >= cap) fit -= 30; else if (held.w >= cap * 0.8) fit -= 12; } if (typeof dlLiq === 'function' && (x.cls === 'TR_EQ' || x.cls === 'US_EQ') && !dlLiq(x)) fit -= 20; if (x.ccy === 'USD') fit += 5;
+  fit = Math.round(exClamp(fit, 0, 100));
+  return { ret, risk, fit, mu, sig, excess, p12, dep, v3, vol, mdd }; }
+const exBandOf = s => EX_BANDS.find(([b]) => s >= b)[1];
+// the decision
+function exDecide(x, opt) { if (!x || !x.e || x.cls === 'MACRO') return null; opt = opt || {}; const P = exProfile(), H = exHeldMap(), held = H[x.symbol] || null, e = x.e, why = [], caps = [];
+  const pl = exPillars(x, P, held), sc = Math.round(P.w.ret * pl.ret + P.w.risk * pl.risk + P.w.fit * pl.fit);
+  let act = exBandOf(sc), forced = null, rule = null;
+  // stale data
+  const asOf = x.asOf || e.asOf || null; let stale = false, age = null; try { if (asOf) { age = E.bizDays(String(asOf).slice(0, 10), exToday()); stale = age > 2; } } catch (er) { }
+  // rules that cap or force
+  if (held && exRuleOn('stop')) for (const r of held.rows) { const px = e.price; if (!px) continue; if (r.stop && px <= r.stop) { forced = 'sell'; rule = DL(`closed below the stop ${dlN(r.stop)}`, `zarar-kes ${dlN(r.stop)} altında kapandı`); } else if (r.trailLevel && px <= r.trailLevel && r.cost && px > r.cost * 1.02) { forced = 'sell'; rule = DL(`closed below the trailing stop ${dlN(r.trailLevel)}`, `izleyen stop ${dlN(r.trailLevel)} altında kapandı`); } else if (r.target && px >= r.target && exRuleOn('target') && !forced) { forced = 'trim'; rule = DL(`reached the target ${dlN(r.target)}: take half`, `hedef ${dlN(r.target)} geldi: yarısını alın`); } }
+  const av = typeof dlAvoidOf === 'function' ? dlAvoidOf(x) : null;
+  if (exRuleOn('avoid') && (av || (x.gate && !x.gate.ok))) caps.push(['trim', av ? av.t : DL('fails the eligibility gate', 'uygunluk kapısından geçmiyor')]);
+  if (exRuleOn('cap') && held && held.w >= (+state.S.capStock || 10) / 100) caps.push(['hold', DL(`already ${Math.round(held.w * 100)}% of a fund (limit ${state.S.capStock || 10}%)`, `zaten bir fonun %${Math.round(held.w * 100)}’i (sınır %${state.S.capStock || 10})`)]);
+  if (exRuleOn('anchor') && pl.p12 != null && pl.p12 < 0.55) caps.push(['add', DL('less than a 55% chance of beating the deposit', 'mevduatı geçme olasılığı %55’in altında')]);
+  for (const [c, w] of caps) if (EX_ORDER.indexOf(act) > EX_ORDER.indexOf(c)) { act = c; rule = rule || w; }
+  if (forced) act = forced;
+  // hysteresis
+  let since = exToday(), shown = act, pending = null;
+  if (!forced && exRuleOn('hyst') && !opt.raw) { const Hs = exHist(), h = Hs[x.symbol];
+    if (h && h.a !== act) { const edge = EX_BANDS.find(([, k]) => k === (EX_ORDER.indexOf(act) > EX_ORDER.indexOf(h.a) ? act : h.a)); const clear = edge && Math.abs(sc - edge[0]) >= 4 && exBandOf(sc) === act;
+      const cand = h.c === act ? h : { c: act, cs: exToday() }; let days = 0; try { days = E.bizDays(cand.cs, exToday()); } catch (er) { }
+      if (clear || days >= 3) { shown = act; since = exToday(); exHistSet(x.symbol, { a: act, s: exToday(), sc }); } else { shown = h.a; since = h.s; pending = act; exHistSet(x.symbol, { ...h, c: cand.c, cs: cand.cs }); } }
+    else if (h) { since = h.s; if (h.c) exHistSet(x.symbol, { a: h.a, s: h.s, sc }); } else exHistSet(x.symbol, { a: act, s: exToday(), sc }); }
+  if (stale && exRuleOn('stale')) { shown = 'wait'; rule = DL(`the last price is ${age} trading days old`, `son fiyat ${age} iş günü eski`); }
+  // reasons: strongest pluses and minuses
+  if (pl.excess != null) why.push([pl.excess >= 0 ? 1 : -1, Math.abs(pl.excess) / 4, DL(`12 months: ${fmtPct(pl.mu)} expected after costs and tax, ${fmtPct(pl.excess)} against the deposit`, `12 ay: maliyet ve vergi sonrası beklenen ${fmtPct(pl.mu)}, mevduata göre ${pl.excess >= 0 ? '+' : ''}${dlN(pl.excess, 1)} puan`)]);
+  if (pl.p12 != null) why.push([pl.p12 >= 0.55 ? 1 : -1, Math.abs(pl.p12 - 0.5) * 8, DL(`chance of beating the deposit: ${Math.round(pl.p12 * 100)}%`, `mevduatı geçme olasılığı: %${Math.round(pl.p12 * 100)}`)]);
+  if (e.above200 === true && e.ma200 && e.price) why.push([1, 2, DL(`price ${dlN((e.price / e.ma200 - 1) * 100, 0)}% above its 200-day average: the trend holds`, `fiyat 200 günlük ortalamanın %${dlN((e.price / e.ma200 - 1) * 100, 0)} üstünde, trend sağlam`)]); else if (e.above200 === false) why.push([-1, 2.2, DL('below its 200-day average: the trend is down', '200 günlük ortalamanın altında: trend aşağı')]);
+  if (x.pct && x.pct.quality != null && (x.cls === 'TR_EQ' || x.cls === 'US_EQ')) { const q = x.pct.quality; if (q >= 75) why.push([1, 1.5, DL(`profitability in the top ${100 - q}% of its peers`, `kârlılık emsallerinin üst %${Math.max(1, 100 - q)}’inde`)]); else if (q <= 25) why.push([-1, 1.2, DL('profitability among the weakest of its peers', 'kârlılık emsallerinin en zayıfları arasında')]); }
+  if (x.pct && x.pct.value != null && (x.cls === 'TR_EQ' || x.cls === 'US_EQ')) { const v = x.pct.value; if (v >= 75) why.push([1, 1.3, DL('cheap against its sector', 'sektörüne göre ucuz')]); else if (v <= 20) why.push([-1, 1.3, DL('expensive against its sector', 'sektörüne göre pahalı')]); }
+  if (pl.vol > P.vol * 1.6) why.push([-1, 1.6, DL(`swings ±${dlN(pl.vol, 0)}% a year, far above your ±${P.vol}% budget`, `yılda ±%${dlN(pl.vol, 0)} dalgalanıyor, ±%${P.vol} bütçenizin çok üstünde`)]); else if (pl.vol < P.vol) why.push([1, 0.8, DL(`calm: swings ±${dlN(pl.vol, 0)}% a year`, `sakin: yılda ±%${dlN(pl.vol, 0)} dalgalanma`)]);
+  if (held && held.w >= (+state.S.capStock || 10) / 100 * 0.8) why.push([-1, 1.7, DL(`already ${Math.round(held.w * 100)}% of a fund: adding piles up risk`, `zaten bir fonun %${Math.round(held.w * 100)}’i: eklemek riski toplar`)]);
+  if (av) why.push([-1, 3, av.t]); if (rule && !why.some(w => w[2] === rule)) why.unshift([forced === 'sell' || shown === 'wait' ? -1 : 0, 9, rule]);
+  why.sort((a, b) => b[1] - a[1]);
+  // what would change the call
+  const flip = exFlip(x, shown === 'wait' ? act : shown, held), review = exReview(x, held);
+  // confidence: data depth, agreement of the pillars with the call, the model's own confidence
+  const n = (x.closes || x.bars || []).length, agree = [pl.ret, pl.risk, pl.fit].filter(v => (sc >= 50) === (v >= 50)).length;
+  let cs = (n >= 500 ? 2 : n >= 250 ? 1.5 : 0.5) + (agree === 3 ? 1.5 : agree === 2 ? 0.8 : 0) + (pl.p12 != null && Math.abs(pl.p12 - 0.5) > 0.12 ? 1 : 0) - (stale ? 2 : 0) - (pending ? 0.7 : 0);
+  const conf = cs >= 3.5 ? 'high' : cs >= 2 ? 'mid' : 'low';
+  const out = { sym: x.symbol, act: shown, raw: act, pending, score: sc, pl, conf, why: why.slice(0, 4), flip, review, since, held: held ? { w: held.w, value: held.value } : null, stale, age, forced: !!forced, profile: P };
+  if (held || opt.log) exLog(out, x); return out; }
+// the price that would move the call one step down / up
+function exFlip(x, act, held) { const e = x.e || {}, px = e.price; if (!px) return null; let dn = null, up = null; try { const sd = E.stopDist(x, state.S); dn = px - (sd && sd.dist ? sd.dist : (typeof sd === 'number' ? sd : px * 0.08)); } catch (er) { dn = px * 0.92; }
+  if (held) for (const r of held.rows) { if (r.stop && r.stop < px) dn = Math.max(dn || 0, r.stop); if (r.trailLevel && r.trailLevel < px) dn = Math.max(dn || 0, r.trailLevel); }
+  up = e.hi52 && e.hi52 > px * 1.01 ? e.hi52 : px * 1.08; const i = EX_ORDER.indexOf(act), lo = EX_ORDER[Math.max(0, i - 1)], hi = EX_ORDER[Math.min(4, i + 1)];
+  const a = lo !== act ? DL(`Below ${dlN(dn)} at the close → ${exL(EX_ACTS[lo])}.`, `${dlN(dn)} altında kapanırsa → ${exL(EX_ACTS[lo])}.`) : '', b = hi !== act ? DL(`Above ${dlN(up)} with the score holding → ${exL(EX_ACTS[hi])}.`, `${dlN(up)} üstüne çıkar ve puan korunursa → ${exL(EX_ACTS[hi])}.`) : '';
+  return { dn, up, lo, hi, txt: [a, b].filter(Boolean).join(' ') }; }
+// the next review date: the planned exit if there is one, otherwise two weeks (one week when the call is weak)
+function exReview(x, held) { let d = null; if (held) for (const r of held.rows) if (r.exitDate && (!d || r.exitDate < d)) d = r.exitDate; const t = exToday(); if (d && d >= t) return d; return E.addDays(t, x.score != null && x.score < 40 ? 7 : 14); }
+// hysteresis memory (per browser)
+function exHist() { try { return JSON.parse(localStorage.getItem('ex_hist') || '{}'); } catch (e) { return {}; } }
+let EX_HW = null; function exHistSet(sym, v) { const H = EX_HW || (EX_HW = exHist()); H[sym] = v; clearTimeout(exHistSet.t); exHistSet.t = setTimeout(() => { try { localStorage.setItem('ex_hist', JSON.stringify(EX_HW)); } catch (e) { } EX_HW = null; }, 300); }
+// the report card: each shown call is logged once a day with its price; after 21+ days it is scored against the deposit
+function exLog(d, x) { if (!d || d.act === 'wait' || !x.e || !x.e.price) return; const t = exToday(), L = exLogGet(), k = d.sym + '|' + t; if (L.idx[k]) return; L.idx[k] = 1; L.rows.push([t, d.sym, d.act, x.e.price, x.ccy || 'TRY']); if (L.rows.length > 4000) L.rows.splice(0, L.rows.length - 4000); clearTimeout(exLog.t); exLog.t = setTimeout(() => exLogPut(L), 800); }
+let EX_LOG = null; function exLogGet() { if (EX_LOG) return EX_LOG; let r = []; try { r = JSON.parse(localStorage.getItem('ex_log') || '[]'); } catch (e) { } const idx = {}; for (const q of r) idx[q[1] + '|' + q[0]] = 1; return (EX_LOG = { rows: r, idx }); }
+function exLogPut(L) { try { localStorage.setItem('ex_log', JSON.stringify(L.rows)); } catch (e) { } }
+function exCard() { const L = exLogGet().rows, t = exToday(), by = {}; let n = 0, hit = 0;
+  for (const [d, s, a, p] of L) { const days = Math.round((new Date(t) - new Date(d)) / 864e5); if (days < 21) continue; const x = state.map[s]; if (!x || !x.e || !x.e.price) continue; const r = (x.e.price / p - 1) * 100, dep = E.benchNet(state.S, days, undefined, ctx().M), good = a === 'sell' || a === 'trim' ? r < dep : r >= dep;
+    const o = by[a] || (by[a] = { n: 0, hit: 0, ex: 0 }); o.n++; o.hit += good ? 1 : 0; o.ex += r - dep; n++; hit += good ? 1 : 0; }
+  return { n, hit, rate: n ? hit / n : null, by, logged: L.length }; }
+// fund health: Return, Risk, Diversification, Cost → 0–100
+function exFundHealth(p) { let v = null; try { v = dlFundVerdict(p); } catch (e) { } if (!v) return null; const P = exProfile();
+  const ret = Math.round(exClamp(50 + v.sr * 60, 0, 100)), risk = Math.round(exClamp(100 - Math.max(0, v.sig - P.vol) * 3.2 - Math.max(0, v.sig - 10) * 0.6, 0, 100));
+  const ws = v.lines.map(l => l.w), hhi = ws.reduce((a, w) => a + w * w, 0), top = Math.max(0, ...ws), nEff = hhi > 0 ? 1 / hhi : 0, div = Math.round(exClamp(nEff * 12 + 10 - Math.max(0, top - 0.3) * 80, 0, 100));
+  let feeW = 0; for (const l of v.lines) if (l.x) feeW += l.w * ((+l.x.fee || 0) + (l.x.cls === 'TEFAS' && !l.x.hy ? 0.8 : 0)); const cost = Math.round(exClamp(100 - feeW * 25, 0, 100));
+  const score = Math.round(0.35 * ret + 0.3 * risk + 0.2 * div + 0.15 * cost), parts = [['ret', ret], ['risk', risk], ['div', div], ['cost', cost]], weak = parts.slice().sort((a, b) => a[1] - b[1])[0];
+  return { score, ret, risk, div, cost, weak, v, top, nEff }; }
+const EX_PART = { ret: ['Return', 'Getiri'], risk: ['Risk', 'Risk'], div: ['Diversification', 'Çeşitlilik'], cost: ['Cost', 'Maliyet'] };
+// alert budget: the bell counts at most 3 important items; a seen topic stays quiet for 7 days; repeats merge
+function exQuiet() { try { return JSON.parse(localStorage.getItem('ex_quiet') || '{}'); } catch (e) { return {}; } }
+function exSeen(keys) { const Q = exQuiet(), t = exToday(); for (const k of keys) Q[k] = t; try { localStorage.setItem('ex_quiet', JSON.stringify(Q)); } catch (e) { } }
+const exAlertKey = a => (a.kind || '') + '|' + (a.symbol || String(a.text || a.title || '').slice(0, 40));
+function exBudget(list) { const Q = exQuiet(), t = exToday(), seen = new Set(), out = [];
+  for (const a of list || []) { const k = exAlertKey(a); if (seen.has(k)) continue; seen.add(k); const q = Q[k]; if (q && exRuleOn('budget')) { const d = Math.round((new Date(t) - new Date(q)) / 864e5); if (d < 7) continue; } out.push(a); }
+  const rank = a => a.level === 'bad' ? 0 : a.level === 'warn' ? 1 : a.level === 'good' ? 2 : 3; out.sort((a, b) => rank(a) - rank(b)); return exRuleOn('budget') ? out.slice(0, 3) : out; }
+{ const _rb = renderInboxBits; renderInboxBits = function () { const r = _rb.apply(this, arguments); try { const b = $('inbox-n'); if (b) { const top = exBudget(liveAlerts().filter(a => a.level === 'bad' || a.level === 'warn')); const unread = (state.inbox || []).filter(m => !(state.inboxRead || []).includes(m.id) && (m.level === 'bad' || m.level === 'warn')).length; const n = Math.min(3, top.length + unread); b.hidden = !n; b.textContent = n; b.title = DL('important today (at most 3); the rest is in the inbox', 'bugün önemli olanlar (en fazla 3); gerisi gelen kutusunda'); } } catch (e) { } return r; }; }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#btn-inbox')) { try { exSeen(exBudget(liveAlerts()).map(exAlertKey)); setTimeout(() => { try { renderInboxBits(); } catch (er) { } }, 50); } catch (er) { } } }, true);
+window.__gncEx = { st: () => state, x: s => state.map[s], decide: exDecide, health: exFundHealth, card: exCard, budget: exBudget, profile: exProfile, rules: () => EX_RULES.map(r => [r[0], exRuleOn(r[0])]), setToday: d => { EX_NOW = d; EX_HELD.m = null; }, reset: () => { try { localStorage.removeItem('ex_hist'); localStorage.removeItem('ex_log'); localStorage.removeItem('ex_quiet'); } catch (e) { } EX_LOG = null; EX_HW = null; } };
+
+/* ---- v3.0 Executive Line · the screens (354–371): executive briefing, one decision card, Advisor deck, fund health, rule catalogue,
+   a quieter top bar, three-question start, folded Markets, the Midnight-navy / Ivory looks and the gold monogram. ---- */
+const EX_MONO = (s = 34) => `<svg class="ex-mono" width="${s}" height="${s}" viewBox="0 0 34 34" aria-hidden="true"><rect x=".5" y=".5" width="33" height="33" rx="10" fill="var(--ex-mono-bg,#141c2b)" stroke="var(--ex-gold,#c9a96e)"/><g fill="none" stroke="var(--ex-gold,#c9a96e)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8c1 3.2 3.2 4.3 5.4 4.3M25 8c-1 3.2-3.2 4.3-5.4 4.3M12.3 12.3c-1 2.2-1 5.3 1 8.4l3.7 4.6 3.7-4.6c2-3.1 2-6.2 1-8.4"/></g><circle cx="14.6" cy="16.4" r=".95" fill="var(--ex-gold,#c9a96e)"/><circle cx="19.4" cy="16.4" r=".95" fill="var(--ex-gold,#c9a96e)"/></svg>`;
+const EX_ACT_IC = { sell: '▼', trim: '▽', hold: '●', add: '△', strong: '▲', wait: '◌' };
+const exPill = (a, big) => { const A = EX_ACTS[a] || EX_ACTS.hold; return `<span class="ex-pill ${A[3]}${big ? ' big' : ''}" data-ex-act="${a}">${big ? '' : EX_ACT_IC[a] + ' '}${esc(exL(A))}</span>`; };
+const exConfL = c => c === 'high' ? DL('high', 'yüksek') : c === 'mid' ? DL('medium', 'orta') : DL('low', 'düşük');
+const exRing = (v, s = 44, w = 4) => { const r = s / 2 - w, c = 2 * Math.PI * r, col = v >= 70 ? 'var(--accent)' : v >= 50 ? 'var(--warn)' : 'var(--down)'; return `<svg class="ex-ring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-label="${v}/100"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--rule)" stroke-width="${w}" fill="none"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" class="ex-ring-t" style="font-size:${Math.round(s * 0.3)}px">${v}</text></svg>`; };
+const exBar = (l, v) => `<div class="ex-bar"><span>${esc(l)}</span><i><b style="width:${v}%;${v < 50 ? 'background:var(--down)' : v < 70 ? 'background:var(--warn)' : ''}"></b></i><em>${v}</em></div>`;
+const exDaysSince = d => { try { return Math.max(0, E.bizDays(d, exToday())); } catch (e) { return 0; } };
+
+/* ---------- 362 · the one decision card on an instrument page ---------- */
+function exCardHTML(x) { const d = exDecide(x); if (!d) return ''; const pl = d.pl, i = EX_ORDER.indexOf(d.act), hd = typeof dlHoldOf === 'function' ? dlHoldOf(x) : null, card = exCard(), cb = card.by[d.act];
+  const since = exDaysSince(d.since), held = d.held;
+  return `<div class="panel wide ex-card" id="ex-card"><div class="body">
+    <div class="ex-lbl">${DL('Executive decision', 'Executive kararı')}${held ? ` · ${DL('in your funds', 'fonlarınızda')} %${Math.round(held.w * 100)}` : ` · ${DL('not in your funds', 'fonlarınızda yok')}`}</div>
+    <div class="ex-dec">${exPill(d.act, true)}<div><div class="ex-score">${d.act === 'wait' ? '—' : d.score}<small> /100</small></div><div class="ex-sub">${DL('Confidence', 'Güven')}: <b>${exConfL(d.conf)}</b>${d.act !== 'wait' ? ` · ${since ? DL(`the same call for ${since} trading days`, `${since} iş günüdür aynı karar`) : DL('new today', 'bugün değişti')}` : ''}${d.pending ? ` · <span class="ex-pend">${DL('may turn to', 'dönebilir')}: ${esc(exL(EX_ACTS[d.pending]))}</span>` : ''}</div></div></div>
+    ${d.act !== 'wait' ? `<div class="ex-scale">${EX_ORDER.map((k, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div><div class="ex-scl">${EX_ORDER.map((k, j) => `<span class="${j === i ? 'on' : ''}">${esc(exL(EX_ACTS[k]))}</span>`).join('')}</div>` : ''}
+    ${!held && (d.act === 'sell' || d.act === 'trim') ? `<p class="ex-note">${DL('You do not own it: this means do not buy now.', 'Elinizde yok: şimdi almayın demektir.')}</p>` : ''}
+    <div class="ex-pil"><div><span class="ex-lbl">${DL('Return', 'Getiri')}</span><b>${pl.mu != null ? fmtPct(pl.mu) : '—'}</b><small>${pl.excess != null ? DL(`12 m net, ${pl.excess >= 0 ? '+' : ''}${dlN(pl.excess, 1)} pts vs deposit`, `12 ay net, mevduata göre ${pl.excess >= 0 ? '+' : ''}${dlN(pl.excess, 1)} puan`) : DL('no forecast', 'öngörü yok')}</small><em>${pl.ret}</em></div>
+      <div><span class="ex-lbl">${DL('Risk', 'Risk')}</span><b>${pl.risk >= 65 ? DL('Low', 'Düşük') : pl.risk >= 40 ? DL('Medium', 'Orta') : DL('High', 'Yüksek')}</b><small>${DL(`swings ±${dlN(pl.vol, 0)}% a year`, `yıllık ±%${dlN(pl.vol, 0)} dalgalanma`)}${pl.mdd ? DL(`, worst fall ${dlN(pl.mdd, 0)}%`, `, en büyük düşüş %${dlN(pl.mdd, 0)}`) : ''}</small><em>${pl.risk}</em></div>
+      <div><span class="ex-lbl">${DL('Fit', 'Uyum')}</span><b>${pl.fit >= 65 ? '✓' : pl.fit >= 45 ? '~' : '✕'}</b><small>${DL(`your profile: ${d.profile.name[0]}, ±${d.profile.vol}%`, `profiliniz: ${d.profile.name[1]}, ±%${d.profile.vol}`)}</small><em>${pl.fit}</em></div></div>
+    <div class="ex-why"><h3>${DL('Why?', 'Neden?')}</h3><ul>${d.why.map(w => `<li class="${w[0] > 0 ? 'p' : w[0] < 0 ? 'm' : 'n'}">${esc(w[2])}</li>`).join('')}</ul></div>
+    <div class="ex-flip"><h3>${DL('When does the call change?', 'Karar ne zaman değişir?')}</h3><p>${d.flip ? `<b>${esc(d.flip.txt)}</b> ` : ''}${DL(`Next review: ${dlDate(d.review)}.`, `Bir sonraki gözden geçirme: ${dlDate(d.review)}.`)}${hd ? ` ${DL('Suggested holding period', 'Önerilen tutma süresi')}: ${hd.t}.` : ''}</p></div>
+    <p class="ex-track">${cb && cb.n >= 5 ? DL(`Report card: ${Math.round(cb.hit / cb.n * 100)}% of the ${cb.n} past “${exL(EX_ACTS[d.act])}” calls were right against the deposit after 21+ days.`, `Karne: geçmiş ${cb.n} “${exL(EX_ACTS[d.act])}” kararının %${Math.round(cb.hit / cb.n * 100)}’i 21+ gün sonra mevduata göre doğru çıktı.`) : DL(`Report card: calls are logged from today; the first results come after 21 days (${card.logged} logged).`, `Karne: kararlar kaydediliyor; ilk sonuçlar 21 gün sonra (${card.logged} kayıt).`)} <a href="#" data-ex-go="ADV">${DL('See the report card', 'Karneyi gör')} ›</a></p>
+    <div class="ex-btns"><button class="primary" data-mk-add="${esc(x.symbol)}">${DL('Add to a fund', 'Fona ekle')}</button><button class="quiet" data-ex-ptr="${esc(x.symbol)}">${DL('Study with Pointer', 'Pointer ile incele')}</button><button class="quiet" data-ex-rules>${DL('Rules', 'Kurallar')}</button></div>
+  </div></div>`; }
+{ const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); try { const w = state.sheet; if (!w || w.type !== 'sym') return; const x = state.map[w.symbol]; if (!x || !x.e || x.cls === 'MACRO') return; const grid = $('sheet') && $('sheet').querySelector('.grid'); if (!grid) return;
+  const h = exCardHTML(x); if (!h) return; const old = $('ex-card'); if (old) old.outerHTML = h; else grid.insertAdjacentHTML('afterbegin', h); exDecide(x, { log: true }); } catch (e) { console.error('ex card', e); } }; }
+// 341 · one engine everywhere: the Markets lists and tables speak the same five words
+{ const _dc = dlCall; dlCall = function (x) { const r = _dc.apply(this, arguments); if (!r) return r; try { const d = exDecide(x); if (!d) return r; const c = d.act === 'strong' || d.act === 'add' ? 'buy' : d.act === 'sell' || d.act === 'trim' ? 'avoid' : 'watch'; return { ...r, c, t: exL(EX_ACTS[d.act]), ic: EX_ACT_IC[d.act], ex: d }; } catch (e) { return r; } }; }
+
+/* ---------- 354, 362 · the executive briefing on Today ---------- */
+function exTodayChange() { let ch = 0, base = 0; try { const rows = E.holdingsView(state.holdings || [], state.packages.filter(p => p.status !== 'closed').map(p => ({ ...p, lines: (p.lines || []).filter(l => !l.closed) })), state.map, ctx().M, state.S);
+  for (const r of rows) { const x = r.x; if (!x || !x.e || x.e.r1d == null || !(r.posValue > 0)) continue; ch += r.posValue * x.e.r1d / (100 + x.e.r1d); base += r.posValue; } } catch (e) { } return { ch, pct: base ? ch / (base - ch) * 100 : null }; }
+function exThree() { const out = [], H = exHeldMap(), seen = new Set(), push = o => { if (o.sym && seen.has(o.sym)) return; if (o.sym) seen.add(o.sym); out.push(o); };
+  const fundOf = sym => (state.packages || []).find(p => p.status !== 'closed' && (p.lines || []).some(l => !l.closed && l.symbol === sym));
+  let stale = 0;
+  for (const sym of Object.keys(H)) { const x = state.map[sym]; if (!x || !x.e) continue; const d = exDecide(x); if (!d) continue; if (d.stale) { stale++; continue; } const p = fundOf(sym), px = x.e.price;
+    if (d.act === 'sell') push({ pri: d.forced ? 110 : 95, sym, act: 'sell', t: DL(`${sym}: sell`, `${sym}: sat`), s: d.why[0] ? d.why[0][2] : '', btn: ['sell', p && p.id] });
+    else if (d.act === 'trim') push({ pri: d.forced ? 90 : 75, sym, act: 'trim', t: d.forced ? DL(`${sym}: take half the profit`, `${sym}: kârın yarısını al`) : DL(`${sym}: trim`, `${sym}: azalt`), s: d.why[0] ? d.why[0][2] : '', btn: ['sell', p && p.id] });
+    else if (d.flip && px && d.flip.dn && px <= d.flip.dn * 1.03) push({ pri: 55, sym, act: 'hold', t: DL(`${sym}: ${dlN((px / d.flip.dn - 1) * 100, 1)}% from the line`, `${sym}: sınıra %${dlN((px / d.flip.dn - 1) * 100, 1)} yakın`), s: DL(`Do nothing for now; sell on a close below ${dlN(d.flip.dn)}.`, `Şimdilik bir şey yapma; ${dlN(d.flip.dn)} altında kapanırsa sat.`), btn: ['watch'] });
+    else if (d.act === 'strong' && H[sym].w < (+state.S.capStock || 10) / 100 * 0.8) push({ pri: 30, sym, act: 'add', t: DL(`${sym}: room to add`, `${sym}: eklenebilir`), s: d.why[0] ? d.why[0][2] : '', btn: ['buy', p && p.id] }); }
+  if (stale) out.push({ pri: 120, act: 'wait', t: DL('Prices are old: decisions wait', 'Fiyatlar eski: kararlar bekliyor'), s: DL(`${stale} holding(s) have no fresh price; the calls say Wait until the data is refreshed.`, `${stale} kalemin güncel fiyatı yok; veri yenilenene kadar kararlar Bekle.`), btn: ['refresh'] });
+  try { for (const t of dlTodo()) { const m = /^([A-Z0-9.]{2,12}):?\s/.exec(t.text); const sym = m && state.map[m[1]] ? m[1] : null; if (sym && seen.has(sym)) continue; push({ pri: [100, 80, 60, 50][t.pri] || 45, sym, act: t.kind === 'exit' ? 'trim' : 'hold', t: (sym ? esc(sym) + ' · ' : '') + esc(DL(DL_TODO_L[t.kind][0], DL_TODO_L[t.kind][1])), s: t.text, btn: ['fund', t.pid], raw: true }); } } catch (e) { }
+  return out.sort((a, b) => b.pri - a.pri); }
+function exHealthAll() { const open = (state.packages || []).filter(p => p.status !== 'closed'); let V = 0; const acc = { score: 0, ret: 0, risk: 0, div: 0, cost: 0 }, per = [];
+  for (const p of open) { const h = exFundHealth(p); if (!h) continue; per.push([p, h]); V += h.v.V; for (const k of Object.keys(acc)) acc[k] += h[k] * h.v.V; }
+  if (!V) return null; for (const k of Object.keys(acc)) acc[k] = Math.round(acc[k] / V); return { ...acc, per, V, ex: per.reduce((a, [, h]) => a + h.v.ex * h.v.V, 0) / V }; }
+function exBriefHTML() { const nw = (() => { try { return dlNetWorth(); } catch (e) { return { total: 0, fx: 0 }; } })(), ch = exTodayChange(), L = exThree(), top = L.slice(0, 3), HA = exHealthAll(), nf = (state.packages || []).filter(p => p.status !== 'closed').length, R = rpGet();
+  const up = ch.ch >= 0, hero = nw.total > 0 ? `<div class="panel ex-p" id="ex-hero"><div class="body"><div class="ex-lbl">${DL('Total wealth', 'Toplam varlık')}</div><div class="ex-big">${fmtN(nw.total, 0)} <small>TRY</small></div>
+    <div class="ex-chg ${up ? 'up' : 'down'}">${ch.pct != null ? `${up ? '+' : '−'}${fmtN(Math.abs(ch.ch), 0)} TRY (${fmtPct(ch.pct, 2)})` : '—'} <span>${DL('today', 'bugün')}${nw.fx ? ` · $${fmtN(nw.total / nw.fx, 0)}` : ''}</span></div>
+    <div class="ex-chips">${HA ? `<span class="ex-chip g">${DL(`12 m expected: ${HA.ex >= 0 ? '+' : ''}${dlN(HA.ex, 1)} pts vs deposit`, `12 ay beklenen: mevduata göre ${HA.ex >= 0 ? '+' : ''}${dlN(HA.ex, 1)} puan`)}</span>` : ''}<span class="ex-chip">${DL(`${nf} fund${nf === 1 ? '' : 's'}`, `${nf} fon`)} · ${Object.keys(exHeldMap()).length} ${DL('holdings', 'kalem')}</span>${R ? `<span class="ex-chip">${DL('profile', 'profil')}: ${esc(DL(...R.name))}</span>` : ''}</div></div></div>` : '';
+  const btn = o => { const [k, id] = o.btn || []; if (k === 'sell' && id) return `<button class="primary ex-go" data-ex-tk="sell" data-ex-p="${esc(id)}" data-ex-s="${esc(o.sym)}">${DL('Apply', 'Uygula')}</button>`; if (k === 'buy' && id) return `<button class="quiet ex-go" data-ex-tk="buy" data-ex-p="${esc(id)}" data-ex-s="${esc(o.sym)}">${DL('Add', 'Ekle')}</button>`;
+    if (k === 'fund' && id) return `<button class="quiet ex-go" data-open-fund="${esc(id)}">${DL('Open', 'Aç')}</button>`; if (k === 'refresh') return `<button class="quiet ex-go" data-ex-refresh>${DL('Refresh', 'Yenile')}</button>`; return o.sym ? `<button class="quiet ex-go" data-ex-sym="${esc(o.sym)}">${DL('Watch', 'İzle')}</button>` : ''; };
+  const three = `<div class="panel ex-p" id="ex-three"><h2>${top.length ? DL(`${top.length} decision${top.length > 1 ? 's' : ''} today`, `Bugün ${top.length} karar`) : DL('Nothing to do today', 'Bugün yapılacak bir şey yok')} <span class="sub">${top.length ? DL('most important first', 'önem sırasıyla') : DL('every holding is on plan', 'her kalem planında')}</span></h2><div class="body">
+    ${top.length ? top.map((o, i) => `<div class="ex-act"><span class="ex-n">${i + 1}</span><div><b>${o.raw ? o.t : esc(o.t)}</b><p>${esc(o.s || '')}</p></div>${btn(o)}</div>`).join('') : `<p class="ex-calm">${nf ? DL('No stop, target, idle cash or weak holding needs you. The next review dates are on each holding’s page.', 'Zarar-kes, hedef, atıl nakit veya zayıf kalem yok. Bir sonraki gözden geçirme tarihleri her kalemin sayfasında.') : DL('Create a fund or import a broker report to get decisions here.', 'Burada karar görmek için bir fon oluşturun veya aracı kurum raporu aktarın.')}</p>`}
+    ${L.length > 3 ? `<button class="quiet ex-more" data-ex-allto>${DL(`${L.length - 3} more`, `${L.length - 3} konu daha`)} ›</button>` : ''}</div></div>`;
+  const health = HA ? `<div class="panel ex-p" id="ex-health"><h2>${DL('Portfolio health', 'Portföy sağlığı')} <span class="sub">${DL('what is good, what is missing', 'ne iyi, ne eksik')}</span></h2><div class="body"><div class="ex-hl">${exRing(HA.score, 86, 7)}<div class="ex-bars">${exBar(DL('Return', 'Getiri'), HA.ret)}${exBar(DL('Risk', 'Risk'), HA.risk)}${exBar(DL('Diversification', 'Çeşitlilik'), HA.div)}${exBar(DL('Cost', 'Maliyet'), HA.cost)}</div></div>
+    ${HA.per.length ? `<div class="ex-fl">${HA.per.map(([p, h]) => `<button class="ex-fund" data-open-fund="${esc(p.id)}">${exRing(h.score, 40, 4)}<span><b>${esc(p.name)}</b><small>${DL('weakest', 'en zayıf')}: ${esc(exL(EX_PART[h.weak[0]]))}</small></span><em>${T(h.v.V)}</em></button>`).join('')}</div>` : ''}</div></div>` : '';
+  const onb = !R ? exOnbHTML() : '';
+  return `<div class="ex-brief" id="ex-brief">${onb}${hero}${three}${health}</div>`; }
+/* 364 · three questions instead of seven (the full test stays in ⋯ › My risk profile) */
+const EX_ONB = [[['How long can this money stay invested?', 'Bu para ne kadar yatırımda kalabilir?'], [['under 1 year', '1 yıldan az'], ['1–3 years', '1–3 yıl'], ['3+ years', '3 yıldan fazla']]],
+  [['If it fell 20% in a month, you would…', 'Bir ayda %20 düşse…'], [['sell', 'satarım'], ['wait', 'beklerim'], ['buy more', 'daha fazla alırım']]],
+  [['Your goal', 'Hedefiniz'], [['not to lose', 'kaybetmemek'], ['beat the deposit', 'mevduatı geçmek'], ['the highest return', 'en yüksek getiri']]]];
+function exOnbHTML() { return `<div class="panel ex-p" id="ex-onb"><h2>${DL('Three questions, then advice fits you', 'Üç soru, sonra tavsiyeler size göre')} <span class="sub">${DL('takes 20 seconds; change it any time', '20 saniye sürer; istediğiniz zaman değiştirin')}</span></h2><div class="body">${EX_ONB.map((q, i) => `<div class="ex-q"><b>${i + 1}. ${esc(DL(...q[0]))}</b><div>${q[1].map((a, j) => `<button class="ex-qa" data-ex-q="${i}" data-ex-a="${j}">${esc(DL(...a))}</button>`).join('')}</div></div>`).join('')}<div class="ex-btns"><button class="primary" id="ex-onb-ok" disabled>${DL('Save', 'Kaydet')}</button><button class="quiet" data-ex-onb-skip>${DL('Later', 'Sonra')}</button></div></div></div>`; }
+const EX_ONB_A = {};
+function exOnbSave() { const a = [0, 1, 2].map(i => EX_ONB_A[i]); if (a.some(v => v == null)) return; const s = a[0] + a[1] + a[2], P = RP_P[s <= 1 ? 0 : s === 2 ? 1 : s <= 4 ? 2 : s === 5 ? 3 : 4], ans = [a[0] === 0 ? 1 : a[0] === 1 ? 2 : 4, a[1] === 0 ? 1 : a[1] === 1 ? 3 : 4, a[2] === 0 ? 1 : a[2] === 1 ? 2 : 4, 3, 3, 2, a[2] + 1];
+  V4.set('dlx_riskp', { ans, avg: ans.reduce((x, y) => x + y, 0) / ans.length, profile: P[1], vol: P[2], name: P[3], at: today(), quick: true }); try { const G = plLoad(); G.profile = G.profile === 'mine' ? 'mine' : P[1]; plSave(); } catch (e) { }
+  toast(DL(`Saved: ${P[3][0]} — risk budget ±${P[2]}% a year.`, `Kaydedildi: ${P[3][1]} — yıllık risk bütçesi ±%${P[2]}.`)); exBriefPlace(); }
+function exBriefPlace() { const g = document.querySelector('#view-TODAY .grid'); if (!g) return; const h = exBriefHTML(), old = $('ex-brief'); if (old) old.outerHTML = h; else g.insertAdjacentHTML('afterbegin', h);
+  try { if (sessionStorage.getItem('ex_onb_skip') === '1') { const o = $('ex-onb'); if (o) o.remove(); } } catch (e) { }
+  // declutter: the old to-do list is merged into the decisions; net worth, calendar and the end-of-day note fold
+  const td = $('dlx-todo'); if (td) td.classList.add('ex-merged'); exFoldToday(); }
+let EX_TODO_OPEN = false;
+function exFoldToday() { const td = $('dlx-todo'); if (td && !EX_TODO_OPEN && $('ex-three') && !exClassic()) td.classList.add('ex-merged'); const g = document.querySelector('#view-TODAY .grid'); if (!g) return; const br = $('ex-brief'); if (br && g.firstElementChild !== br) g.prepend(br);
+  for (const el of g.querySelectorAll(':scope > .panel')) { if (el.classList.contains('ex-f') || el.classList.contains('dlx-empty') || /^(dlx-ltstrip|dlx-todo|dlx-cal|dlx-eod)$/.test(el.id) || !el.querySelector(':scope > h2')) continue; exFold(el, el.id || ((el.querySelector('h2') || {}).textContent || '').trim().slice(0, 20), true); } }
+{ const _to = dlTodayOrder; dlTodayOrder = function () { const r = _to.apply(this, arguments); try { exFoldToday(); } catch (e) { } return r; }; }
+setTimeout(() => { const g = document.querySelector('#view-TODAY .grid'); if (g) new MutationObserver(() => exFoldToday()).observe(g, { childList: true }); }, 0);
+{ const _rt = renderToday; renderToday = function () { _rt.apply(this, arguments); try { exSimpleDefault(); exBriefPlace(); } catch (e) { console.error('ex brief', e); } }; }
+// folding panels (state per browser)
+const exClassic = () => { try { return localStorage.getItem('ex_classic') === '1'; } catch (e) { return false; } };
+function exFold(el, key, def) { if (!el) return; if (exClassic()) def = false; const h = el.querySelector(':scope > h2'); if (!h) return; el.classList.add('ex-f'); h.dataset.exFold = key; let f = def; try { const v = localStorage.getItem('ex_fold_' + key); if (v != null) f = v === '1'; } catch (e) { } el.classList.toggle('ex-folded', f); }
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('[data-ex-fold]'); if (!h || e.target.closest('button,a,input,select')) return; const el = h.parentElement, f = !el.classList.contains('ex-folded'); el.classList.toggle('ex-folded', f); try { localStorage.setItem('ex_fold_' + h.dataset.exFold, f ? '1' : '0'); } catch (er) { } });
+
+/* ---------- 357 · fund health and the one fix on a fund page ---------- */
+function exFundHTML(p) { const h = exFundHealth(p); if (!h) return ''; return `<div class="panel wide ex-p" id="ex-fh"><h2>${DL('Fund health', 'Fon sağlığı')} <span class="sub">${DL('return, risk, diversification and cost in one number', 'getiri, risk, çeşitlilik ve maliyet tek sayıda')}</span></h2><div class="body"><div class="ex-hl">${exRing(h.score, 78, 7)}<div class="ex-bars">${exBar(DL('Return', 'Getiri'), h.ret)}${exBar(DL('Risk', 'Risk'), h.risk)}${exBar(DL('Diversification', 'Çeşitlilik'), h.div)}${exBar(DL('Cost', 'Maliyet'), h.cost)}</div></div>
+  <div id="ex-fix" class="ex-fix"><p class="hint">${DL('Looking for the single most useful trade…', 'En faydalı tek işlem aranıyor…')}</p></div></div></div>`; }
+function exFixFill(p) { if (typeof dlDiagnose !== 'function') return; dlDiagnose(p).then(D => { const host = $('ex-fix'); if (!host) return; if (!D || !D.moves.length) { host.innerHTML = `<p class="ex-calm">${DL('No fix needed: no trade pays back its cost within six months.', 'Düzeltme gerekmiyor: hiçbir işlem maliyetini altı ayda çıkarmıyor.')}</p>`; return; }
+  const t = dlTicket(D.moves[0], D), b = D.before, a = D.after, cost = D.moves.reduce((s, m) => s + m.cost, 0);
+  host.innerHTML = `<h3>${DL('The one fix', 'Tek düzeltme')}${D.moves.length > 1 ? ` <span class="sub">${DL(`first of ${D.moves.length}`, `${D.moves.length} işlemin ilki`)}</span>` : ''}</h3><p><b>${t.text}</b></p><div class="ex-ba"><div><span class="ex-lbl">${DL('Now', 'Şimdi')}</span><b>${fmtPct(b.mu)}</b><small>${DL('risk', 'risk')} ±%${dlN(b.sig, 0)}</small></div><span>→</span><div><span class="ex-lbl">${DL('After', 'Sonra')}</span><b>${fmtPct(a.mu)}</b><small>${DL('risk', 'risk')} ±%${dlN(a.sig, 0)}</small></div></div><p class="hint">${DL('Expected return over 12 months after costs and tax; trading cost', '12 aylık maliyet ve vergi sonrası beklenen getiri; işlem maliyeti')} ${T(cost)}.</p>
+    <div class="ex-btns"><button class="primary" data-dlx-apply="${esc(p.id)}">${DL('Open as draft trades', 'Taslak işlem aç')}</button><button class="quiet" data-ex-wim="${esc(p.id)}">${DL('What if?', 'Ya olmasaydı?')}</button></div>`; state.__dlxDiag = D; }).catch(() => { const host = $('ex-fix'); if (host) host.innerHTML = ''; }); }
+{ const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); try { const w = state.sheet; if (!w || w.type !== 'pkg') return; if ((state.dlxFTab || 'ov') !== 'ov') return; const p = state.packages.find(q => q.id === w.id); if (!p || p.status === 'closed') return; const grid = $('sheet') && $('sheet').querySelector('.grid'); if (!grid || $('ex-fh')) return;
+  const h = exFundHTML(p); if (!h) return; try { DL_FTAB_OF['ex-fh'] = 'ov'; } catch (er) { } const anchor = $('dlx-glance'); if (anchor) anchor.insertAdjacentHTML('afterend', h); else grid.insertAdjacentHTML('afterbegin', h); try { dlApplyFtabs(); } catch (er) { } exFixFill(p); } catch (e) { console.error('ex fund', e); } }; }
+// the Portfolio deck opens with the fund list and their health
+function exFundsPlace() { const v = $('view-PKGS'); if (!v || v.hidden) return; const HA = exHealthAll(), g = v.querySelector('.grid') || v; const old = $('ex-funds'); if (!HA) { if (old) old.remove(); return; }
+  const h = `<div class="panel wide ex-p" id="ex-funds"><h2>${DL('My funds', 'Fonlarım')} <span class="sub">${DL('health score · value', 'sağlık puanı · değer')}</span></h2><div class="body"><div class="ex-fl">${HA.per.map(([p, h]) => `<button class="ex-fund" data-open-fund="${esc(p.id)}">${exRing(h.score, 44, 4)}<span><b>${esc(p.name)}</b><small>${h.score >= 70 ? DL('healthy', 'sağlıklı') : DL(`weakest: ${exL(EX_PART[h.weak[0]])}`, `en zayıf: ${exL(EX_PART[h.weak[0]])}`)}</small></span><em>${T(h.v.V)}<small class="${h.v.ex >= 0 ? 'up' : 'down'}">${h.v.ex >= 0 ? '+' : ''}${dlN(h.v.ex, 1)} ${DL('pts vs deposit', 'puan mevduata göre')}</small></em></button>`).join('')}</div></div></div>`;
+  if (old) old.outerHTML = h; else g.insertAdjacentHTML('afterbegin', h); }
+state.hooks.push(v => { if ((v || state.view) === 'PKGS') setTimeout(() => { try { exFundsPlace(); } catch (e) { console.error(e); } }, 0); });
+
+/* ---------- 360, 356 · the Advisor deck: ask, Pointer, Board, What If, report card ---------- */
+function exPlan(amount, shift) { const P = exProfile(), vol = P.vol * (shift > 0 ? 1.35 : shift < 0 ? 0.65 : 1), eq = exClamp(vol / 33, 0.15, 0.85), hedge = Math.max(0.1, (1 - eq) * 0.35), dep = Math.max(0, 1 - eq - hedge);
+  const L = (state.scored || []).filter(x => x && x.e && x.e.price && (!x.gate || x.gate.ok)), dc = x => { try { return exDecide(x, { raw: true }); } catch (e) { return null; } };
+  const core = L.filter(x => x.cls === 'TR_ETF' || (x.cls === 'TEFAS' && x.sub === 'index')).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 12).map(x => [x, dc(x)]).filter(([, d]) => d && d.act !== 'wait').sort((a, b) => b[1].score - a[1].score)[0];
+  const shares = L.filter(x => (x.cls === 'TR_EQ' || x.cls === 'US_EQ') && typeof dlLiq === 'function' && dlLiq(x)).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 30).map(x => [x, dc(x)]).filter(([, d]) => d && (d.act === 'strong' || d.act === 'add') && d.pl.vol <= vol * 2.2).sort((a, b) => b[1].score - a[1].score).slice(0, 3);
+  const gold = state.map.GAUTRY, lines = [], add = (x, w, kind, label) => { if (w > 0.004) lines.push({ x, w, kind, label }); };
+  const shW = shares.length ? eq * 0.4 : 0, coreW = core ? eq - shW : 0; add(core && core[0], coreW, 'core'); for (const [x] of shares) add(x, shW / shares.length, 'share'); add(gold && gold.e ? gold : null, hedge, 'hedge', DL('Gram gold', 'Gram altın')); add(null, dep + (core ? 0 : eq - shW) + (gold && gold.e ? 0 : hedge), 'dep', DL('Time deposit, 32 days', 'Vadeli mevduat, 32 gün'));
+  const depR = dlDep12(); let mu = 0; const sg = []; for (const l of lines) { const e = l.x ? dlExp1y(l.x) : null; l.mu = e ? e.mu : depR; l.sig = e ? e.sig : 0; l.d = l.x ? dc(l.x) : null; mu += l.w * l.mu; sg.push(l); }
+  let v2 = 0; for (const a of sg) for (const b of sg) { if (!a.sig || !b.sig) continue; const rho = a === b ? 1 : (a.kind === 'hedge' || b.kind === 'hedge') ? 0.1 : 0.5; v2 += a.w * b.w * a.sig * b.sig * rho; }
+  const sig = Math.sqrt(v2); return { lines, mu, sig, worst: mu - 1.645 * sig, dep: depR, amount, P, shift }; }
+let EX_ASK = { amount: 100000, shift: 0 };
+function exPlanHTML() { const pl = exPlan(EX_ASK.amount, EX_ASK.shift), a = EX_ASK.amount;
+  return `<div class="ex-ans"><div class="ex-lbl">${DL('Answer', 'Yanıt')} · ${DL('your profile', 'profiliniz')}: ${esc(DL(...pl.P.name))}${EX_ASK.shift ? ` · ${EX_ASK.shift > 0 ? DL('bolder', 'daha atak') : DL('more cautious', 'daha temkinli')}` : ''}</div>
+    <table class="ex-plan"><tr><th class="l">${DL('Where', 'Nereye')}</th><th>%</th><th>${DL('Amount', 'Tutar')}</th><th class="l">${DL('Call', 'Karar')}</th></tr>${pl.lines.map(l => `<tr${l.x ? ` class="row" data-sym="${esc(l.x.symbol)}"` : ''}><td class="l">${l.x ? `<b>${esc(l.x.symbol)}</b> <span class="dim">${esc(l.label || (l.x.name || '').slice(0, 26))}</span>` : `<b>${esc(l.label)}</b>`}</td><td>${Math.round(l.w * 100)}</td><td>${T(a * l.w)}</td><td class="l">${l.d ? exPill(l.d.act) : `<span class="dim">${DL('safe', 'güvenli')}</span>`}</td></tr>`).join('')}</table>
+    <p>${DL(`Expected over 12 months after costs and tax: <b>${fmtPct(pl.mu)}</b> (deposit ${fmtPct(pl.dep)}). A bad year (1 in 20): <b>${fmtPct(pl.worst)}</b>.`, `12 ayda maliyet ve vergi sonrası beklenen: <b>${fmtPct(pl.mu)}</b> (mevduat ${fmtPct(pl.dep)}). Kötü bir yıl (20’de 1): <b>${fmtPct(pl.worst)}</b>.`)}</p>
+    <div class="ex-btns"><button class="quiet" data-ex-shift="-1">${DL('More cautious', 'Daha temkinli')}</button><button class="quiet" data-ex-shift="1">${DL('Bolder', 'Daha atak')}</button><button class="quiet" data-ex-shift="0">${DL('My profile', 'Profilim')}</button></div>
+    <p class="note">${DL('A starting point, not an order: the core is the best-scored index fund, shares are the strongest calls that fit your risk budget, gold is the insurance.', 'Bir başlangıç noktasıdır, emir değildir: çekirdek en yüksek puanlı endeks fonu, hisseler risk bütçenize uyan en güçlü kararlar, altın sigortadır.')}</p></div>`; }
+function exAdvHTML() { const c = exCard(), tile = (k, ic, t, s) => `<button class="ex-tile" data-ex-tile="${k}"><span class="ex-ic">${ic}</span><span><b>${t}</b><small>${s}</small></span><span class="ex-ar">›</span></button>`;
+  return `<div class="grid"><div class="panel wide ex-p" id="ex-ask"><h2>${DL('Ask the advisor', 'Danışmana sorun')} <span class="sub">${DL('what to do with an amount, by your profile', 'bir tutarla ne yapmalı, profilinize göre')}</span></h2><div class="body">
+    <div class="ex-askrow"><label>${DL('I have', 'Elimde')} <input id="ex-amt" inputmode="decimal" value="${fmtN(EX_ASK.amount, 0)}"> ${DL('TRY. What should I do?', 'TL var, ne yapayım?')}</label><button class="primary" id="ex-ask-go">${DL('Answer', 'Yanıtla')}</button></div><div id="ex-plan">${exPlanHTML()}</div></div></div>
+  <div class="panel ex-p" id="ex-tools"><h2>${DL('Advisor tools', 'Danışman araçları')}</h2><div class="body">
+    ${tile('PTR', '◎', 'Pointer', DL('Study a share like an analyst', 'Bir hisseyi analist gibi incele'))}${tile('BOARD', '⚖', DL('Board', 'Yönetim Kurulu'), DL('15 members vote, minutes are kept', '15 üye oylasın, tutanak çıksın'))}${tile('WIM', '↺', 'What If', DL('What if I had done it differently?', 'Başka türlü yapsaydım ne olurdu?'))}${tile('RULES', '§', DL('Rule catalogue', 'Kural kataloğu'), DL('Every rule, its threshold and source', 'Her kural, eşiği ve kaynağı'))}</div></div>
+  <div class="panel ex-p" id="ex-card-rc"><h2>${DL('Advice report card', 'Tavsiye karnesi')} <span class="sub">${DL('calls checked against the deposit after 21+ days', 'kararlar 21+ gün sonra mevduata göre kontrol edilir')}</span></h2><div class="body">
+    ${c.n ? `<div class="ex-hl">${exRing(Math.round(c.rate * 100), 78, 7)}<div><p>${DL(`${c.hit} of ${c.n} calls were right.`, `${c.n} karardan ${c.hit} tanesi doğru çıktı.`)}</p><table class="ex-plan">${EX_ORDER.slice().reverse().filter(k => c.by[k]).map(k => `<tr><td class="l">${exPill(k)}</td><td>${c.by[k].n}</td><td>%${Math.round(c.by[k].hit / c.by[k].n * 100)}</td><td class="${c.by[k].ex >= 0 ? 'up' : 'down'}">${fmtPct(c.by[k].ex / c.by[k].n)}</td></tr>`).join('')}</table></div></div>`
+      : `<p class="ex-calm">${DL(`Calls are being logged (${c.logged} so far). Each is checked 21 days later against what a time deposit would have earned; the first results appear then.`, `Kararlar kaydediliyor (şimdiye kadar ${c.logged}). Her biri 21 gün sonra vadeli mevduatın getirisiyle karşılaştırılır; ilk sonuçlar o zaman görünür.`)}</p>`}
+    <p class="note">${DL('A Sell or Trim is right when the share then did worse than the deposit; Hold, Add and Strong buy are right when it did better. Kept in this browser.', 'Sat veya Azalt, hisse sonra mevduattan kötü giderse doğrudur; Tut, Ekle ve Güçlü al, iyi giderse. Bu tarayıcıda saklanır.')}</p></div></div></div>`; }
+function exAdvRender() { const v = $('view-ADV'); if (!v) return; v.innerHTML = exAdvHTML(); }
+function exDecks() { if (typeof GROUPS_NAV === 'undefined') return; const lab = GROUPS_NAV.LAB || (GROUPS_NAV.LAB = []); if (!lab.some(([k]) => k === 'ADV')) lab.unshift(['ADV', 'Advisor']); if (!lab.some(([k]) => k === 'BOARD')) lab.push(['BOARD', 'Board']);
+  try { Object.assign(VIEW_CMD, { ADV: 'ADV', ADVISOR: 'ADV', DANISMAN: 'ADV' }); } catch (e) { } try { Object.assign(TR, { 'Advisor': 'Danışman', 'Board': 'Yönetim Kurulu' }); } catch (e) { } try { DL_SUBL.ADV = ['Advisor', 'Danışman']; DL_SUBL.BOARD = ['Board', 'Yönetim Kurulu']; } catch (e) { }
+  if (!$('view-ADV')) { const last = [...document.querySelectorAll('section.view')].pop(); const s = document.createElement('section'); s.className = 'view'; s.id = 'view-ADV'; s.hidden = true; if (last) last.after(s); }
+  exTabLabels(); }
+const EX_STAR = '<svg class="tab-ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+function exTabLabels() { const set = (g, en, tr) => { const b = document.querySelector(`#tabs [data-group="${g}"]`); if (!b) return; const l = b.querySelector('.tab-l'); const t = DL(en, tr); if (l && l.textContent !== t) l.textContent = t; b.title = 'Deck · ' + t; };
+  set('LAB', 'Advisor', 'Danışman'); set('PLAN', 'Portfolio', 'Portföy'); const b = document.querySelector('#tabs [data-group="LAB"]'); if (b && !b.querySelector('.ex-star')) { const ic = b.querySelector('.tab-ico'); const h = EX_STAR.replace('class="tab-ico"', 'class="tab-ico ex-star"'); if (ic) ic.outerHTML = h; else b.insertAdjacentHTML('afterbegin', h); } }
+{ const _sv = showView; showView = function (v) { if (v === 'LAB') { try { const last = pref.get('last_LAB', 'ADV'); v = ['ADV', 'PTR', 'BOARD', 'CMP'].includes(last) ? last : 'ADV'; } catch (e) { v = 'ADV'; } } const r = _sv.call(this, v); try { exTabLabels(); if (state.view === 'ADV') exAdvRender(); } catch (e) { console.error(e); } return r; }; }
+{ const _al = applyLang; applyLang = function () { const r = _al.apply(this, arguments); try { exTabLabels(); if (state.view === 'ADV') exAdvRender(); } catch (e) { } return r; }; }
+exDecks(); setTimeout(exDecks, 0); setTimeout(exTabLabels, 1500);
+new MutationObserver(() => { const b = document.querySelector('#tabs [data-group="LAB"] .tab-l'); if (b && b.textContent !== DL('Advisor', 'Danışman')) exTabLabels(); const p = document.querySelector('#tabs [data-group="PLAN"] .tab-l'); if (p && p.textContent !== DL('Portfolio', 'Portföy')) exTabLabels(); }).observe(document.getElementById('tabs') || document.body, { subtree: true, childList: true, characterData: true });
+
+/* ---------- 346 · the rule catalogue in Settings ---------- */
+function exRulesHTML() { return `<div class="panel wide ex-p" id="ex-rules"><h2>${DL('Rule catalogue', 'Kural kataloğu')} <span class="sub">${DL('the rules behind every call; switch one off to see the call without it', 'her kararın arkasındaki kurallar; birini kapatıp kararı onsuz görün')}</span></h2><div class="body"><table class="ex-plan">${EX_RULES.map(r => `<tr><td class="l"><label><input type="checkbox" data-ex-rule="${r[0]}" ${exRuleOn(r[0]) ? 'checked' : ''}> <b>${esc(exL(r[1]))}</b></label><br><span class="dim">${esc(exL(r[2]))}</span></td><td class="l dim">${esc(exL(r[3]))}</td></tr>`).join('')}</table>
+  <p class="note">${DL(`Score bands: Strong buy ≥ 78 · Add ≥ 62 · Hold ≥ 45 · Trim ≥ 32 · Sell below. Executive score = Return × ${'{r}'} + Risk × ${'{k}'} + Fit × 0.25 (weights follow your risk profile).`, `Puan bantları: Güçlü al ≥ 78 · Ekle ≥ 62 · Tut ≥ 45 · Azalt ≥ 32 · altı Sat. Executive puanı = Getiri × {r} + Risk × {k} + Uyum × 0,25 (ağırlıklar risk profilinize göre).`).replace('{r}', dlN(exProfile().w.ret, 2)).replace('{k}', dlN(exProfile().w.risk, 2))}</p>
+  <div class="ex-btns"><button class="quiet" data-ex-reset>${DL('Forget call history', 'Karar geçmişini unut')}</button><button class="quiet" data-m="risk">🧭 ${DL('Full risk test (7 questions)', 'Tam risk testi (7 soru)')}</button></div></div></div>`; }
+function exRulesPlace() { const v = $('view-SET'); if (!v || v.hidden) return; const g = v.querySelector('.grid') || v, old = $('ex-rules'), h = exRulesHTML(); if (old) { old.outerHTML = h; return; } const look = $('set-look'); if (look) look.insertAdjacentHTML('afterend', h); else g.insertAdjacentHTML('afterbegin', h); }
+state.hooks.push(v => { if ((v || state.view) === 'SET') setTimeout(() => { try { exRulesPlace(); } catch (e) { console.error(e); } }, 60); });
+
+/* ---------- 361, 365 · a quieter top bar; Markets fold ---------- */
+function exHeader() { const h = document.querySelector('header.top'); if (!h) return; const br = h.querySelector('.brand'); if (br && !br.querySelector('.ex-wm')) br.insertAdjacentHTML('beforeend', `<span class="ex-logo">${EX_MONO(34)}</span><span class="ex-wm"><b>orangegoat</b><small>Executive Line</small></span>`);
+  let st = $('ex-status'); const mk = $('mkt-badges'); if (!st && mk) { mk.insertAdjacentHTML('beforebegin', '<div id="ex-status"></div>'); st = $('ex-status'); } if (!st) return;
+  for (const id of ['v2-orb', 'dlx-clock']) { const el = $(id); if (el && el.parentElement !== st) st.prepend(el); } if (mk && mk.parentElement !== st) st.appendChild(mk);
+  for (const id of ['v2-eye', 'dlx-ltbtn']) { const el = $(id); if (el && el.parentElement !== st) st.appendChild(el); } }
+setInterval(() => { try { exHeader(); } catch (e) { } }, 2000); setTimeout(exHeader, 300);
+function exMktFold() { const v = $('view-SCRN'); if (!v) return; v.querySelectorAll('.grid > .panel').forEach(p => { if (p.id === 'dlx-mkt' || p.classList.contains('ex-f')) return; const k = p.id || ((p.querySelector('h2') || {}).textContent || '').trim().slice(0, 24); if (!k) return; exFold(p, 'mk-' + k, true); }); }
+{ const _pm = dlPlaceMovers; dlPlaceMovers = function () { _pm.apply(this, arguments); try { exMktFold(); } catch (e) { } }; }
+state.hooks.push(v => { if ((v || state.view) === 'SCRN') setTimeout(() => { try { exMktFold(); } catch (e) { } }, 200); });
+// 366 · Simple view is the default for anyone who never chose
+function exSimpleDefault() { }
+{ const _am = dlApplyMode; dlApplyMode = function () { try { if (state.S && state.S.uiMode == null && !exClassic()) state.S.uiMode = 'simple'; } catch (e) { } return _am.apply(this, arguments); }; setTimeout(() => { try { dlApplyMode(); } catch (e) { } }, 0); }
+
+/* ---------- 367–371 · the Executive look ---------- */
+try { LK_LOOKS.unshift(['exec', ['Midnight navy (Executive)', 'Gece laciverti (Executive)'], ['#0d1320', '#141c2b', '#c9a96e']], ['ivory', ['Ivory (Executive)', 'Fildişi (Executive)'], ['#f6f4ef', '#ffffff', '#9a7536']]); } catch (e) { }
+(function exMigrate() { try { if (localStorage.getItem('ex_mig1')) return; localStorage.setItem('ex_mig1', today()); pref.set('look', 'exec'); try { if (pref.get('accent', 'default') === 'orange') pref.set('accent', 'default'); } catch (e) { } lkApply(); if (typeof applyLook === 'function') applyLook(); } catch (e) { } })();
+document.title = 'orangegoat Executive Line';
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
+  const tk = t.closest('[data-ex-tk]'); if (tk) { e.stopPropagation(); const p = state.packages.find(q => q.id === tk.dataset.exP); if (p) dlTicketDialog(p, tk.dataset.exTk, tk.dataset.exS); return; }
+  const sy = t.closest('[data-ex-sym]'); if (sy) { e.stopPropagation(); openSheet({ type: 'sym', symbol: sy.dataset.exSym }); return; }
+  if (t.closest('[data-ex-refresh]')) { e.stopPropagation(); const b = $('btn-refresh'); if (b) b.click(); else location.reload(); return; }
+  if (t.closest('[data-ex-allto]')) { e.stopPropagation(); const td = $('dlx-todo'); if (td) { EX_TODO_OPEN = td.classList.toggle('ex-merged') === false; td.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  const qa = t.closest('[data-ex-q]'); if (qa) { e.stopPropagation(); EX_ONB_A[qa.dataset.exQ] = +qa.dataset.exA; qa.parentElement.querySelectorAll('.ex-qa').forEach(b => b.classList.toggle('on', b === qa)); const ok = $('ex-onb-ok'); if (ok) ok.disabled = [0, 1, 2].some(i => EX_ONB_A[i] == null); return; }
+  if (t.closest('#ex-onb-ok')) { e.stopPropagation(); exOnbSave(); return; }
+  if (t.closest('[data-ex-onb-skip]')) { e.stopPropagation(); try { sessionStorage.setItem('ex_onb_skip', '1'); } catch (er) { } const o = $('ex-onb'); if (o) o.remove(); return; }
+  const go = t.closest('[data-ex-go]'); if (go) { e.preventDefault(); e.stopPropagation(); closeSheet(); showView(go.dataset.exGo); return; }
+  const pt = t.closest('[data-ex-ptr]'); if (pt) { e.stopPropagation(); closeSheet(); showView('PTR'); setTimeout(() => { const i = document.querySelector('#view-PTR input'); if (i) { i.value = pt.dataset.exPtr; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } }, 200); return; }
+  if (t.closest('[data-ex-rules]')) { e.stopPropagation(); closeSheet(); showView('SET'); setTimeout(() => { const r = $('ex-rules'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); return; }
+  const wm = t.closest('[data-ex-wim]'); if (wm) { e.stopPropagation(); try { wimOpenFund(wm.dataset.exWim); } catch (er) { } return; }
+  const tl = t.closest('[data-ex-tile]'); if (tl) { e.stopPropagation(); const k = tl.dataset.exTile; if (k === 'PTR' || k === 'BOARD') showView(k); else if (k === 'RULES') { showView('SET'); setTimeout(() => { const r = $('ex-rules'); if (r) r.scrollIntoView({ behavior: 'smooth' }); }, 250); } else if (k === 'WIM') { const p = (state.packages || []).find(q => q.status !== 'closed'); if (p) wimOpenFund(p.id); else toast(DL('Create a fund first', 'Önce bir fon oluşturun')); } return; }
+  const sh = t.closest('[data-ex-shift]'); if (sh) { e.stopPropagation(); EX_ASK.shift = +sh.dataset.exShift; const h = $('ex-plan'); if (h) h.innerHTML = exPlanHTML(); return; }
+  if (t.closest('#ex-ask-go')) { e.stopPropagation(); const v = typeof dlNum === 'function' ? dlNum($('ex-amt').value) : +String($('ex-amt').value).replace(/[^\d]/g, ''); if (v > 0) EX_ASK.amount = v; const h = $('ex-plan'); if (h) h.innerHTML = exPlanHTML(); return; }
+  if (t.closest('[data-ex-reset]')) { e.stopPropagation(); window.__gncEx.reset(); toast(DL('Call history cleared', 'Karar geçmişi silindi')); exRulesPlace(); return; }
+}, true);
+document.addEventListener('change', e => { const r = e.target.closest && e.target.closest('[data-ex-rule]'); if (!r) return; try { localStorage.setItem('ex_rule_' + r.dataset.exRule, r.checked ? '1' : '0'); } catch (er) { } toast(DL('Rule ' + (r.checked ? 'on' : 'off'), 'Kural ' + (r.checked ? 'açık' : 'kapalı'))); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'ex-amt') { e.preventDefault(); const b = $('ex-ask-go'); if (b) b.click(); } });
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ex-plan tr.row[data-sym]'); if (r) openSheet({ type: 'sym', symbol: r.dataset.sym }); });
+
+document.head.insertAdjacentHTML('beforeend', `<style id="ex-css">
+:root[data-look="exec"][data-look]{--bg:#0d1320;--panel:#141c2b;--panel2:#1a2436;--rule:#26324a;--fg:#e9edf5;--fg2:#a3afc4;--muted:#7d8aa3;--accent:#c9a96e;--accent-fg:#14110a;--sel:#1c2740;--up:#3fb68b;--down:#e5484d;--warn:#e0a43a;--warn-bg:#2a2412;--c1:#c9a96e;--c2:#7aa2ff;--c3:#3fb68b;--ref:#6f7d96;--ex-gold:#c9a96e;--ex-gold2:#e6cf9f;--ex-mono-bg:#141c2b;color-scheme:dark}
+:root[data-look="ivory"][data-look]{--bg:#f6f4ef;--panel:#ffffff;--panel2:#f1eee7;--rule:#e2ddd2;--fg:#141a26;--fg2:#4a5468;--muted:#7d8698;--accent:#9a7536;--accent-fg:#ffffff;--sel:#efe7d6;--up:#1f8a5f;--down:#c8333a;--warn:#b7791f;--warn-bg:#fbf3e2;--c1:#9a7536;--c2:#1f4e8c;--c3:#1f8a5f;--ref:#7d8698;--ex-gold:#9a7536;--ex-gold2:#7a5a24;--ex-mono-bg:#ffffff;color-scheme:light}
+:root{--ex-serif:"Source Serif 4","Charter","Bitstream Charter",Georgia,serif;--ex-gold:var(--accent);--ex-gold2:var(--accent)}
+:root:is([data-look="exec"],[data-look="ivory"]) body{background:var(--bg)}
+:root:is([data-look="exec"],[data-look="ivory"]) .panel{border-radius:16px;border-color:var(--rule)}
+:root:is([data-look="exec"],[data-look="ivory"]) .panel>h2{font-family:var(--ex-serif);font-weight:600;font-size:16px;letter-spacing:.1px;text-transform:none}
+:root:is([data-look="exec"],[data-look="ivory"]) button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+:root:is([data-look="exec"],[data-look="ivory"]) #tabs button.active{color:var(--ex-gold2)}
+:root:is([data-look="exec"],[data-look="ivory"]) .dlx-lt,:root[data-look="exec"] .dlx-light{animation-duration:3.2s}
+/* brand */
+header.top .brand .ex-logo,header.top .brand .ex-wm{display:none}
+:root:is([data-look="exec"],[data-look="ivory"]) header.top .brand>svg{display:none}
+:root:is([data-look="exec"],[data-look="ivory"]) header.top .brand .ex-logo{display:inline-flex}
+:root:is([data-look="exec"],[data-look="ivory"]) header.top .brand .ex-wm{display:inline-block;line-height:1.05;margin-left:9px;vertical-align:middle}
+.ex-wm b{font:600 15px var(--ex-serif);letter-spacing:.2px;color:var(--fg)}.ex-wm small{display:block;font:600 9.5px var(--sans);letter-spacing:2.2px;text-transform:uppercase;color:var(--ex-gold);margin-top:2px}
+:root:is([data-look="exec"],[data-look="ivory"]) header.top .brand{display:inline-flex;align-items:center;width:auto!important}
+.ex-mono{display:block}
+#ex-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--fg2);min-width:0}
+#ex-status #mkt-badges{margin:0}#ex-status #dlx-clock{font-size:12px}#ex-status button{height:26px!important;min-width:26px;padding:0 4px}
+@media (max-width:700px){header.top{row-gap:6px}#ex-status{order:5;width:100%;padding:0 2px}#ex-status #mkt-badges{flex:1;min-width:0;display:flex!important;flex-wrap:nowrap;gap:10px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}#ex-status #mkt-badges::-webkit-scrollbar{display:none}#ex-status .mk-l{display:inline-flex!important;align-items:center;gap:3px;white-space:nowrap;flex:none}#ex-status .mk-s{display:none}#ex-status #dlx-clock{display:none}#ex-status #v2-orb{width:22px;padding:0}#ex-status #v2-orb i{width:10px;height:10px}#ex-status{flex-wrap:nowrap}
+ header.top .tools #cmd:not(:focus){width:40px!important;min-width:40px;padding:0 0 0 28px!important;color:transparent;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a3afc4' stroke-width='1.8' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 12px 50%/16px no-repeat}
+ header.top .tools #cmd:not(:focus)::placeholder{color:transparent}
+ header.top .tools #cmd:focus{position:absolute;left:12px;right:12px;width:auto!important;z-index:20}
+ header.top .tools{justify-content:flex-end;gap:8px}}
+/* building blocks */
+.ex-lbl{font:600 10.5px var(--sans);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.ex-big small{font:500 14px var(--sans);color:var(--fg2)}.ex-big{font:500 34px var(--ex-serif);letter-spacing:-.3px;margin:6px 0 2px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.ex-chg{font-size:13.5px;font-weight:600}.ex-chg span{color:var(--fg2);font-weight:400}
+.ex-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ex-chip{font-size:11.5px;padding:4px 9px;border-radius:20px;border:1px solid var(--rule);color:var(--fg2);background:var(--panel2)}.ex-chip.g{border-color:color-mix(in srgb,var(--ex-gold) 55%,transparent);color:var(--ex-gold2)}
+#view-TODAY .grid>.ex-brief{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:inherit}
+#view-TODAY .grid>.ex-brief>.panel,#view-TODAY .grid .ex-brief .panel{display:block!important}
+#dlx-todo.ex-merged{display:none!important}
+.ex-act{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--rule);align-items:flex-start}.ex-act:first-child{border-top:0;padding-top:2px}
+.ex-n{width:24px;height:24px;border-radius:50%;border:1px solid var(--ex-gold);color:var(--ex-gold2);font:600 12px var(--ex-serif);display:grid;place-items:center;flex:none;margin-top:1px}
+.ex-act b{font-size:13.5px;display:block}.ex-act p{font-size:12px;color:var(--fg2);margin:2px 0 0;line-height:1.4}.ex-act>div{flex:1;min-width:0}
+.ex-go{flex:none;align-self:center;font-size:12px!important;padding:6px 11px!important;border-radius:10px!important}
+.ex-calm{color:var(--fg2);font-size:13px;line-height:1.5;margin:2px 0}
+.ex-more{margin-top:8px}
+.ex-hl{display:flex;gap:16px;align-items:center}.ex-bars{flex:1;min-width:0}
+.ex-bar{display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center;font-size:12px;color:var(--fg2);margin:6px 0}.ex-bar i{height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;display:block}.ex-bar b{display:block;height:100%;border-radius:4px;background:var(--accent)}.ex-bar em{font-style:normal;text-align:right;color:var(--fg)}
+.ex-ring-t{font-family:var(--ex-serif);fill:var(--fg)}
+.ex-fl{display:grid;gap:2px;margin-top:12px}.ex-fund{display:flex;align-items:center;gap:12px;padding:10px 4px;border:0;border-top:1px solid var(--rule);background:none;text-align:left;width:100%;border-radius:0;color:var(--fg);cursor:pointer}.ex-fund:first-child{border-top:0}.ex-fund>span{flex:1;min-width:0}.ex-fund b{display:block;font-size:14px}.ex-fund small{font-size:11.5px;color:var(--fg2)}.ex-fund em{font-style:normal;text-align:right;font:500 14px var(--ex-serif)}.ex-fund em small{display:block;font:11px var(--sans)}
+/* decision card */
+.ex-card .body{display:grid;gap:12px}
+.ex-dec{display:flex;align-items:center;gap:14px;margin-top:-2px}
+.ex-pill{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--sans);padding:3px 9px;border-radius:20px;border:1px solid currentColor;white-space:nowrap}
+.ex-pill.big{font:700 20px var(--ex-serif);letter-spacing:1px;padding:10px 18px;border-radius:14px;text-transform:uppercase}
+.ex-pill.good{color:var(--up);background:color-mix(in srgb,var(--up) 10%,transparent)}.ex-pill.bad{color:var(--down);background:color-mix(in srgb,var(--down) 10%,transparent)}.ex-pill.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}.ex-pill.mid{color:var(--ex-gold2);background:color-mix(in srgb,var(--ex-gold) 13%,transparent)}.ex-pill.wait{color:var(--fg2);border-style:dashed}
+.ex-score{font:500 26px var(--ex-serif)}.ex-score small{font-size:14px;color:var(--muted)}.ex-sub{font-size:12px;color:var(--fg2)}.ex-pend{color:var(--warn)}
+.ex-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.ex-scale i{height:6px;border-radius:3px;background:var(--panel2);display:block}.ex-scale i.on{background:var(--accent)}
+.ex-scl{display:grid;grid-template-columns:repeat(5,1fr);font-size:10.5px;color:var(--muted);text-align:center;margin-top:-8px}.ex-scl .on{color:var(--ex-gold2);font-weight:600}
+.ex-pil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ex-pil>div{background:var(--panel2);border-radius:12px;padding:10px;position:relative}.ex-pil b{display:block;font:600 17px var(--ex-serif);margin:4px 0 2px}.ex-pil small{font-size:11px;color:var(--fg2);line-height:1.3;display:block}.ex-pil em{position:absolute;right:9px;top:8px;font:500 11px var(--sans);font-style:normal;color:var(--muted)}
+.ex-why h3,.ex-flip h3,.ex-fix h3{font:600 15px var(--ex-serif);margin:0 0 6px}
+.ex-why ul{margin:0;padding:0}.ex-why li{list-style:none;font-size:13px;line-height:1.4;padding:4px 0 4px 22px;position:relative}.ex-why li:before{position:absolute;left:2px;top:4px;font-weight:700;width:14px;text-align:center}.ex-why li.p:before{content:"+";color:var(--up)}.ex-why li.m:before{content:"−";color:var(--down)}.ex-why li.n:before{content:"•";color:var(--muted)}
+.ex-flip p,.ex-track,.ex-note{font-size:13px;line-height:1.5;color:var(--fg2);margin:0}.ex-flip b{color:var(--fg)}.ex-track a{color:var(--ex-gold2)}
+.ex-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#ex-card~#dlx-dcard,#sheet #ex-card~.panel#dlx-dcard{display:none}
+.ex-ba{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0}.ex-ba>div{background:var(--panel2);border-radius:10px;padding:8px;text-align:center}.ex-ba b{font:600 17px var(--ex-serif);display:block}.ex-ba small{font-size:11px;color:var(--fg2)}.ex-ba>span{color:var(--ex-gold)}
+.ex-fix{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+/* advisor */
+.ex-askrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ex-askrow label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.ex-askrow input{width:140px;font:500 16px var(--ex-serif);text-align:right}
+.ex-ans{margin-top:12px}.ex-ans p{font-size:13px;line-height:1.5}
+table.ex-plan{width:100%;margin:8px 0}table.ex-plan td,table.ex-plan th{padding:6px 6px}
+.ex-tile{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--rule);background:none;text-align:left;color:var(--fg);border-radius:0;cursor:pointer}.ex-tile:first-child{border-top:0}.ex-tile>span:nth-child(2){flex:1}.ex-tile b{display:block;font-size:14px}.ex-tile small{font-size:12px;color:var(--fg2)}
+.ex-ic{width:38px;height:38px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;flex:none;color:var(--ex-gold2);font-size:17px}.ex-ar{color:var(--muted)}
+/* onboarding */
+.ex-q{margin:4px 0 12px}.ex-q>b{display:block;font-size:13.5px;margin-bottom:6px}.ex-q>div{display:flex;gap:6px;flex-wrap:wrap}.ex-qa{border-radius:20px!important;font-size:12.5px}.ex-qa.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+/* folding */
+.ex-f>h2{cursor:pointer;position:relative;padding-right:26px}.ex-f>h2:after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);transition:transform .2s}.ex-folded>h2:after{transform:translateY(-50%) rotate(-90deg)}
+.ex-folded>:not(h2){display:none!important}
+.dk2-row:has([data-dk2-mv="BOARD"]){display:none}
+html:root body #tabs>button[data-group="BOARD"][data-group]{display:none!important}
+@media (max-width:700px){.ex-pil{grid-template-columns:1fr 1fr 1fr;gap:6px}.ex-pil>div{padding:8px}.ex-pil b{font-size:15px}.ex-bar{grid-template-columns:80px 1fr 26px}.ex-big{font-size:30px}}
+</style>`);
+window.__gncExUi = { go: v => showView(v), open: s => openSheet({ type: 'sym', symbol: s }), close: () => closeSheet(), brief: exBriefHTML, three: exThree, plan: exPlan, adv: exAdvRender, health: exHealthAll, header: exHeader };
+
 /* v2.14 end */
 Object.assign(TR, { 'GitHub version · prices update about every 30–60 minutes on weekdays · your data stays in this browser': 'GitHub sürümü · fiyatlar iş günleri yaklaşık 30–60 dakikada bir güncellenir · verileriniz bu tarayıcıda kalır',
   'Glossary': 'Sözlük', 'Add fund from external investment report': 'Dış yatırım raporundan fon ekle', 'TRY time deposit': 'TL vadeli mevduat', 'Money-market fund': 'Para piyasası fonu', 'BIST 100 index fund': 'BIST 100 endeks fonu', 'USD deposit': 'USD mevduat', 'Inflation (CPI) — value kept': 'Enflasyon (TÜFE) — korunan değer' });

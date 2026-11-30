@@ -91,7 +91,7 @@ try {
       if (ics.length) { const m = ics.reduce((a, b) => a + b, 0) / ics.length, sd = Math.sqrt(ics.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, ics.length - 1)); test.res.push({ h, market: mk ? 'US' : 'BIST', n: ics.length, ic: +m.toFixed(3), t: ics.length > 1 && sd ? +(m / (sd / Math.sqrt(ics.length))).toFixed(2) : null }); } }
     fs.writeFileSync(path.join(SITE, 'data', 'fundtest.json'), JSON.stringify(test)); } catch (e) { notes.push('fundamentals log: ' + e.message); }
   // a tiny file the open page polls; it downloads view.json again only when this changes
-  const appVer = ((fs.readFileSync(path.join(DIR, 'public', 'index.html'), 'utf8').match(/orangegoat v(\d+\.\d+) Deluxe/) || [])[1]) || null; // the page compares it with its own version
+  const appVer = ((fs.readFileSync(path.join(DIR, 'public', 'index.html'), 'utf8').match(/orangegoat v(\d+\.\d+) (?:Deluxe|Executive Line)/) || [])[1]) || null; // the page compares it with its own version
   fs.writeFileSync(path.join(SITE, 'data', 'stamp.json'), JSON.stringify({ generatedAt: payload.generatedAt, nextRun: payload.nextRun, ver: appVer }));
   fs.writeFileSync(path.join(SITE, 'data', 'series.json'), JSON.stringify({ generatedAt: payload.generatedAt, series }));
   // weekly closes since 2015, one small file per symbol (data/long/<SYM>.json), loaded only when a fund's history player or crisis cards ask for it
@@ -104,7 +104,7 @@ try {
   { const fh = await j('/api/fundhist').catch(() => ({ fh: {} })); fs.writeFileSync(path.join(SITE, 'data', 'fund.json'), JSON.stringify({ generatedAt: payload.generatedAt, fh: fh.fh || {} })); log(`fund.json: ${Object.keys(fh.fh || {}).length} companies`); }
   fs.copyFileSync(path.join(DIR, 'tools', 'static', 'static-mode.js'), path.join(SITE, 'static-mode.js'));
   fs.copyFileSync(path.join(DIR, 'tools', 'static', 'sw.js'), path.join(SITE, 'sw.js'));
-  const man = JSON.parse(fs.readFileSync(path.join(DIR, 'public', 'manifest.webmanifest'), 'utf8')); man.name = 'orangegoat Deluxe'; man.short_name = 'orangegoat'; man.id = './'; man.start_url = './'; man.scope = './';
+  const man = JSON.parse(fs.readFileSync(path.join(DIR, 'public', 'manifest.webmanifest'), 'utf8')); man.name = 'orangegoat Executive Line'; man.short_name = 'orangegoat'; man.id = './'; man.start_url = './'; man.scope = './';
   man.icons = (man.icons || []).map(i => ({ ...i, src: String(i.src).replace(/^\//, '') })); fs.writeFileSync(path.join(SITE, 'manifest.webmanifest'), JSON.stringify(man, null, 2));
   fs.writeFileSync(path.join(SITE, 'import-browser.js'), browserImport());
   fs.writeFileSync(path.join(SITE, '.nojekyll'), '');
