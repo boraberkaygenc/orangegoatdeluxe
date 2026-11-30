@@ -458,5 +458,49 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 339. **[yapıldı v2.41]** **Sub deck menüsü tıklamadan sonra açılmaz; telefonda çubuğun gizlenmesi varsayılan kapalı.**
 340. **[yapıldı v2.42]** **Telefon kenarındaki turuncu çubuklar tema renginde (kullanıcı):** theme-color temanın arka planını izler; bildirim dosyasında koyu nötr renk.
 
+## Executive Line: toplu yenileme önerisi (kullanıcı: "total make over, kullanıcı için kolay olmalı", 2026-11-30)
+Önizleme onayı bekleniyor. Sürüm adı önerisi: orangegoat v3.0 Executive Line.
+
+### Mantık ve kural seti
+341. **[öneri]** **Tek karar motoru:** Puan, Pointer görüşü, Kurul kararı, fon kararı ve uyarılar tek bir karar katmanından beslenir; aynı enstrüman için iki ekranda farklı söz çıkmaz.
+342. **[öneri]** **Beş kelimelik karar dili:** Her yerde yalnızca Sat, Azalt, Tut, Ekle, Güçlü al; ayrıca Bekle (veri eski veya yetersiz).
+343. **[öneri]** **Kararda gecikme payı (histerezis):** Karar ancak eşiği belirgin aşınca ve en az 3 gün sürünce değişir; günlük gidip gelme biter.
+344. **[öneri]** **Eski veriyle karar yok:** Fiyat 2 iş gününden eskiyse karar Bekle olur ve nedeni yazılır.
+345. **[öneri]** **Kişisel uygunluk kuralı:** Karar kullanıcının risk profili, vadesi, vergi durumu ve fondaki pay sınırıyla süzülür.
+346. **[öneri]** **Uyarı bütçesi:** Günde en fazla 3 önemli bildirim; tekrarlar birleşir, aynı konu 7 gün susar; kalanlar Gelen kutusunda.
+347. **[öneri]** **Kural kataloğu:** Her kuralın adı, eşiği, kaynağı ve geçmiş isabeti Ayarlar'da tek listede görünür, açılıp kapatılabilir.
+
+### Puanlama
+348. **[öneri]** **Executive Puanı (0–100):** Üç ayak: Getiri beklentisi (maliyet ve vergi sonrası, mevduata göre), Risk, Uyum. Mevcut v3 puanı Getiri ayağının girdisi olur.
+349. **[öneri]** **Mutlak çıpa:** Göreli sıralamaya ek olarak mevduatı geçme olasılığı; düşen piyasada ilk sıradaki hisse otomatik olarak iyi görünmez.
+350. **[öneri]** **Güven düzeyi:** Veri derinliği, sinyallerin uyumu ve geçmiş isabete göre düşük, orta, yüksek.
+351. **[öneri]** **Portföy ve fon sağlık puanı:** Getiri, Risk, Çeşitlilik, Maliyet alt puanlarıyla 0–100.
+352. **[öneri]** **Puan karnesi:** Geçmiş kararların mevduata göre sonucu, karar türüne ve piyasaya göre ayrı; her kararın yanında kısa isabet notu.
+353. **[öneri]** **Haftalık yeniden ayar:** Ağırlıklar haftalık kalibrasyonda yeniden öğrenilir; büyük ağırlık değişimi karnede raporlanır.
+
+### Tavsiye
+354. **[öneri]** **Bugün 3 karar:** Özet'te önem sırasına göre en fazla üç eylem, tek dokunuşla taslak işlem.
+355. **[öneri]** **Neden ve ne zaman değişir:** Her kararda en güçlü 4 sebep (artı/eksi) ve kararı değiştirecek fiyat veya koşul.
+356. **[öneri]** **Elimde X TL var:** Danışman'da serbest soru; profile göre dağılım, beklenen net getiri ve en kötü senaryo.
+357. **[öneri]** **Tek düzeltme:** Her fon için en çok puan kazandıran tek işlem, önce/sonra ve maliyetiyle.
+358. **[öneri]** **Gözden geçirme takvimi:** Her pozisyon için bir sonraki kontrol tarihi; o gün gelmeden gereksiz uyarı yok.
+359. **[öneri]** **Sade dil:** Tavsiye metinleri kısa cümle, rakam ve tarihle; terimler dokunulunca açıklanır.
+
+### Arayüz ve kolay kullanım
+360. **[öneri]** **Beş Deck:** Özet, Portföy, Piyasalar, Danışman, Ayarlar. Pointer, Yönetim Kurulu, What If ve Tavsiye karnesi Danışman'ın Sub deck'leri olur; hiçbir araç kaldırılmaz.
+361. **[öneri]** **Sade üst çubuk:** Logo, arama, bildirim; piyasa ışıkları ve veri durumu tek satırlık durum çizgisine iner.
+362. **[öneri]** **Yönetici brifingi:** Özet'te toplam varlık, bugünkü değişim, mevduata göre fark, 3 karar ve portföy sağlığı; geri kalanı aşağıda katlanır.
+363. **[öneri]** **Tek karar kartı:** Hisse sayfası karar, puan, üç ayak, neden ve ne zaman değişir ile açılır; ayrıntılar altta.
+364. **[öneri]** **Üç soruluk başlangıç:** Risk, vade, hedef; tavsiyeler hemen kişiselleşir.
+365. **[öneri]** **Piyasalar kısalır:** Bir bakışta kartlar ve ısı haritası üstte, diğer bölümler katlanır.
+366. **[öneri]** **Basit görünüm varsayılan:** Uzman görünüm Ayarlar'dan açılır.
+
+### Görünüm
+367. **[öneri]** **Executive kimliği:** Gece laciverti zemin, şampanya altını vurgu, turuncu keçi yalnızca logoda; adı "orangegoat Executive Line".
+368. **[öneri]** **Yazı:** Rakam ve başlıkta Charter (serif), metinde Inter, sembolde JetBrains Mono; sayılar hizalı.
+369. **[öneri]** **İki ana tema:** Gece laciverti ve Fildişi (açık); mevcut temalar Görünüm › Diğer temalar altında korunur.
+370. **[öneri]** **Yeni monogram:** Altın çerçeveli keçi monogramı; uygulama simgesi ve açılış ekranı yenilenir.
+371. **[öneri]** **Sakin hareket:** Animasyonlar kısaltılır; yanıp sönen ışıklar yalnızca gerçek acil durumda.
+
 ## Kullanıcının ekledikleri
 (boş)
