@@ -5,6 +5,18 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.1: orangegoat & Co. — uygulama bir yatırım bankası gibi çalışıyor
+
+- **Kadro:** 1920'lerin Anglo-Sakson bankacıları; her birinin adı, unvanı ve avatarı var. Genel Müdür Sir Reginald Ashcombe; İcra Kurulu'nda Baş Ekonomist, Yatırım Direktörü, Hazine, Risk, Hukuk, Raporlama, Model Doğrulama, Veri Sağlığı, Banka Mutabakatı, Geliştirme, Uyum ve Vergi; sekiz masa direktörü (BIST, ABD, Fonlar, Opsiyon ve Vadeli, Emtia, Döviz, Mevduat, Sabit Getiri) ve İşlem Masası; dokuz analist; her fona bir fon yöneticisi.
+- **Banka Deck'i:** Organizasyon şeması; bir kişiye dokununca görevi, kime bağlı olduğu ve canlı veriden yazdığı notlar açılır. Uyarısı olan kişide renkli nokta görünür.
+- **Fon yöneticisi:** Her fonun genel bakışında; son seansta hangi kalemin kaç TL kazandırıp kaybettirdiğini, sonraki seans ve hafta kapanışı tahminini (aralığıyla), tutma planını, sıkıntılı kalemi ve “X'i sat, Y'yi al” önerisini söyler. Hazine ve analist notları altında.
+- **Tahmin tuttu mu:** Bir sonraki seansta tahmin gerçekleşenle karşılaştırılır; tutmadıysa nedeni (dolar, piyasanın tamamı, tek kalem) yazılır.
+- **Hatalardan öğrenme:** Aralıklar 10 seansın 8'ini tutmuyorsa genişler, fazla genişse daralır; dolar iki kez yanıltırsa kur riski tahmine daha ağır eklenir; aynı kalem iki kez şaşırtırsa yüksek riskli işaretlenir. Her değişiklik “Ders” olarak yazılır.
+- **Genel Müdür brifingi:** Brifing'in başında son seansın sonucu, ekonomistin görüşü ve dikkat isteyen yöneticiler.
+- **Geliştirme Müdürü:** Tarayıcıda görülen hataları toplar; “Düzeltme prompt'unu ver” Claude Code'a yapıştırılacak metni hazırlar.
+- **Deck adları:** Brifing, Fonlar, Piyasalar, Banka, Ayarlar.
+- **Düzeltme:** Pencerelerdeki “Vazgeç / Kapat” düğmeleri çalışmıyordu; düzeltildi.
+
 ## v3.0: orangegoat Executive Line
 
 - **Tek karar motoru:** Hisse sayfası, Piyasalar listeleri, Özet ve fonlar aynı motordan beslenir; karar her yerde beş kelimeden biridir: Sat, Azalt, Tut, Ekle, Güçlü al (veri eskiyse Bekle).

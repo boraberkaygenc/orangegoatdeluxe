@@ -503,32 +503,32 @@ Kullanıcı önizlemeyi onayladı; orangegoat v3.0 Executive Line olarak yapıld
 371. **[yapıldı v3.0]** **Sakin hareket:** Animasyonlar kısaltılır; yanıp sönen ışıklar yalnızca gerçek acil durumda.
 
 ## orangegoat & Co.: yatırım bankası yapısı (kullanıcı, 2026-11-30)
-Önizleme onayı bekleniyor.
+Kullanıcı hiyerarşiyi, 1920 Anglo-Sakson isimleri ve dört aşamalı planı onayladı; logo için yeni tur istendi.
 
 ### Banka yapısı ve aktörler
-372. **[öneri]** **orangegoat & Co. yatırım bankası:** Uygulama bir yatırım bankası gibi çalışır; Brifing, Fonlar, Piyasalar, Banka, Ayarlar Deck'leri.
-373. **[öneri]** **Hiyerarşi:** Başkan (siz) → Genel Müdür → İcra Kurulu → masa direktörleri → analistler; her fona bir fon yöneticisi. Banka Deck'inde organizasyon şeması.
-374. **[öneri]** **İsim ve avatar:** Her aktörün adı, unvanı ve küçük avatarı; departman rozeti.
-375. **[öneri]** **Genel Müdür:** Bütün aktörlerin notlarını toplayıp günlük brifingi yazar.
-376. **[öneri]** **Chief Economist:** Faiz, kur, enflasyon ve rejime göre ev görüşü ve genel strateji; varlık sınıfı ağırlıklarını önerir.
-377. **[öneri]** **Chief Investment Officer:** Fon yöneticilerini denetler, masa direktörlerinin önerilerini fonlara dağıtır.
-378. **[öneri]** **Treasurer (Hazine):** Sizi güvenli tarafa çeker; nakit, mevduat payı ve likidite tamponu; aşırı risk alan öneriye şart koyar.
-379. **[öneri]** **Chief Risk Officer:** Limitler, zarar-kes, stres testi, yoğunlaşma; limit aşımında uyarır.
-380. **[öneri]** **General Counsel:** Lighthouse, SPK, BDDK, KAP ve vergi gelişmelerini izler; fonları etkileyenleri bildirir.
-381. **[öneri]** **Reporting Manager:** Raporlardan sorumlu; kişiye göre bölüm ve ayrıntı seçimi.
-382. **[öneri]** **Model Doğrulama ve Öğrenme:** Her tahmini sonuçla karşılaştırır, nedenini kaydeder, aynı hatanın tekrarını önleyecek ayarı yapar ve “Ders” notu düşer.
-383. **[öneri]** **Data Health Manager:** Veri tazeliği, eksik gün, aykırı fiyat, kaynak hatası; sorun olunca rapor.
-384. **[öneri]** **Banka Mutabakat Müdürü:** Uygulamadaki bakiyeleri banka/aracı kurum ekstresiyle karşılaştırır; gerektiğinde ekstre ister.
-385. **[öneri]** **Development Manager:** Hataları ve çalışmayan düğmeleri izler; isteğiniz üzerine düzeltme prompt'u üretir.
-386. **[öneri]** **Masa direktörleri:** BIST Hisse, ABD Hisse, Fonlar (TEFAS), Options & Futures (VİOP), Commodities, FX & Currency, Deposit, Fixed Income.
-387. **[öneri]** **Analistler:** Teknik, Temel, Kantitatif, Makro, Banka, Sanayi, Enerji, Teknoloji, Fon; raporlarını fon yöneticisine verir.
+372. **[yapıldı v3.1]** **orangegoat & Co. yatırım bankası:** Uygulama bir yatırım bankası gibi çalışır; Brifing, Fonlar, Piyasalar, Banka, Ayarlar Deck'leri.
+373. **[yapıldı v3.1]** **Hiyerarşi:** Başkan (siz) → Genel Müdür → İcra Kurulu → masa direktörleri → analistler; her fona bir fon yöneticisi. Banka Deck'inde organizasyon şeması.
+374. **[yapıldı v3.1]** **İsim ve avatar:** Her aktörün adı, unvanı ve küçük avatarı; departman rozeti.
+375. **[yapıldı v3.1]** **Genel Müdür:** Bütün aktörlerin notlarını toplayıp günlük brifingi yazar.
+376. **[yapıldı v3.1]** **Chief Economist:** Faiz, kur, enflasyon ve rejime göre ev görüşü ve genel strateji; varlık sınıfı ağırlıklarını önerir.
+377. **[yapıldı v3.1]** **Chief Investment Officer:** Fon yöneticilerini denetler, masa direktörlerinin önerilerini fonlara dağıtır.
+378. **[yapıldı v3.1]** **Treasurer (Hazine):** Sizi güvenli tarafa çeker; nakit, mevduat payı ve likidite tamponu; aşırı risk alan öneriye şart koyar.
+379. **[yapıldı v3.1]** **Chief Risk Officer:** Limitler, zarar-kes, stres testi, yoğunlaşma; limit aşımında uyarır.
+380. **[yapıldı v3.1]** **General Counsel:** Lighthouse, SPK, BDDK, KAP ve vergi gelişmelerini izler; fonları etkileyenleri bildirir.
+381. **[yapıldı v3.1]** **Reporting Manager:** Raporlardan sorumlu; kişiye göre bölüm ve ayrıntı seçimi.
+382. **[yapıldı v3.1]** **Model Doğrulama ve Öğrenme:** Her tahmini sonuçla karşılaştırır, nedenini kaydeder, aynı hatanın tekrarını önleyecek ayarı yapar ve “Ders” notu düşer.
+383. **[yapıldı v3.1]** **Data Health Manager:** Veri tazeliği, eksik gün, aykırı fiyat, kaynak hatası; sorun olunca rapor.
+384. **[yapıldı v3.1]** **Banka Mutabakat Müdürü:** Uygulamadaki bakiyeleri banka/aracı kurum ekstresiyle karşılaştırır; gerektiğinde ekstre ister.
+385. **[yapıldı v3.1]** **Development Manager:** Hataları ve çalışmayan düğmeleri izler; isteğiniz üzerine düzeltme prompt'u üretir.
+386. **[yapıldı v3.1]** **Masa direktörleri:** BIST Hisse, ABD Hisse, Fonlar (TEFAS), Options & Futures (VİOP), Commodities, FX & Currency, Deposit, Fixed Income.
+387. **[yapıldı v3.1]** **Analistler:** Teknik, Temel, Kantitatif, Makro, Banka, Sanayi, Enerji, Teknoloji, Fon; raporlarını fon yöneticisine verir.
 
 ### Fon yöneticisi ve tavsiye dili
-388. **[öneri]** **Fon yöneticisi her fonda:** Kâr odaklı; analist raporlarını okur, açık cümleyle karar verir: “X sıkıntılı, elden çıkar”, “X'i sat, Y'yi al”.
-389. **[öneri]** **Tutma planı özeti:** “THYAO 3 ay, GARAN 1 hafta tutacağız” ve gerekçesi.
-390. **[öneri]** **Gün içi kâr/zarar anlatımı:** Açılıştan beri kalem kalem TL kazanç/kayıp; mevduat ve dolar dahil.
-391. **[öneri]** **Gün ve hafta kapanışı tahmini:** Aralığıyla birlikte; gün sonunda “tuttu / tutmadı, çünkü…” değerlendirmesi.
-392. **[öneri]** **Daha açık tavsiyeler:** Kısa cümle, rakam, tarih; jargon yok; her tavsiyede ne yapılacak, ne kadar, neden.
+388. **[yapıldı v3.1]** **Fon yöneticisi her fonda:** Kâr odaklı; analist raporlarını okur, açık cümleyle karar verir: “X sıkıntılı, elden çıkar”, “X'i sat, Y'yi al”.
+389. **[yapıldı v3.1]** **Tutma planı özeti:** “THYAO 3 ay, GARAN 1 hafta tutacağız” ve gerekçesi.
+390. **[yapıldı v3.1]** **Gün içi kâr/zarar anlatımı:** Açılıştan beri kalem kalem TL kazanç/kayıp; mevduat ve dolar dahil.
+391. **[yapıldı v3.1]** **Gün ve hafta kapanışı tahmini:** Aralığıyla birlikte; gün sonunda “tuttu / tutmadı, çünkü…” değerlendirmesi.
+392. **[yapıldı v3.1]** **Daha açık tavsiyeler:** Kısa cümle, rakam, tarih; jargon yok; her tavsiyede ne yapılacak, ne kadar, neden.
 
 ### Puanlama, ROI, What If
 393. **[öneri]** **Puanlama v4:** Akademik literatür ve 2017–2026 BIST/ABD testleriyle seçilen faktörler (12-1 momentum, 52 hafta zirvesi, düşük oynaklık, kalite, değer) ve kanıtı olan gösterge olayları (taban benzeri düşüş, hacimli düşüş, piyango sıçraması); puan “3 ayda mevduatı geçme olasılığı” olarak okunur; ileriye dönük (walk-forward) doğrulama ve puan dilimlerine göre isabet tablosu.
@@ -550,9 +550,9 @@ Kullanıcı önizlemeyi onayladı; orangegoat v3.0 Executive Line olarak yapıld
 405. **[yapıldı v3.0]** **“Executive” yazımı:** Türkçe büyük harfte İ olmaz (v3.0'da düzeltildi).
 
 ### Önerdiğim ek aktörler ve özellikler
-406. **[öneri]** **Compliance (Uyum) Müdürü:** İşlemler profil ve kural ile uyumlu mu; uygunsuz öneriyi işaretler.
-407. **[öneri]** **Vergi Müdürü:** Stopaj, temettü vergisi, ABD vergisi; satışı vergi açısından en iyi güne kaydırır.
-408. **[öneri]** **İşlem (Trading) Masası:** Emir zamanlaması, maliyet, lot; taslak işlemleri hazırlar.
+406. **[yapıldı v3.1]** **Compliance (Uyum) Müdürü:** İşlemler profil ve kural ile uyumlu mu; uygunsuz öneriyi işaretler.
+407. **[yapıldı v3.1]** **Vergi Müdürü:** Stopaj, temettü vergisi, ABD vergisi; satışı vergi açısından en iyi güne kaydırır.
+408. **[yapıldı v3.1]** **İşlem (Trading) Masası:** Emir zamanlaması, maliyet, lot; taslak işlemleri hazırlar.
 409. **[öneri]** **Yatırım Komitesi toplantısı:** Haftalık; ekonomist, CIO, hazine, risk ve fon yöneticileri oy verir, tutanak çıkar (mevcut Yönetim Kurulu motoru üzerine).
 
 ## Kullanıcının ekledikleri
