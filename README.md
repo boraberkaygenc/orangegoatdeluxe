@@ -5,7 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
-## v3.1: orangegoat & Co. — uygulama bir yatırım bankası gibi çalışıyor
+## v3.2: Kayadaki keçi logosu, Frankfurt ve Cenevre bankacıları
+
+- **Logo:** Seçtiğiniz kayadaki keçi; üst çubukta, açılış ekranında ve uygulama simgelerinde (telefon ana ekranı, tarayıcı sekmesi).
+- **İsimler:** Kadronun bir kısmı Londra, bir kısmı Frankfurt, bir kısmı Cenevre bankacısı; kişinin penceresinde ofisi yazar. Baş Ekonomist Dr. Heinrich Albrecht, Hazine Madeleine Perrin, Hukuk Maître Édouard Favre, Risk Otto Brenninger, Emtia Henri Delacour, Döviz Marcel Chenevière, Mevduat Hildegard Vogel.
+- **Metin:** “Est. 1920” ve “yatırım bankası” ifadeleri kaldırıldı.
+
+## v3.1: orangegoat & Co. — uygulama bir banka gibi çalışıyor
 
 - **Kadro:** 1920'lerin Anglo-Sakson bankacıları; her birinin adı, unvanı ve avatarı var. Genel Müdür Sir Reginald Ashcombe; İcra Kurulu'nda Baş Ekonomist, Yatırım Direktörü, Hazine, Risk, Hukuk, Raporlama, Model Doğrulama, Veri Sağlığı, Banka Mutabakatı, Geliştirme, Uyum ve Vergi; sekiz masa direktörü (BIST, ABD, Fonlar, Opsiyon ve Vadeli, Emtia, Döviz, Mevduat, Sabit Getiri) ve İşlem Masası; dokuz analist; her fona bir fon yöneticisi.
 - **Banka Deck'i:** Organizasyon şeması; bir kişiye dokununca görevi, kime bağlı olduğu ve canlı veriden yazdığı notlar açılır. Uyarısı olan kişide renkli nokta görünür.

@@ -503,7 +503,7 @@ Kullanıcı önizlemeyi onayladı; orangegoat v3.0 Executive Line olarak yapıld
 371. **[yapıldı v3.0]** **Sakin hareket:** Animasyonlar kısaltılır; yanıp sönen ışıklar yalnızca gerçek acil durumda.
 
 ## orangegoat & Co.: yatırım bankası yapısı (kullanıcı, 2026-11-30)
-Kullanıcı hiyerarşiyi, 1920 Anglo-Sakson isimleri ve dört aşamalı planı onayladı; logo için yeni tur istendi.
+Kullanıcı hiyerarşiyi ve aşamalı planı onayladı. Logo: kayadaki keçi (3. tur, 5. seçenek). İsimler Londra, Frankfurt ve Cenevre bankacıları; “Est. 1920” ve “yatırım bankası” ifadeleri kullanılmayacak (kullanıcı, 2026-12-01).
 
 ### Banka yapısı ve aktörler
 372. **[yapıldı v3.1]** **orangegoat & Co. yatırım bankası:** Uygulama bir yatırım bankası gibi çalışır; Brifing, Fonlar, Piyasalar, Banka, Ayarlar Deck'leri.
@@ -543,7 +543,7 @@ Kullanıcı hiyerarşiyi, 1920 Anglo-Sakson isimleri ve dört aşamalı planı o
 ### Raporlar, logo, düzen
 399. **[öneri]** **Raporlar:** Kapak sayfası, 1920 tarzı keçi arması, antet; her zaman Times New Roman 11 punto; anlaşılır bölümler.
 400. **[öneri]** **Özelleştirilebilir raporlar:** Bölüm, sıra, ayrıntı ve alıcıya göre şablon; Reporting Manager hazırlar.
-401. **[öneri]** **Uygulama logosu:** Daha minimalist keçi; 4 alternatif önerildi.
+401. **[yapıldı v3.2]** **Uygulama logosu:** Daha minimalist keçi; 4 alternatif önerildi.
 402. **[öneri]** **Logolar ve rozetler:** Tek bir çizim diliyle yeniden çizilir.
 403. **[öneri]** **Düzen:** Her şey yerli yerinde; Deck ve Sub deck yerleşimi yeniden düzenlenir.
 404. **[öneri]** **Çalışmayan düğme yok:** Her ekranı tıklayan otomatik tarama her sürümde çalışır.
