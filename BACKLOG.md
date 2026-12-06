@@ -589,6 +589,8 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 435. **[öneri]** **Formülleri ve hesaplamaları göster:** Her sonucun arkasındaki formül, gerçek rakamlarla adım adım.
 436. **[öneri]** **Hesabı bana anlat:** Aynı hesap en sade dille, günlük hayattan benzetmelerle.
 437. **[öneri]** **Akademik dayanak paneli:** Brock-Lakonishok-LeBaron (1992), Ülkü (2009, BIST), Park-Irwin (2007), Bajgrowicz-Scaillet (2012), Lo-Mamaysky-Wang (2000), Moskowitz-Ooi-Pedersen (2012), George-Hwang (2004), Odean (1998), Kahneman-Tversky (1979); her birinin uygulamada nasıl kullanıldığı. Teknik sinyal tek başına karar vermez; isabet karnesiyle ağırlıklandırılır.
+438. **[öneri]** **Açılış ekranı, işlem salonu (kullanıcı, 2026-12-06):** NYSE ve DAX işlem salonu havası: üstte kayan büyük fiyat panosu ve endeks şeridi, iki yanda DAX ve NYSE eğrisi çizilir, altta perspektifli işlem masaları yanıp söner; ortada kayadaki keçi maskotu yükselir, başını sallar ve göz kırpar; İstanbul, Frankfurt, New York saatleri; yükleme çubuğu. Hareket azaltma ayarında animasyon kısalır.
+439. **[öneri]** **Kütüphane 200 kaynak (kullanıcı, 2026-12-06):** 30 kitap ve 170 akademik makale (research/KUTUPHANE.md, research/library.json); her birinin bulgusu ve uygulamada kullanımı. Bank Deck'inde aranabilir “Kütüphane” Sub deck'i; her tavsiyenin “Formülleri göster” bölümünde dayandığı kaynaklar.
 
 ## Kullanıcının ekledikleri
 (boş)
