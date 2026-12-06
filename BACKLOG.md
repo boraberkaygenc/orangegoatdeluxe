@@ -555,5 +555,18 @@ Kullanıcı hiyerarşiyi ve aşamalı planı onayladı. Logo: kayadaki keçi (3.
 408. **[yapıldı v3.1]** **İşlem (Trading) Masası:** Emir zamanlaması, maliyet, lot; taslak işlemleri hazırlar.
 409. **[öneri]** **Yatırım Komitesi toplantısı:** Haftalık; ekonomist, CIO, hazine, risk ve fon yöneticileri oy verir, tutanak çıkar (mevcut Yönetim Kurulu motoru üzerine).
 
+## Ciddi arayüz, Kurul ve fon düzenleme (kullanıcı, 2026-12-06)
+Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha isabetli takip etsin ve daha iyi sorular sorsun; fonlar daha kolay ayarlansın.
+410. **[öneri]** **İsimsiz birimler:** İsim, avatar, ofis şehri ve organizasyon şeması kalkar; her birim işlevi, çizgi simgesi, tek cümlelik bulgusu ve durum etiketiyle görünür. Fon yöneticisi “Fon 1 yönetimi” olur.
+411. **[öneri]** **Günlük not:** Banka Deck'i en fazla 3 maddelik, aciliyete göre sıralı bir notla açılır.
+412. **[öneri]** **Durum etiketi standardı:** Normal / İzle / Aksiyon; renk yalnızca Aksiyon'da.
+413. **[öneri]** **Kurulda isim yok:** Ünlü yatırımcı isimleri ve masa çizimi kalkar; oylar beş bakış açısında toplanır (Değer, Büyüme, Makro, Kantitatif, Risk ve Finans).
+414. **[öneri]** **Portföyden sorular:** Kurul soruları pozisyon ağırlığı, stop, vade sonu, nakit ve takvimden kendiliğinden üretilir; serbest soru açık kalır.
+415. **[öneri]** **Karar defteri:** Her karar fiyatıyla kaydedilir; 1 hafta, 1 ay ve 3 ay sonra mevduata ve BIST'e karşı otomatik notlanır.
+416. **[öneri]** **Öğrenen ağırlıklar:** İsabetsiz bakış açısının ağırlığı düşer (alt sınır 0,5); tekrar eden hata için ders kuralı eklenir.
+417. **[öneri]** **Gözden geçirme tarihi:** Her karara tarih ve iptal koşulu (fiyat veya stop) yazılır.
+418. **[öneri]** **Tek tablo fon düzenleme:** Bütün kalemler tek tabloda; hedef yüzde − / + veya tutar ile; toplam otomatik %100; “⋯” menüsünde düzenle, tarih, sil.
+419. **[öneri]** **Kaydetmeden önizleme ve hızlı dağıtım:** Alım/satım listesi, maliyet ve risk etkisi; profile göre, eşit ağırlık, kurul önerisi, mevduata çevir düğmeleri.
+
 ## Kullanıcının ekledikleri
 (boş)
