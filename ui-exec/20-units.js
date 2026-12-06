@@ -60,8 +60,8 @@ document.head.insertAdjacentHTML('beforeend', `<style id="ogu-css">
 .ogu-u:hover{background:var(--sel)!important}.ogu-u b{display:block;font-size:13px;font-weight:600}.ogu-u small{display:block;color:var(--fg2);font-size:12.5px;margin-top:2px;line-height:1.4}
 .ogu-ic{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-top:2px;flex:none}
 .ogu-st{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;padding:2px 7px;border:1px solid;border-radius:1px;white-space:nowrap}
-.ogu-st.ok{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}.ogu-st.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.ogu-st.bad{color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,transparent)}
-.ogu-ol{margin:0;padding-left:20px}.ogu-ol li{margin:5px 0;font-size:13.5px;line-height:1.5;cursor:pointer}.ogu-ol li.bad::marker{color:var(--down)}.ogu-ol li.warn::marker{color:var(--warn)}
+.ogu-st.ok,.ogu-st.warn{color:var(--fg2);border-color:var(--rule)}.ogu-st.warn{color:var(--fg)}.ogu-st.bad{color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,transparent)}
+.ogu-ol{margin:0;padding-left:20px}.ogu-ol li{margin:5px 0;font-size:13.5px;line-height:1.5;cursor:pointer}.ogu-ol li.bad::marker{color:var(--down)}
 .ogu-mh{display:flex;gap:12px;align-items:center;margin-bottom:6px}.ogu-mh b{display:block;font-size:16px}.ogu-mh small{color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}
 .ogb-who .ogu-ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}.ogb-hd .ogu-ic{width:24px;height:24px}
 </style>`);

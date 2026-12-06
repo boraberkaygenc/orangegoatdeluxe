@@ -5,6 +5,16 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.3: Executive Line — borsa havası, komut kartı, Kurul ve tek tablo fon düzenleme
+
+- **Borsa şeridi:** Üstte BIST 100, DAX 40, NYSE Composite, S&P 500, USD/TRY ve gram altın; İstanbul, Frankfurt ve New York saatleri, açık/kapalı durumu ve kayan fiyat bandı.
+- **Açılış ekranı ve bekleme odası:** İşlem salonu temalı açılış; üst çubuktaki “Bekleme odası” düğmesiyle NYSE, DAX ve BIST kartlarından oluşan sade ekran koruyucu (yalnız gerçek son fiyatlar).
+- **İsimsiz birimler:** Kişi adları ve avatarlar kalktı; her birim çizgi simgesi, tek cümlelik bulgusu ve Normal / İzle / Aksiyon etiketiyle görünür. Banka Deck'i en fazla 3 maddelik Günlük notla açılır.
+- **Komut kartı:** Etiketler yerine “Al / Biraz ekleyin / Dokunmayın / Bir kısmını satın / Tamamını satın”; lot, TL, emir türü, limit fiyat, paranın gideceği yer, vazgeçme koşulu ve kontrol tarihi. Altında 1 aylık “Yaparsanız / Yapmazsanız” senaryoları; “Bunu incele”, “İşlem öncesi kontrol”, “Formülleri göster” ve “Hesabı bana anlat” düğmeleri.
+- **Kurul:** Beş bakış açısı (Değer, Büyüme, Makro, Kantitatif, Risk ve Finans) oy verir; sorular portföyden üretilir; her karar 1 hafta, 1 ay ve 3 ay sonra mevduata ve BIST'e karşı notlanır, isabetsiz bakışın ağırlığı düşer; haftalık komite tutanağı.
+- **Tek tablo fon düzenleme:** Bütün kalemler bir tabloda; hedef yüzde veya TL, kaydetmeden önce alım/satım listesi, maliyet, getiri ve risk etkisi; profile göre, eşit ağırlık, kurul önerisi ve mevduata çevir düğmeleri; geri alma.
+- **Telefon:** Altta 5 Deck'lik çubuk ve büyük dokunma alanları.
+
 ## v3.2: Kayadaki keçi logosu, Frankfurt ve Cenevre bankacıları
 
 - **Logo:** Seçtiğiniz kayadaki keçi; üst çubukta, açılış ekranında ve uygulama simgelerinde (telefon ana ekranı, tarayıcı sekmesi).

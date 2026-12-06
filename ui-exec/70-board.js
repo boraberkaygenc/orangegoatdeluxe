@@ -1,0 +1,99 @@
+/* v3.3 · 413–417, 409 the Board (Kurul), rebuilt: no famous names and no table drawing. Five lenses vote:
+   Value, Growth, Macro, Quantitative, Risk and finance. Questions come from your portfolio (weights, stops, exits, cash, calendar,
+   candidates); a free question stays open. Every decision is logged with its price and graded after 1 week, 1 month and 3 months
+   against the deposit and BIST 100; lenses that miss lose weight (floor 0.5) and a repeated miss writes a lesson.
+   Each decision carries a review date and a cancel condition. The weekly Investment Committee runs all questions at once. */
+const KR_L = [['value', 'Value', 'Değer'], ['growth', 'Growth', 'Büyüme'], ['macro', 'Macro', 'Makro'], ['quant', 'Quantitative', 'Kantitatif'], ['risk', 'Risk and finance', 'Risk ve Finans']];
+const KR_H = [[7, 'w1', ['1 w', '1 hf']], [30, 'm1', ['1 m', '1 ay']], [91, 'm3', ['3 m', '3 ay']]];
+const krC = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
+const krLog = () => ogJ('kr_log', []), krPutLog = L => ogPut('kr_log', L.slice(-400));
+// a lens's view of a share: −1 (bearish) … +1 (bullish), with one sentence
+function krLens(x, k) { const e = x.e || {}, pct = x.pct || {}, P = exProfile(); let pl = {}; try { pl = exPillars(x, P, (exHeldMap()[x.symbol]) || null); } catch (er) { }
+  if (k === 'value') { if (pct.value != null) return { b: krC((pct.value - 50) / 40), t: DL(`valuation percentile ${pct.value} in its sector`, `sektör içi değerleme yüzdeliği ${pct.value}`) }; if (e.pe) return { b: krC((15 - e.pe) / 15), t: DL(`P/E ${dlN(e.pe, 1)}`, `F/K ${dlN(e.pe, 1)}`) }; return { b: 0, t: DL('no valuation data', 'değerleme verisi yok') }; }
+  if (k === 'growth') { const m = e.mom121, q = pct.quality; const b = krC((m != null ? m / 40 : 0) * 0.7 + (q != null ? (q - 50) / 50 : 0) * 0.3); return { b, t: DL(`12-1 m momentum ${m != null ? dlN(m, 0) + '%' : '—'}${q != null ? `, quality ${q}` : ''}`, `12-1 ay momentum ${m != null ? '%' + dlN(m, 0) : '—'}${q != null ? `, kalite ${q}` : ''}`) }; }
+  if (k === 'macro') { const ex = pl.excess; return { b: ex != null ? krC(ex / 15) : 0, t: DL(`vs the deposit (${dlN(pl.dep || 0, 1)}% net): ${ex != null ? (ex >= 0 ? '+' : '') + dlN(ex, 1) + ' pts' : '—'}`, `mevduata (%${dlN(pl.dep || 0, 1)} net) göre ${ex != null ? (ex >= 0 ? '+' : '') + dlN(ex, 1) + ' puan' : '—'}`) }; }
+  if (k === 'quant') { const s = x.score, p = pl.p12; const b = krC((s != null ? (s - 50) / 50 : 0) * 0.5 + (p != null ? (p - 0.5) * 4 : 0) * 0.5); return { b, t: DL(`score ${s != null ? s : '—'}, chance of beating the deposit ${p != null ? Math.round(p * 100) + '%' : '—'}`, `puan ${s != null ? s : '—'}, mevduatı geçme olasılığı ${p != null ? '%' + Math.round(p * 100) : '—'}`) }; }
+  const vol = pl.vol || e.volUsed || 30, h = exHeldMap()[x.symbol], cap = (+state.S.capStock || 10) / 100; let b = krC((P.vol * 1.6 - vol) / P.vol), t = DL(`swings ±${dlN(vol, 0)}% vs your ±${P.vol}%`, `±%${dlN(vol, 0)} dalgalanma, bütçe ±%${P.vol}`);
+  if (h && h.w > cap) { b -= krC(h.w / cap - 1 + 0.3, 0, 1.6); t += DL(`; ${Math.round(h.w * 100)}% of a fund (limit ${Math.round(cap * 100)}%)`, `; fonun %${Math.round(h.w * 100)}’i (sınır %${Math.round(cap * 100)})`); }
+  if (h) for (const r of h.rows) if (r.stop && e.price && e.price < r.stop * 1.03) { b -= 0.5; t += DL(`; within 3% of the stop ${dlN(r.stop)}`, `; stop ${dlN(r.stop)} seviyesine %3’ten yakın`); break; }
+  return { b: krC(b), t }; }
+// 416 · learned weights: a lens that misses loses weight, never below 0.5; a lens wrong in 3 of its last 4 graded votes writes a lesson
+function krWeights() { const L = krLog(), W = {}, lessons = []; for (const [k] of KR_L) { const g = []; for (const r of L) for (const [, hk] of KR_H) { const G = r.g && r.g[hk]; if (!G || !r.v || r.v[k] == null || Math.abs(r.v[k]) < 0.15) continue; g.push((Math.sign(r.v[k] * r.dir) === G.o) ? 1 : 0); }
+    const n = g.length, h = g.reduce((a, b) => a + b, 0); W[k] = { w: n >= 5 ? Math.max(0.5, Math.min(1.5, h / n * 2)) : 1, n, h }; const last = g.slice(-4); if (last.length === 4 && last.filter(v => !v).length >= 3) lessons.push([k, DL(`The ${KR_L.find(l => l[0] === k)[1]} lens missed 3 of its last 4 calls: its vote counts ${dlN(W[k].w, 2)}× until it recovers.`, `${KR_L.find(l => l[0] === k)[2]} merceği son 4 kararının 3’ünde yanıldı: toparlanana kadar oyu ${dlN(W[k].w, 2)}× sayılır.`)]); }
+  return { W, lessons }; }
+function krPrice(sym, d) { const x = state.map[sym] || (state.inst || {})[sym]; if (!x) return null; const c = x.closes || x.bars || []; for (const r of c) if (r[0] >= d) return +r[1]; return null; }
+// 415 · grade the log: after 7, 30 and 91 days, against the deposit and BIST 100
+function krGrade() { const L = krLog(), t = today(); let ch = false;
+  for (const r of L) { if (!r.sym || !r.px) continue; r.g = r.g || {}; for (const [n, hk] of KR_H) { if (r.g[hk]) continue; const d = E.addDays(r.at, n); if (d > t) continue; const px = krPrice(r.sym, d); if (!px) continue;
+    const ret = (px / r.px - 1) * 100, dep = E.benchNet(state.S, n, undefined, ctx().M), x0 = r.xu || null, x1 = krPrice('XU100', d), bist = x0 && x1 ? (x1 / x0 - 1) * 100 : null;
+    r.g[hk] = { ret, dep, bist, o: ret > dep ? 1 : -1, ok: r.dir > 0 ? ret > dep : ret < dep }; ch = true; } }
+  if (ch) krPutLog(L); return L; }
+// 414 · questions from the portfolio
+function krQuestions() { const Q = [], H = exHeldMap(), cap = (+state.S.capStock || 10) / 100, t = today();
+  for (const [s, h] of Object.entries(H)) { const x = state.map[s]; if (!x || !x.e) continue;
+    if (h.w > cap) Q.push({ sym: s, dir: -1, q: DL(`${s} is ${Math.round(h.w * 100)}% of a fund (limit ${Math.round(cap * 100)}%). Cut it back?`, `${s} fonun %${Math.round(h.w * 100)}’i (sınır %${Math.round(cap * 100)}). Azaltalım mı?`), k: 'weight' });
+    for (const r of h.rows) { if (r.stop && x.e.price && x.e.price < r.stop * 1.03) { Q.push({ sym: s, dir: -1, q: DL(`${s} is within 3% of its stop ${dlN(r.stop)}. Sell now?`, `${s} stop seviyesine (${dlN(r.stop)}) %3’ten yakın. Şimdi satalım mı?`), k: 'stop' }); break; }
+      if (r.exitDate && r.exitDate >= t && r.exitDate <= E.addDays(t, 14)) { Q.push({ sym: s, dir: -1, q: DL(`${s} reaches its planned exit on ${dlDate(r.exitDate)}. Sell as planned?`, `${s} planlı çıkış tarihine (${dlDate(r.exitDate)}) geliyor. Plana göre satalım mı?`), k: 'exit' }); break; } } }
+  try { const T = ogbTreasury(), want = ogbProfileSafe(); if (T && T.V > 0 && T.safe / T.V * 100 < want - 2) Q.push({ sym: null, dir: 1, dep: Math.round((want / 100 * T.V - T.safe) / 100) * 100, q: DL(`Safe assets are ${Math.round(T.safe / T.V * 100)}%; your profile wants ${want}%. Move ${ogTL(Math.round((want / 100 * T.V - T.safe) / 100) * 100)} to the deposit?`, `Güvenli varlıklar %${Math.round(T.safe / T.V * 100)}; profiliniz %${want} istiyor. ${ogTL(Math.round((want / 100 * T.V - T.safe) / 100) * 100)} mevduata aktaralım mı?`), k: 'cash' }); } catch (e) { }
+  try { for (const ev of calEvents(10, true)) if (ev.kind === 'macro' && /rate decision/i.test(ev.text) && ev.date >= t) { Q.push({ sym: null, dir: 1, q: DL(`${ev.text} on ${dlDate(ev.date)}. Keep share positions as they are until then?`, `${dlDate(ev.date)} TCMB faiz kararı. O güne kadar hisse pozisyonlarını olduğu gibi tutalım mı?`), k: 'cal', hold: true }); break; } } catch (e) { }
+  try { const c = (state.scored || []).filter(x => (x.cls === 'TR_EQ' || x.cls === 'US_EQ') && !H[x.symbol] && x.score != null).sort((a, b) => b.score - a.score).slice(0, 2); for (const x of c) Q.push({ sym: x.symbol, dir: 1, q: DL(`${x.symbol} is a top candidate (score ${x.score}). Buy it?`, `${x.symbol} en güçlü adaylardan (puan ${x.score}). Alalım mı?`), k: 'cand' }); } catch (e) { }
+  return Q; }
+// a vote on one question
+function krVote(q) { const { W } = krWeights(); const votes = [];
+  if (q.sym) { const x = state.map[q.sym]; if (!x || !x.e) return null; for (const [k] of KR_L) { const L = krLens(x, k); votes.push({ k, s: krC(L.b * q.dir), t: L.t, w: W[k].w }); } }
+  else { // cash / calendar questions: the lenses look at the whole portfolio
+    let real = null; try { real = E.benchNet(state.S, 365, undefined, ctx().M) - 30; } catch (e) { } const T = (() => { try { return ogbTreasury(); } catch (e) { return null; } })(), H = exHeldMap(), xs = Object.keys(H).map(s => state.map[s]).filter(x => x && x.e);
+    const avgQ = xs.length ? xs.reduce((a, x) => a + (x.score != null ? x.score : 50), 0) / xs.length : 50, avgM = xs.length ? xs.reduce((a, x) => a + (x.e.mom121 || 0), 0) / xs.length : 0;
+    const S = { value: [0, DL('valuation does not decide this', 'değerleme bunu belirlemez')], growth: [krC(-avgM / 40) * q.dir, DL(`portfolio momentum ${dlN(avgM, 0)}%`, `portföy momentumu %${dlN(avgM, 0)}`)], macro: [real != null ? krC(real / 15) : 0.3, DL(`deposit pays ${real != null ? dlN(real + 30, 1) : '—'}% net`, `mevduat net %${real != null ? dlN(real + 30, 1) : '—'} veriyor`)],
+      quant: [krC((50 - avgQ) / 40), DL(`average score of what you hold: ${Math.round(avgQ)}`, `elinizdekilerin ortalama puanı: ${Math.round(avgQ)}`)], risk: [T && T.V ? krC((ogbProfileSafe() - T.safe / T.V * 100) / 20) : 0, DL('the share of safe assets against your profile', 'güvenli varlık payı ve profiliniz')] };
+    if (q.hold) { S.macro[0] = 0.5; S.risk[0] = 0.4; } for (const [k] of KR_L) votes.push({ k, s: krC(S[k][0]), t: S[k][1], w: W[k].w }); }
+  const tw = votes.reduce((a, v) => a + v.w, 0), sc = votes.reduce((a, v) => a + v.w * v.s, 0) / (tw || 1);
+  const dec = sc > 0.25 ? 'ok' : sc > 0 ? 'cond' : 'no'; let cancel = '', review = E.addDays(today(), 30);
+  if (q.sym) { try { const d = exDecide(state.map[q.sym]); review = d.review || review; if (d.flip) cancel = q.dir > 0 ? DL(`Cancel if it closes below ${dlN(d.flip.dn)}.`, `${dlN(d.flip.dn)} altında kapanırsa iptal.`) : DL(`Cancel if it closes above ${dlN(d.flip.up)}.`, `${dlN(d.flip.up)} üstünde kapanırsa iptal.`); } catch (e) { } }
+  else cancel = DL('Cancel if the deposit rate falls below inflation.', 'Mevduat faizi enflasyonun altına inerse iptal.');
+  return { q, votes, sc, dec, cancel, review }; }
+function krRecord(R, kind) { if (!R) return; const L = krLog(), x = R.q.sym && state.map[R.q.sym], px = x && x.e ? x.e.price : null, id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  L.push({ id, at: today(), kind: kind || 'q', sym: R.q.sym, dir: R.q.dir, q: R.q.q, px, xu: (xsQ('XU100') || {}).v || null, v: Object.fromEntries(R.votes.map(v => [v.k, +v.s.toFixed(3)])), sc: +R.sc.toFixed(3), dec: R.dec, review: R.review, cancel: R.cancel }); krPutLog(L); return id; }
+const KR_DEC = { ok: ['Approved', 'Onay'], cond: ['Conditional approval', 'Şartlı onay'], no: ['Rejected', 'Ret'] };
+function krResultHTML(R) { if (!R) return `<p class="down">${DL('No price for this share.', 'Bu hisse için fiyat yok.')}</p>`;
+  return `<div class="kr-res"><p class="kr-q">${esc(R.q.q)}</p>${R.votes.map((v, i) => { const L = KR_L.find(l => l[0] === v.k); return `<div class="kr-v" style="--i:${i}"><b>${DL(L[1], L[2])}</b><span class="kr-bar"><i class="${v.s >= 0 ? 'p' : 'm'}" style="width:${Math.round(Math.abs(v.s) * 50)}%;${v.s >= 0 ? 'left:50%' : `right:50%`}"></i></span><em>${Math.abs(v.s) < 0.15 ? DL('abstains', 'çekimser') : v.s > 0 ? DL('for', 'evet') : DL('against', 'hayır')}${v.w !== 1 ? ` ·×${dlN(v.w, 2)}` : ''}</em><small>${esc(v.t)}</small></div>`; }).join('')}
+    <div class="kr-dec ${R.dec}" style="--i:${R.votes.length}"><b>${DL(...KR_DEC[R.dec])}</b> · ${DL('weighted', 'ağırlıklı')} ${dlN(R.sc, 2)}<p>${DL('Review date', 'Gözden geçirme')}: <b>${dlDate(R.review)}</b>. ${esc(R.cancel)}</p></div></div>`; }
+const KR_UI = { R: null };
+function krRender() { const L = krGrade(), Q = krQuestions(), { W, lessons } = krWeights(), M = ogJ('kr_min', null);
+  const rows = L.slice(-30).reverse().map(r => `<tr><td>${dlDate(r.at)}</td><td class="l">${esc(r.q)}</td><td><span class="kr-tag ${r.dec}">${DL(...KR_DEC[r.dec])}</span></td><td class="num">${r.px ? dlN(r.px) : '—'}</td>${KR_H.map(([, hk]) => { const G = r.g && r.g[hk]; return `<td class="num" title="${G ? esc(DL(`return ${dlN(G.ret, 1)}%, deposit ${dlN(G.dep, 1)}%, BIST ${G.bist != null ? dlN(G.bist, 1) + '%' : '—'}`, `getiri %${dlN(G.ret, 1)}, mevduat %${dlN(G.dep, 1)}, BIST ${G.bist != null ? '%' + dlN(G.bist, 1) : '—'}`)) : ''}">${G ? (G.ok ? '✓' : '✗') + ` <small>${dlN(G.ret - G.dep, 1)}</small>` : '…'}</td>`; }).join('')}<td>${dlDate(r.review)}</td></tr>`).join('');
+  const graded = L.filter(r => r.g && r.g.m1), hit = graded.filter(r => r.g.m1.ok).length;
+  return `<div class="grid kr"><div class="panel wide"><h2>${DL('Board', 'Kurul')} <span class="sub">${DL('five lenses vote; decisions are graded after 1 week, 1 month and 3 months', 'beş bakış açısı oy verir; kararlar 1 hafta, 1 ay ve 3 ay sonra notlanır')}</span></h2><div class="body">
+    <div class="kr-qs">${Q.length ? Q.map((q, i) => `<button data-kr-q="${i}">${esc(q.q)}</button>`).join('') : `<p class="ogb-mut">${DL('No question from your portfolio today.', 'Bugün portföyünüzden soru çıkmadı.')}</p>`}</div>
+    <div class="row-inline kr-free"><input id="kr-in" type="text" placeholder="${DL('Your own question, e.g. “Buy ASELS?” or “Sell THYAO?”', 'Kendi sorunuz, ör. “ASELS alalım mı?” veya “THYAO satalım mı?”')}"><button class="primary" id="kr-go">${DL('Ask the Board', 'Kurula sor')}</button></div>
+    <div id="kr-out">${KR_UI.R ? krResultHTML(KR_UI.R) : ''}</div></div></div>
+    <div class="panel wide"><h2>${DL('Investment Committee', 'Yatırım Komitesi')} <span class="sub">${DL('weekly; every portfolio question at once, with minutes', 'haftalık; portföydeki bütün sorular tek seferde, tutanakla')}</span></h2><div class="body">${M ? `<p>${DL('Last meeting', 'Son toplantı')}: <b>${dlDate(M.at)}</b> · ${M.items.length} ${DL('item(s)', 'madde')}</p><ol class="kr-min">${M.items.map(o => `<li><b>${esc(DL(...KR_DEC[o.dec]))}</b> — ${esc(o.q)} <small>${esc(o.cancel || '')} ${DL('Review', 'Gözden geçirme')}: ${dlDate(o.review)}.</small></li>`).join('')}</ol>${M.units ? `<p class="ogb-mut">${M.units.map(u => esc(u)).join(' · ')}</p>` : ''}` : `<p>${DL('No meeting yet.', 'Henüz toplantı yok.')}</p>`}
+      <div class="ex-btns"><button class="primary" id="kr-week">${M && M.week === krWeek() ? DL('Run this week\'s meeting again', 'Bu haftanın toplantısını yeniden yap') : DL('Hold this week\'s meeting', 'Bu haftanın toplantısını yap')}</button></div></div></div>
+    <div class="panel wide"><h2>${DL('Decision log', 'Karar defteri')} <span class="sub">${graded.length ? DL(`${hit} of ${graded.length} right after 1 month (vs deposit)`, `1 ay sonra ${graded.length} kararın ${hit}’i doğru (mevduata göre)`) : DL('graded automatically', 'otomatik notlanır')}</span></h2><div class="body"><div class="tbl-wrap"><table class="kr-t"><thead><tr><th>${DL('Date', 'Tarih')}</th><th class="l">${DL('Question', 'Soru')}</th><th>${DL('Decision', 'Karar')}</th><th>${DL('Price', 'Fiyat')}</th>${KR_H.map(([, , l]) => `<th>${DL(...l)}</th>`).join('')}<th>${DL('Review', 'Gözden geçirme')}</th></tr></thead><tbody>${rows || `<tr><td colspan="8">${DL('No decision yet.', 'Henüz karar yok.')}</td></tr>`}</tbody></table></div></div></div>
+    <div class="panel wide"><h2>${DL('Lens weights', 'Mercek ağırlıkları')} <span class="sub">${DL('learned from the graded log; floor 0.5', 'notlanan defterden öğrenilir; alt sınır 0,5')}</span></h2><div class="body"><table class="kr-t"><tbody>${KR_L.map(([k, en, tr]) => `<tr><td class="l">${DL(en, tr)}</td><td class="num">×${dlN(W[k].w, 2)}</td><td class="num">${W[k].n ? `${W[k].h}/${W[k].n}` : '—'}</td></tr>`).join('')}</tbody></table>${lessons.length ? `<h3>${DL('Lessons', 'Dersler')}</h3><ul>${lessons.map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div></div>`; }
+function krWeek() { const d = new Date(today() + 'T12:00:00Z'), day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); }
+function krCommittee() { const Q = krQuestions(), items = []; for (const q of Q) { const R = krVote(q); if (!R) continue; krRecord(R, 'committee'); items.push({ q: q.q, dec: R.dec, cancel: R.cancel, review: R.review }); }
+  const units = ['eco', 'tre', 'cro', 'cio'].map(id => { const n = oguNotes(id)[0]; return `${oguName(id)}: ${oguStrip(n.t)}`; });
+  ogPut('kr_min', { week: krWeek(), at: today(), items, units }); return items.length; }
+// free question: "Buy ASELS?" / "THYAO satalım mı?"
+function krParse(s) { const up = String(s || '').toUpperCase(), sym = (up.match(/[A-Z0-9.]{2,10}/g) || []).find(t => state.map[t] && state.map[t].e); if (!sym) return null; const sell = /\b(SAT|SELL|AZALT|TRIM|ÇIK|CUT)/i.test(s), held = !!exHeldMap()[sym];
+  const dir = sell ? -1 : /\b(AL|BUY|EKLE|ADD)/i.test(s) ? 1 : held ? -1 : 1; return { sym, dir, q: String(s).trim(), k: 'free' }; }
+function krAsk(q) { const R = krVote(q); KR_UI.R = R; if (R) krRecord(R, q.k || 'q'); ogRender('BOARD'); }
+ogSub('LAB', 'BOARD', 'Board', 'Kurul', krRender);
+try { DL_SUBL.BOARD = ['Board', 'Kurul']; } catch (e) { }
+document.addEventListener('click', e => { const t = e.target; if (!t.closest || !t.closest('#view-BOARD')) return; const qb = t.closest('[data-kr-q]');
+  if (qb) { e.stopPropagation(); const Q = krQuestions(), q = Q[+qb.dataset.krQ]; if (q) krAsk(q); return; }
+  if (t.closest('#kr-go')) { e.stopPropagation(); const q = krParse(($('kr-in') || {}).value); if (!q) { toast(DL('Write a symbol, e.g. “Buy ASELS?”', 'Bir sembol yazın, ör. “ASELS alalım mı?”')); return; } krAsk(q); return; }
+  if (t.closest('#kr-week')) { e.stopPropagation(); const n = krCommittee(); toast(DL(`Committee held: ${n} item(s) in the minutes.`, `Komite toplandı: tutanakta ${n} madde.`)); ogRender('BOARD'); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'kr-in') { e.preventDefault(); const b = $('kr-go'); if (b) b.click(); } });
+window.__gncKr = { questions: krQuestions, vote: krVote, ask: krAsk, log: krLog, grade: krGrade, weights: krWeights, committee: krCommittee, parse: krParse, setLog: L => krPutLog(L) };
+document.head.insertAdjacentHTML('beforeend', `<style id="kr-css">
+.kr-qs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.kr-qs button{text-align:left;font-size:12.5px}
+.kr-free input{flex:1;min-width:200px}.kr-res{margin-top:12px}.kr-q{font-weight:600}
+.kr-v{display:grid;grid-template-columns:130px 1fr 110px;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);opacity:0;animation:cmdIn .35s ease forwards;animation-delay:calc(var(--i) * .35s)}.kr-v small{grid-column:1/-1;color:var(--muted);font-size:12px}.kr-v em{font-style:normal;font-size:12px;color:var(--fg2);text-align:right}
+.kr-bar{position:relative;height:8px;background:var(--panel2)}.kr-bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--rule)}.kr-bar i{position:absolute;top:0;bottom:0;background:var(--accent)}.kr-bar i.m{background:var(--down)}
+.kr-dec{margin-top:10px;padding:10px 12px;border:1px solid var(--rule);opacity:0;animation:cmdIn .4s ease forwards;animation-delay:calc(var(--i) * .35s + .2s)}.kr-dec.ok{border-color:var(--up)}.kr-dec.cond{border-color:var(--warn)}.kr-dec.no{border-color:var(--down)}.kr-dec p{margin:4px 0 0}
+.kr-tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--fg2)}.kr-tag.no{color:var(--down)}
+.kr-t{width:100%;border-collapse:collapse;font-size:12.5px}.kr-t th,.kr-t td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right}.kr-t .l{text-align:left}.kr-min li{margin:4px 0}.kr-min small{display:block;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.kr-v,.kr-dec{animation:none;opacity:1}}
+@media (max-width:700px){.kr-v{grid-template-columns:96px 1fr 80px}}
+</style>`);
