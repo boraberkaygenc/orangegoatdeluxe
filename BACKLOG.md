@@ -595,3 +595,4 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 
 ## Kullanıcının ekledikleri
 (boş)
+441. **[yapıldı v3.6]** **Gonglar (kullanıcı, 2026-12-06):** Bir piyasa açıldığında (İstanbul 10:00, Frankfurt 09:00, New York 09:30 yerel saatle) tek uzun gong; önemli bir gelişmede (Aksiyon uyarısı, giriş fiyatı, fiyat alarmı, teminat çağrısı) kısa aralıklı üçlü gong; bir fon kurulduğunda iki vuruşlu gong; BIST seansı kapandıktan sonra fonlar o seansı kârla kapattıysa yükselen beşli kutlama gongu (günde bir kez, kapanış fiyatları gelince). Ses Web Audio ile bronz gong gibi sentezlenir; Ayarlar › Sesler bölümünde her biri ayrı açılıp kapanır, ses düzeyi ve “Dinle” düğmeleri vardır. Bekleme odasının açılış zili de gong olur. Tarayıcı sesi ancak sayfada bir tıklamadan sonra ve uygulama açıkken çalar.

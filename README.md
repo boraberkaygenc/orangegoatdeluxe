@@ -5,6 +5,14 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.6: Gonglar
+
+- **Açılış gongu:** Borsa İstanbul, Xetra ve NYSE açıldığında tek uzun gong çalar ve “… açıldı” bildirimi çıkar (açılıştan sonraki 10 dakika içinde, borsa başına günde bir kez).
+- **Önemli gelişme:** Aksiyon düzeyindeki uyarı, giriş fiyatına gelen hisse, fiyat alarmı veya teminat çağrısı yeni çıktığında kısa aralıklı üçlü gong çalar.
+- **Fon kuruldu:** Yeni bir fon kurulduğunda iki vuruşlu gong çalar.
+- **Kârlı kapanış:** BIST seansı kapandıktan sonra fonlar o seansı kârla kapattıysa yükselen beşli kutlama gongu çalar ve kâr tutarı gösterilir.
+- **Ayarlar › Sesler:** Her gong ayrı açılır/kapanır; ses düzeyi ve “Dinle” düğmeleri vardır. Tarayıcılar sesi ancak sayfada bir tıklamadan sonra ve uygulama açıkken çalar.
+
 ## v3.5: VİOP kontrolü ve devir, rapor stüdyosu, takvim, giriş fiyatları, vergi dosyası, yedek
 
 - **VİOP:** Her açık pozisyon için sözleşme büyüklüğü, uzlaşma fiyatının tarihi ve vade sonu denetlenir; günlük kâr/zarar uzlaşma geçmişinden yeniden kurulup toplamla karşılaştırılır. Opsiyon ve Vadeli İşlemler masası tek cümlelik öneri verir (tut, kaldıracı azalt, teminat ekle, devret). “Devret” düğmesi pozisyonu tek adımda bir sonraki vadeye taşır; geri alınabilir.
