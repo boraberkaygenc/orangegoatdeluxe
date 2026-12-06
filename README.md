@@ -7,6 +7,7 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 ## v3.6: Gonglar
 
+- **Ses:** Borsa açılışındaki elektrikli zil gibidir: tokmak bronz kubbeye hızla vurur, ardından ses salonda yankılanarak söner.
 - **Açılış gongu:** Borsa İstanbul, Xetra ve NYSE açıldığında tek uzun gong çalar ve “… açıldı” bildirimi çıkar (açılıştan sonraki 10 dakika içinde, borsa başına günde bir kez).
 - **Önemli gelişme:** Aksiyon düzeyindeki uyarı, giriş fiyatına gelen hisse, fiyat alarmı veya teminat çağrısı yeni çıktığında kısa aralıklı üçlü gong çalar.
 - **Fon kuruldu:** Yeni bir fon kurulduğunda iki vuruşlu gong çalar.
