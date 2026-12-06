@@ -569,5 +569,17 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 419. **[öneri]** **Kaydetmeden önizleme ve hızlı dağıtım:** Alım/satım listesi, maliyet ve risk etkisi; profile göre, eşit ağırlık, kurul önerisi, mevduata çevir düğmeleri.
 420. **[öneri]** **Borsa havası (DAX / NYSE):** Üstte BIST 100, DAX 40, NYSE Composite, S&P 500, USD/TRY ve gram altın şeridi; İstanbul, Frankfurt (Xetra) ve New York (NYSE) saatleri ve açık/kapalı durumu; kayan fiyat bandı; sabit genişlikli rakamlar, keskin köşeler, borsa mavisi vurgu; altın yalnızca markada.
 
+## Ek öneriler (kullanıcı “Başka ne yapabilirsin”, 2026-12-06)
+421. **[öneri]** **Reel getiri:** Her fonun getirisi TÜFE (EVDS), mevduat, dolar, altın ve BIST 100 ile yan yana; “enflasyonu yendi mi” tek satırda.
+422. **[öneri]** **Stres testi senaryoları:** Ağustos 2018 kur şoku, Aralık 2021, Mart 2023 ve 2020 pandemi düşüşünü bugünkü fonlara uygular; TL kaybı ve toparlanma süresi.
+423. **[öneri]** **Korelasyon ve çeşitlendirme haritası:** Kalemler birlikte mi hareket ediyor; “gerçekte kaç bağımsız kalem” sayısı.
+424. **[öneri]** **Takvim Deck'i:** KAP bilanço tarihleri, temettü, genel kurul, TCMB/Fed/ECB kararları, VİOP vade sonu, mevduat vadeleri tek takvimde.
+425. **[öneri]** **İşlem öncesi kontrol listesi:** Ağırlık sınırı, stop, likidite, vergi, maliyet ve kurul kararı; hepsi geçmeden bilet açılmaz (isteğe bağlı).
+426. **[öneri]** **İzleme listesi ve giriş fiyatı:** Almak istediğiniz hisseye hedef giriş fiyatı; fiyat gelince bildirim ve kurul sorusu.
+427. **[öneri]** **Yıl sonu vergi dosyası:** Satış kâr/zararı, stopaj, temettü ve ABD gelirleri; beyanname için hazır tablo.
+428. **[öneri]** **Haftalık rapor:** Pazartesi sabahı PDF; geçen hafta, tahminlerin tutup tutmadığı, bu haftanın 3 işi (Times New Roman 11).
+429. **[öneri]** **Telefon düzeni:** Altta 5 Deck çubuğu, büyük dokunma alanları, tek elle kullanım.
+430. **[öneri]** **Yedek ve geri yükleme:** Tek tıkla bütün fonlar ve ayarlar dosyaya; başka cihaza taşıma.
+
 ## Kullanıcının ekledikleri
 (boş)
