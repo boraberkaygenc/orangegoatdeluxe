@@ -1739,7 +1739,7 @@ TR_FRAG.push([/^fetched /, [[/^fetched /, 'alındı: ']]], [/ · ok$/, [[/ · ok
 
 /* ================= v2.2 I: opening screen, status lights, tables, motion, charts, empty states ================= */
 // 81: close the opening screen once the first data is on screen
-{ let done = false; const finish = () => { if (done) return; done = true; try { window.__dlxSplash && window.__dlxSplash(100, 'Ready', 'Hazır'); } catch (e) { } try { localStorage.setItem('dlx_seen', '1'); } catch (e) { } const s = $('dlx-splash'); if (s) setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 300); }, Math.max(200, 950 - (Date.now() - (window.__dlxT0 || 0)))); };
+{ let done = false; const finish = () => { if (done) return; done = true; try { window.__dlxSplash && window.__dlxSplash(100, 'Ready', 'Hazır'); } catch (e) { } try { localStorage.setItem('dlx_seen', '1'); } catch (e) { } const s = $('dlx-splash'); if (s) setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 300); }, Math.max(200, 2600 - (Date.now() - (window.__dlxT0 || 0)))); };
   state.hooks.push(() => { if (state.scored && state.scored.length) finish(); else try { window.__dlxSplash && window.__dlxSplash(80, 'Scoring instruments… 4/4', 'Enstrümanlar puanlanıyor… 4/4'); } catch (e) { } });
   { const _ra = renderAll; renderAll = function () { _ra.apply(this, arguments); if (state.scored && state.scored.length) setTimeout(finish, 0); }; }
   try { localStorage.setItem('dlx_lang', dlLang()); } catch (e) { } }

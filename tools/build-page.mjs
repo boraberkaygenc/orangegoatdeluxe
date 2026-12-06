@@ -5,8 +5,8 @@ const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), PA
 const before = fs.readFileSync(PAGE, 'utf8'); let html = before;
 const strip = s => s.replace(/\r\n/g, '\n').split('\n').filter(l => !/^if \(typeof module !== 'undefined'\) module\.exports/.test(l)).join('\n').trimEnd();
 // where: a block that does not exist yet goes right after `after` (end of that text) or right before `before`
-function put(name, file, where = {}) {
-  const src = strip(fs.readFileSync(path.join(DIR, file), 'utf8')), a = `/*<${name}>*/`, b = `/*</${name}>*/`;
+function put(name, file, where = {}, text = null) {
+  const src = text != null ? text : strip(fs.readFileSync(path.join(DIR, file), 'utf8')), a = `/*<${name}>*/`, b = `/*</${name}>*/`;
   if (!src.startsWith(a) || !src.endsWith(b)) throw new Error(`${file} must start with ${a} and end with ${b}`);
   const i = html.indexOf(a), j = html.indexOf(b);
   if (i >= 0 && j > i) html = html.slice(0, i) + src + html.slice(j + b.length);
@@ -19,5 +19,9 @@ put('ENGINE', 'engine.js');
 put('REPORTS', 'reports.js');
 put('DELUXE', 'deluxe.js', { after: '/*</REPORTS>*/' });
 put('DELUXE-UI', 'ui-deluxe.js', { before: "applyLook(); showView(pref.get('view', 'TODAY'));" });
+// v3.3+: the Executive Line modules live as separate files in ui-exec/ (joined in name order, inside the app's closure, after DELUXE-UI)
+{ const d = path.join(DIR, 'ui-exec'), files = fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.js$/.test(f)).sort() : [];
+  const body = files.map(f => `/* ---- ui-exec/${f} ---- */\n` + strip(fs.readFileSync(path.join(d, f), 'utf8'))).join('\n');
+  put('EXEC', 'ui-exec/', { after: '/*</DELUXE-UI>*/' }, `/*<EXEC>*/\n${body}\n/*</EXEC>*/`); }
 if (process.argv.includes('--check')) { console.log(html === before ? 'index.html is up to date' : 'index.html would change'); process.exit(html === before ? 0 : 1); }
 fs.writeFileSync(PAGE, html); console.log(`index.html ${html === before ? 'unchanged' : 'written'} (${html.length} chars)`);
