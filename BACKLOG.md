@@ -582,5 +582,13 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 430. **[öneri]** **Yedek ve geri yükleme:** Tek tıkla bütün fonlar ve ayarlar dosyaya; başka cihaza taşıma.
 431. **[öneri]** **Etiket yerine komut (kullanıcı, 2026-12-06):** “Hold, Trim, Sell below, flip, conf” gibi terimler kalkar. Her tavsiye aynı kalıpta: Komut (fiil + lot + TL), Ne zaman ve nasıl (gün, emir türü, limit fiyat, para nereye), Neden (en fazla 3 rakamlı madde), Vazgeçme koşulu, Sonraki kontrol tarihi, Güven (geçmiş isabet). Puan bantları düz cümleyle açıklanır (78 ve üstü: Al; 45–61: Dokunmayın; 32'nin altı: Tamamını satın).
 
+## İki senaryolu tavsiye ve Teknik Analiz birimi (kullanıcı, 2026-12-06)
+432. **[öneri]** **İki senaryo:** Her alım ve satım komutunun altında “Yaparsanız” ve “Yapmazsanız” sonuçları 1 ay için TL olarak yan yana; beklenen, kötü (10'da 1) ve iyi durum, mevduata göre olasılık.
+433. **[öneri]** **Bunu incele:** Komutun altındaki düğmeyle birimler (Risk, Hazine, Teknik Analiz, Strateji, Vergi) ve kurul bakış açıları o tavsiyeyi tartışır; sonuç onay, şartlı onay veya değişiklik olarak yazılır.
+434. **[öneri]** **Teknik Analiz birimi:** Hareketli ortalamalar (50/200 ve BIST için 22 gün), destek/direnç, trend çizgisi, omuz-baş-omuz ve çift dip gibi formasyonlar (algoritmayla, hacim teyidiyle), RSI; grafik üzerinde adım adım hareketli çizim; sonunda sonuç, güven ve gerekçe.
+435. **[öneri]** **Formülleri ve hesaplamaları göster:** Her sonucun arkasındaki formül, gerçek rakamlarla adım adım.
+436. **[öneri]** **Hesabı bana anlat:** Aynı hesap en sade dille, günlük hayattan benzetmelerle.
+437. **[öneri]** **Akademik dayanak paneli:** Brock-Lakonishok-LeBaron (1992), Ülkü (2009, BIST), Park-Irwin (2007), Bajgrowicz-Scaillet (2012), Lo-Mamaysky-Wang (2000), Moskowitz-Ooi-Pedersen (2012), George-Hwang (2004), Odean (1998), Kahneman-Tversky (1979); her birinin uygulamada nasıl kullanıldığı. Teknik sinyal tek başına karar vermez; isabet karnesiyle ağırlıklandırılır.
+
 ## Kullanıcının ekledikleri
 (boş)
