@@ -5,6 +5,17 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.5: VİOP kontrolü ve devir, rapor stüdyosu, takvim, giriş fiyatları, vergi dosyası, yedek
+
+- **VİOP:** Her açık pozisyon için sözleşme büyüklüğü, uzlaşma fiyatının tarihi ve vade sonu denetlenir; günlük kâr/zarar uzlaşma geçmişinden yeniden kurulup toplamla karşılaştırılır. Opsiyon ve Vadeli İşlemler masası tek cümlelik öneri verir (tut, kaldıracı azalt, teminat ekle, devret). “Devret” düğmesi pozisyonu tek adımda bir sonraki vadeye taşır; geri alınabilir.
+- **Rapor stüdyosu (Fonlar → Raporlar):** Kapak sayfası, keçi arması, her sayfada antet; her zaman Times New Roman 11 punto ve tam Türkçe karakter. Şablonlar (haftalık, aylık, aile, muhasebeci), bölümleri açıp kapama ve sıralama, ayrıntı düzeyi. Yazdırma penceresinden PDF olarak kaydedilir.
+- **Haftalık rapor:** Geçen hafta, tahminlerin tutup tutmadığı ve bu haftanın üç işi; her pazartesi Brifing’de hatırlatılır.
+- **Takvim (Brifing → Takvim):** Planlı çıkışlar, mevduat vadeleri, VİOP vade sonları, beklenen temettüler, bilanço son günleri, TCMB, Fed ve ECB kararları, TÜFE açıklamaları; ay görünümü, filtreler ve telefon takvimine aktarma (.ics).
+- **Giriş fiyatları (Piyasalar → İzleme):** Almak istediğiniz hisse için hedef giriş fiyatı; fiyat gelince bir kez bildirim, satır yeşil yanar, tek dokunuşla Kurul’a sorulur.
+- **Yıl sonu vergi dosyası:** Vergi yardımcısına mevduat faizi ve stopajı, VİOP sonuçları, beyannamedeki bölümlere göre özet ve istenecek belgeler listesi eklendi.
+- **Yedek:** Tek dosyalık yedek artık Kurul karar defterini, tutanakları, bildirimleri ve rapor şablonlarını da taşır; son yedek 14 günden eskiyse hatırlatılır.
+- **Düğme taraması:** Her kod gönderiminde otomatik tarama bütün ekranları açar ve güvenli bütün düğmelere basar; hata çıkarsa yayın kaydında görünür.
+
 ## v3.4: Teknik Analiz birimi, Kütüphane, Puanlama v4, getiri ve simülasyon
 
 - **Teknik Analiz birimi:** 50/200 ve BIST için 22 günlük ortalamalar, destek/direnç, trend çizgisi, çift dip/tepe ve omuz-baş-omuz (kuralla, hacim teyidiyle), RSI; grafik adım adım çizilir, sonunda eğilim, güven ve gerekçe yazılır. Her sinyal 2017–2026 isabet karnesiyle ağırlıklandırılır. Komut kartındaki “Teknik analiz” düğmesinden ve Piyasalar → Teknik analiz Sub deck'inden açılır.

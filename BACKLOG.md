@@ -375,7 +375,7 @@ Bugün hesaplananlar: RSI 14, 20/50/200 günlük ortalamalar, ATR, 52 hafta zirv
 262. **[yapıldı v2.34]** **Hisse karşılaştırma ekranı:** 2–4 hisse yan yana: fiyat grafiği, puan bandı, temel göstergeler, What If kârı ve risk; "hangisi?" sorusuna tek ekranda cevap.
 263. **[yapıldı v2.34]** **Kayıtlı senaryolar:** What If ve deneme işlemi senaryoları adıyla kaydedilir; zamanla "senaryom tuttu mu?" karnesi çıkar.
 264. **[yapıldı v2.34]** **Temettü planlayıcı:** Gelecek temettü takvimi, yıllık temettü geliri tahmini ve temettülerin yeniden yatırılması simülasyonu.
-265. **[öneri]** **Haftalık otomatik rapor:** Her pazar fonların haftası tek sayfalık PDF olarak hazır olur (isteğe bağlı Telegram ile gönderilir).
+265. **[yapıldı v3.5]** **Haftalık otomatik rapor:** Her pazar fonların haftası tek sayfalık PDF olarak hazır olur (isteğe bağlı Telegram ile gönderilir).
 266. **[yapıldı v2.34]** **Risk profili anketi:** 6–8 soruluk anketle risk toleransı belirlenir; öneriler, risk bütçesi ve hedef planlayıcı buna göre ayarlanır.
 267. **[yapıldı v2.34]** **Aracı kurum maliyet karşılaştırması:** Komisyon, saklama ve döviz makası farklarıyla aynı işlemlerin hangi kurumda kaça mal olacağı.
 268. **[yapıldı v2.34]** **Fiyat alarmı merkezi:** Her hisse için fiyat, puan bandı değişimi ve haber alarmları tek listede; bildirimlerle bağlı.
@@ -537,16 +537,16 @@ Kullanıcı hiyerarşiyi ve aşamalı planı onayladı. Logo: kayadaki keçi (3.
 
 ### Fon ve VİOP düzenleme
 396. **[yapıldı v3.3]** **Fon düzenleme kolaylaşır:** Tek ekranda kalem listesi, satırda düzenle/sil, sürükle değil tıkla; değişiklik önizlemesi.
-397. **[öneri]** **VİOP analizi daha doğru:** Kontrat çarpanı, teminat, uzlaşma fiyatı, vade devri ve günlük kâr/zarar doğrulanır; Options & Futures Director önerir.
-398. **[öneri]** **VİOP düzenleme mantıklı:** Pozisyon aç/kapat/devret akışı, teminat hesabıyla.
+397. **[yapıldı v3.5]** **VİOP analizi daha doğru:** Kontrat çarpanı, teminat, uzlaşma fiyatı, vade devri ve günlük kâr/zarar doğrulanır; Options & Futures Director önerir.
+398. **[yapıldı v3.5]** **VİOP düzenleme mantıklı:** Pozisyon aç/kapat/devret akışı, teminat hesabıyla.
 
 ### Raporlar, logo, düzen
-399. **[öneri]** **Raporlar:** Kapak sayfası, 1920 tarzı keçi arması, antet; her zaman Times New Roman 11 punto; anlaşılır bölümler.
-400. **[öneri]** **Özelleştirilebilir raporlar:** Bölüm, sıra, ayrıntı ve alıcıya göre şablon; Reporting Manager hazırlar.
+399. **[yapıldı v3.5]** **Raporlar:** Kapak sayfası, 1920 tarzı keçi arması, antet; her zaman Times New Roman 11 punto; anlaşılır bölümler.
+400. **[yapıldı v3.5]** **Özelleştirilebilir raporlar:** Bölüm, sıra, ayrıntı ve alıcıya göre şablon; Reporting Manager hazırlar.
 401. **[yapıldı v3.2]** **Uygulama logosu:** Daha minimalist keçi; 4 alternatif önerildi.
 402. **[yapıldı v3.3]** **Logolar ve rozetler:** Tek bir çizim diliyle yeniden çizilir.
 403. **[yapıldı v3.3]** **Düzen:** Her şey yerli yerinde; Deck ve Sub deck yerleşimi yeniden düzenlenir.
-404. **[öneri]** **Çalışmayan düğme yok:** Her ekranı tıklayan otomatik tarama her sürümde çalışır.
+404. **[yapıldı v3.5]** **Çalışmayan düğme yok:** Her ekranı tıklayan otomatik tarama her sürümde çalışır.
 405. **[yapıldı v3.0]** **“Executive” yazımı:** Türkçe büyük harfte İ olmaz (v3.0'da düzeltildi).
 
 ### Önerdiğim ek aktörler ve özellikler
@@ -573,13 +573,13 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 421. **[yapıldı v3.4]** **Reel getiri:** Her fonun getirisi TÜFE (EVDS), mevduat, dolar, altın ve BIST 100 ile yan yana; “enflasyonu yendi mi” tek satırda.
 422. **[iptal: kullanıcı istemedi, 2026-12-06]** **Stres testi senaryoları:** Ağustos 2018 kur şoku, Aralık 2021, Mart 2023 ve 2020 pandemi düşüşünü bugünkü fonlara uygular; TL kaybı ve toparlanma süresi.
 423. **[yapıldı v3.4]** **Korelasyon ve çeşitlendirme haritası:** Kalemler birlikte mi hareket ediyor; “gerçekte kaç bağımsız kalem” sayısı.
-424. **[öneri]** **Takvim Deck'i:** KAP bilanço tarihleri, temettü, genel kurul, TCMB/Fed/ECB kararları, VİOP vade sonu, mevduat vadeleri tek takvimde.
+424. **[yapıldı v3.5]** **Takvim Deck'i:** KAP bilanço tarihleri, temettü, genel kurul, TCMB/Fed/ECB kararları, VİOP vade sonu, mevduat vadeleri tek takvimde.
 425. **[yapıldı v3.3]** **İşlem öncesi kontrol listesi:** Ağırlık sınırı, stop, likidite, vergi, maliyet ve kurul kararı; hepsi geçmeden bilet açılmaz (isteğe bağlı).
-426. **[öneri]** **İzleme listesi ve giriş fiyatı:** Almak istediğiniz hisseye hedef giriş fiyatı; fiyat gelince bildirim ve kurul sorusu.
-427. **[öneri]** **Yıl sonu vergi dosyası:** Satış kâr/zararı, stopaj, temettü ve ABD gelirleri; beyanname için hazır tablo.
-428. **[öneri]** **Haftalık rapor:** Pazartesi sabahı PDF; geçen hafta, tahminlerin tutup tutmadığı, bu haftanın 3 işi (Times New Roman 11).
+426. **[yapıldı v3.5]** **İzleme listesi ve giriş fiyatı:** Almak istediğiniz hisseye hedef giriş fiyatı; fiyat gelince bildirim ve kurul sorusu.
+427. **[yapıldı v3.5]** **Yıl sonu vergi dosyası:** Satış kâr/zararı, stopaj, temettü ve ABD gelirleri; beyanname için hazır tablo.
+428. **[yapıldı v3.5]** **Haftalık rapor:** Pazartesi sabahı PDF; geçen hafta, tahminlerin tutup tutmadığı, bu haftanın 3 işi (Times New Roman 11).
 429. **[yapıldı v3.3]** **Telefon düzeni:** Altta 5 Deck çubuğu, büyük dokunma alanları, tek elle kullanım.
-430. **[öneri]** **Yedek ve geri yükleme:** Tek tıkla bütün fonlar ve ayarlar dosyaya; başka cihaza taşıma.
+430. **[yapıldı v3.5]** **Yedek ve geri yükleme:** Tek tıkla bütün fonlar ve ayarlar dosyaya; başka cihaza taşıma.
 431. **[yapıldı v3.3]** **Etiket yerine komut (kullanıcı, 2026-12-06):** “Hold, Trim, Sell below, flip, conf” gibi terimler kalkar. Her tavsiye aynı kalıpta: Komut (fiil + lot + TL), Ne zaman ve nasıl (gün, emir türü, limit fiyat, para nereye), Neden (en fazla 3 rakamlı madde), Vazgeçme koşulu, Sonraki kontrol tarihi, Güven (geçmiş isabet). Puan bantları düz cümleyle açıklanır (78 ve üstü: Al; 45–61: Dokunmayın; 32'nin altı: Tamamını satın).
 
 ## İki senaryolu tavsiye ve Teknik Analiz birimi (kullanıcı, 2026-12-06)

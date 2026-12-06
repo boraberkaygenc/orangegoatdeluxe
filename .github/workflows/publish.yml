@@ -56,6 +56,17 @@ jobs:
             data
             !data/seed.json
           key: store-${{ github.run_id }}-${{ github.run_attempt }}
+      # 404 · on every code push (not on the data-only runs): press every safe button on every screen of the built site; a failure is shown, the site is still published
+      - name: Button crawl
+        if: github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          (cd _site && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          node tools/crawl-buttons.mjs http://localhost:8765/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
