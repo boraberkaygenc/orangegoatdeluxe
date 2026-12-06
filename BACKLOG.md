@@ -580,6 +580,7 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 428. **[öneri]** **Haftalık rapor:** Pazartesi sabahı PDF; geçen hafta, tahminlerin tutup tutmadığı, bu haftanın 3 işi (Times New Roman 11).
 429. **[öneri]** **Telefon düzeni:** Altta 5 Deck çubuğu, büyük dokunma alanları, tek elle kullanım.
 430. **[öneri]** **Yedek ve geri yükleme:** Tek tıkla bütün fonlar ve ayarlar dosyaya; başka cihaza taşıma.
+431. **[öneri]** **Etiket yerine komut (kullanıcı, 2026-12-06):** “Hold, Trim, Sell below, flip, conf” gibi terimler kalkar. Her tavsiye aynı kalıpta: Komut (fiil + lot + TL), Ne zaman ve nasıl (gün, emir türü, limit fiyat, para nereye), Neden (en fazla 3 rakamlı madde), Vazgeçme koşulu, Sonraki kontrol tarihi, Güven (geçmiş isabet). Puan bantları düz cümleyle açıklanır (78 ve üstü: Al; 45–61: Dokunmayın; 32'nin altı: Tamamını satın).
 
 ## Kullanıcının ekledikleri
 (boş)
