@@ -567,6 +567,7 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 417. **[öneri]** **Gözden geçirme tarihi:** Her karara tarih ve iptal koşulu (fiyat veya stop) yazılır.
 418. **[öneri]** **Tek tablo fon düzenleme:** Bütün kalemler tek tabloda; hedef yüzde − / + veya tutar ile; toplam otomatik %100; “⋯” menüsünde düzenle, tarih, sil.
 419. **[öneri]** **Kaydetmeden önizleme ve hızlı dağıtım:** Alım/satım listesi, maliyet ve risk etkisi; profile göre, eşit ağırlık, kurul önerisi, mevduata çevir düğmeleri.
+420. **[öneri]** **Borsa havası (DAX / NYSE):** Üstte BIST 100, DAX 40, NYSE Composite, S&P 500, USD/TRY ve gram altın şeridi; İstanbul, Frankfurt (Xetra) ve New York (NYSE) saatleri ve açık/kapalı durumu; kayan fiyat bandı; sabit genişlikli rakamlar, keskin köşeler, borsa mavisi vurgu; altın yalnızca markada.
 
 ## Kullanıcının ekledikleri
 (boş)
