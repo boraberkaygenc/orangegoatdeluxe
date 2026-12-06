@@ -21,7 +21,10 @@ put('DELUXE', 'deluxe.js', { after: '/*</REPORTS>*/' });
 put('DELUXE-UI', 'ui-deluxe.js', { before: "applyLook(); showView(pref.get('view', 'TODAY'));" });
 // v3.3+: the Executive Line modules live as separate files in ui-exec/ (joined in name order, inside the app's closure, after DELUXE-UI)
 { const d = path.join(DIR, 'ui-exec'), files = fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.js$/.test(f)).sort() : [];
-  const body = files.map(f => `/* ---- ui-exec/${f} ---- */\n` + strip(fs.readFileSync(path.join(d, f), 'utf8'))).join('\n');
+  // research data the modules cite: the 200-source library (439) and the 2017–2026 indicator evidence (434)
+  const rj = f => { try { return JSON.stringify(JSON.parse(fs.readFileSync(path.join(DIR, 'research', f), 'utf8'))); } catch (e) { return 'null'; } };
+  const data = `const OG_LIB = ${rj('library.json')};\nconst OG_EVID = ${rj('indicator-evidence.json')};\n`;
+  const body = data + files.map(f => `/* ---- ui-exec/${f} ---- */\n` + strip(fs.readFileSync(path.join(d, f), 'utf8'))).join('\n');
   put('EXEC', 'ui-exec/', { after: '/*</DELUXE-UI>*/' }, `/*<EXEC>*/\n${body}\n/*</EXEC>*/`); }
 if (process.argv.includes('--check')) { console.log(html === before ? 'index.html is up to date' : 'index.html would change'); process.exit(html === before ? 0 : 1); }
 fs.writeFileSync(PAGE, html); console.log(`index.html ${html === before ? 'unchanged' : 'written'} (${html.length} chars)`);

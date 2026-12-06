@@ -531,9 +531,9 @@ Kullanıcı hiyerarşiyi ve aşamalı planı onayladı. Logo: kayadaki keçi (3.
 392. **[yapıldı v3.1]** **Daha açık tavsiyeler:** Kısa cümle, rakam, tarih; jargon yok; her tavsiyede ne yapılacak, ne kadar, neden.
 
 ### Puanlama, ROI, What If
-393. **[öneri]** **Puanlama v4:** Akademik literatür ve 2017–2026 BIST/ABD testleriyle seçilen faktörler (12-1 momentum, 52 hafta zirvesi, düşük oynaklık, kalite, değer) ve kanıtı olan gösterge olayları (taban benzeri düşüş, hacimli düşüş, piyango sıçraması); puan “3 ayda mevduatı geçme olasılığı” olarak okunur; ileriye dönük (walk-forward) doğrulama ve puan dilimlerine göre isabet tablosu.
-394. **[öneri]** **ROI ayrı Sub deck:** Tek “en iyi” sayı yerine kötü/orta/iyi senaryo, gerçekleşen ve beklenen, süreye göre dinamik; maliyet ve vergi sonrası.
-395. **[öneri]** **What If binlerce simülasyon:** Hisse ve senaryo seçimi kolay; 1.000–10.000 yollu Monte Carlo, sonuç dağılımı ve olasılıklar.
+393. **[yapıldı v3.4]** **Puanlama v4:** Akademik literatür ve 2017–2026 BIST/ABD testleriyle seçilen faktörler (12-1 momentum, 52 hafta zirvesi, düşük oynaklık, kalite, değer) ve kanıtı olan gösterge olayları (taban benzeri düşüş, hacimli düşüş, piyango sıçraması); puan “3 ayda mevduatı geçme olasılığı” olarak okunur; ileriye dönük (walk-forward) doğrulama ve puan dilimlerine göre isabet tablosu.
+394. **[yapıldı v3.4]** **ROI ayrı Sub deck:** Tek “en iyi” sayı yerine kötü/orta/iyi senaryo, gerçekleşen ve beklenen, süreye göre dinamik; maliyet ve vergi sonrası.
+395. **[yapıldı v3.4]** **What If binlerce simülasyon:** Hisse ve senaryo seçimi kolay; 1.000–10.000 yollu Monte Carlo, sonuç dağılımı ve olasılıklar.
 
 ### Fon ve VİOP düzenleme
 396. **[yapıldı v3.3]** **Fon düzenleme kolaylaşır:** Tek ekranda kalem listesi, satırda düzenle/sil, sürükle değil tıkla; değişiklik önizlemesi.
@@ -570,9 +570,9 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 420. **[yapıldı v3.3]** **Borsa havası (DAX / NYSE):** Üstte BIST 100, DAX 40, NYSE Composite, S&P 500, USD/TRY ve gram altın şeridi; İstanbul, Frankfurt (Xetra) ve New York (NYSE) saatleri ve açık/kapalı durumu; kayan fiyat bandı; sabit genişlikli rakamlar, keskin köşeler, borsa mavisi vurgu; altın yalnızca markada.
 
 ## Ek öneriler (kullanıcı “Başka ne yapabilirsin”, 2026-12-06)
-421. **[öneri]** **Reel getiri:** Her fonun getirisi TÜFE (EVDS), mevduat, dolar, altın ve BIST 100 ile yan yana; “enflasyonu yendi mi” tek satırda.
+421. **[yapıldı v3.4]** **Reel getiri:** Her fonun getirisi TÜFE (EVDS), mevduat, dolar, altın ve BIST 100 ile yan yana; “enflasyonu yendi mi” tek satırda.
 422. **[iptal: kullanıcı istemedi, 2026-12-06]** **Stres testi senaryoları:** Ağustos 2018 kur şoku, Aralık 2021, Mart 2023 ve 2020 pandemi düşüşünü bugünkü fonlara uygular; TL kaybı ve toparlanma süresi.
-423. **[öneri]** **Korelasyon ve çeşitlendirme haritası:** Kalemler birlikte mi hareket ediyor; “gerçekte kaç bağımsız kalem” sayısı.
+423. **[yapıldı v3.4]** **Korelasyon ve çeşitlendirme haritası:** Kalemler birlikte mi hareket ediyor; “gerçekte kaç bağımsız kalem” sayısı.
 424. **[öneri]** **Takvim Deck'i:** KAP bilanço tarihleri, temettü, genel kurul, TCMB/Fed/ECB kararları, VİOP vade sonu, mevduat vadeleri tek takvimde.
 425. **[yapıldı v3.3]** **İşlem öncesi kontrol listesi:** Ağırlık sınırı, stop, likidite, vergi, maliyet ve kurul kararı; hepsi geçmeden bilet açılmaz (isteğe bağlı).
 426. **[öneri]** **İzleme listesi ve giriş fiyatı:** Almak istediğiniz hisseye hedef giriş fiyatı; fiyat gelince bildirim ve kurul sorusu.
@@ -585,12 +585,12 @@ Kullanıcı: banka görevlileri oyun gibi duruyor, isim konmasın; Kurul daha is
 ## İki senaryolu tavsiye ve Teknik Analiz birimi (kullanıcı, 2026-12-06)
 432. **[yapıldı v3.3]** **İki senaryo:** Her alım ve satım komutunun altında “Yaparsanız” ve “Yapmazsanız” sonuçları 1 ay için TL olarak yan yana; beklenen, kötü (10'da 1) ve iyi durum, mevduata göre olasılık.
 433. **[yapıldı v3.3]** **Bunu incele:** Komutun altındaki düğmeyle birimler (Risk, Hazine, Teknik Analiz, Strateji, Vergi) ve kurul bakış açıları o tavsiyeyi tartışır; sonuç onay, şartlı onay veya değişiklik olarak yazılır.
-434. **[öneri]** **Teknik Analiz birimi:** Hareketli ortalamalar (50/200 ve BIST için 22 gün), destek/direnç, trend çizgisi, omuz-baş-omuz ve çift dip gibi formasyonlar (algoritmayla, hacim teyidiyle), RSI; grafik üzerinde adım adım hareketli çizim; sonunda sonuç, güven ve gerekçe.
+434. **[yapıldı v3.4]** **Teknik Analiz birimi:** Hareketli ortalamalar (50/200 ve BIST için 22 gün), destek/direnç, trend çizgisi, omuz-baş-omuz ve çift dip gibi formasyonlar (algoritmayla, hacim teyidiyle), RSI; grafik üzerinde adım adım hareketli çizim; sonunda sonuç, güven ve gerekçe.
 435. **[yapıldı v3.3]** **Formülleri ve hesaplamaları göster:** Her sonucun arkasındaki formül, gerçek rakamlarla adım adım.
 436. **[yapıldı v3.3]** **Hesabı bana anlat:** Aynı hesap en sade dille, günlük hayattan benzetmelerle.
-437. **[öneri]** **Akademik dayanak paneli:** Brock-Lakonishok-LeBaron (1992), Ülkü (2009, BIST), Park-Irwin (2007), Bajgrowicz-Scaillet (2012), Lo-Mamaysky-Wang (2000), Moskowitz-Ooi-Pedersen (2012), George-Hwang (2004), Odean (1998), Kahneman-Tversky (1979); her birinin uygulamada nasıl kullanıldığı. Teknik sinyal tek başına karar vermez; isabet karnesiyle ağırlıklandırılır.
+437. **[yapıldı v3.4]** **Akademik dayanak paneli:** Brock-Lakonishok-LeBaron (1992), Ülkü (2009, BIST), Park-Irwin (2007), Bajgrowicz-Scaillet (2012), Lo-Mamaysky-Wang (2000), Moskowitz-Ooi-Pedersen (2012), George-Hwang (2004), Odean (1998), Kahneman-Tversky (1979); her birinin uygulamada nasıl kullanıldığı. Teknik sinyal tek başına karar vermez; isabet karnesiyle ağırlıklandırılır.
 438. **[yapıldı v3.3]** **Açılış ekranı, işlem salonu (kullanıcı, 2026-12-06):** NYSE ve DAX işlem salonu havası: üstte kayan büyük fiyat panosu ve endeks şeridi, iki yanda DAX ve NYSE eğrisi çizilir, altta perspektifli işlem masaları yanıp söner; ortada kayadaki keçi maskotu yükselir, başını sallar ve göz kırpar; İstanbul, Frankfurt, New York saatleri; yükleme çubuğu. Hareket azaltma ayarında animasyon kısalır.
-439. **[öneri]** **Kütüphane 200 kaynak (kullanıcı, 2026-12-06):** 30 kitap ve 170 akademik makale (research/KUTUPHANE.md, research/library.json); her birinin bulgusu ve uygulamada kullanımı. Bank Deck'inde aranabilir “Kütüphane” Sub deck'i; her tavsiyenin “Formülleri göster” bölümünde dayandığı kaynaklar.
+439. **[yapıldı v3.4]** **Kütüphane 200 kaynak (kullanıcı, 2026-12-06):** 30 kitap ve 170 akademik makale (research/KUTUPHANE.md, research/library.json); her birinin bulgusu ve uygulamada kullanımı. Bank Deck'inde aranabilir “Kütüphane” Sub deck'i; her tavsiyenin “Formülleri göster” bölümünde dayandığı kaynaklar.
 440. **[yapıldı v3.3]** **Bekleme odası (kullanıcı, 2026-12-06):** Üst çubukta bir düğme; basınca tam ekran işlem salonu ekran koruyucusu. NYSE, Xetra (DAX) ve BIST üç sütun: endeks büyük rakamla, gün içi eğri, borsa saati ve açık/kapalı ışığı, dikey kayan hisse listesi; üstte iki sıra kayan fiyat panosu; altta ısı haritası ve “Son dakika” bandı; fiyat değişince satır yeşil/kırmızı yanar ve bip sesi; açılış zili düğmesi; ses aç/kapa, tam ekran, Esc ile çıkış. Uygulamada yalnız gerçek son fiyatlar kullanılır, uydurma fiyat hareketi gösterilmez; veri yenilendikçe değişen kalemler yanar. **Kullanıcı minimalist istedi (2026-12-06):** ısı haritası, haber bandı, filigran ve ikinci pano kalkar; tek ince kayan pano altta; ince yazı ve çizgi eğri; ışık yalnız sembolün yanında küçük nokta; bip sesleri yumuşak ve seyrek; düğmeler yalnız yazı; arka plan daha koyu mavi (#06112a); her borsa ayrı kartta ve kendi renginde (NYSE mavi, DAX altın, BIST mercan); eğrinin rengi borsanın rengi, yükseliş/düşüş yalnız rakamda yeşil/kırmızı.
 
 ## Kullanıcının ekledikleri

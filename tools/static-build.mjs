@@ -65,7 +65,7 @@ try {
   const payload = { app: 'orangegoat-deluxe', generatedAt: now.toISOString(), nextRun: next.toISOString(), mode: MODE, rev: view.rev, notes, docs, inst: inst.inst || {} };
   // one year of daily closes for every instrument (the page loads them on demand: charts, simulation, value history)
   const syms = Object.keys(inst.inst || {}), series = {};
-  for (let i = 0; i < syms.length; i += 60) { const chunk = syms.slice(i, i + 60); const r = await j('/api/series?n=262&symbols=' + encodeURIComponent(chunk.join(','))).catch(() => ({ series: {} })); for (const [s, v] of Object.entries(r.series || {})) if (v && Array.isArray(v.closes) && v.closes.length) series[s] = { closes: v.closes.map(c => [c[0], +(+c[1]).toPrecision(7)]) }; }
+  for (let i = 0; i < syms.length; i += 60) { const chunk = syms.slice(i, i + 60); const r = await j('/api/series?n=262&symbols=' + encodeURIComponent(chunk.join(','))).catch(() => ({ series: {} })); for (const [s, v] of Object.entries(r.series || {})) if (v && Array.isArray(v.closes) && v.closes.length) { series[s] = { closes: v.closes.map(c => [c[0], +(+c[1]).toPrecision(7)]) }; if (Array.isArray(v.hlv) && v.hlv.length === v.closes.length && /^(TR_EQ|US_EQ)$/.test((inst.inst[s] || {}).cls || '')) series[s].vol = v.hlv.map(h => h && +h[2] > 0 ? +(+h[2]).toPrecision(3) : 0); } }
   // 4) site
   fs.rmSync(SITE, { recursive: true, force: true }); fs.mkdirSync(path.join(SITE, 'data'), { recursive: true });
   fs.cpSync(path.join(DIR, 'public'), SITE, { recursive: true });

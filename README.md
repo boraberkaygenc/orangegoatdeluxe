@@ -5,6 +5,15 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.4: Teknik Analiz birimi, Kütüphane, Puanlama v4, getiri ve simülasyon
+
+- **Teknik Analiz birimi:** 50/200 ve BIST için 22 günlük ortalamalar, destek/direnç, trend çizgisi, çift dip/tepe ve omuz-baş-omuz (kuralla, hacim teyidiyle), RSI; grafik adım adım çizilir, sonunda eğilim, güven ve gerekçe yazılır. Her sinyal 2017–2026 isabet karnesiyle ağırlıklandırılır. Komut kartındaki “Teknik analiz” düğmesinden ve Piyasalar → Teknik analiz Sub deck'inden açılır.
+- **Kütüphane:** 30 kitap ve 170 makale aranabilir (Banka → Kütüphane); akademik dayanak paneli ve her tavsiyenin “Formülleri göster” bölümünde kaynaklar.
+- **Puanlama v4:** 12-1 eğilim, 52 hafta zirvesi, düşük oynaklık, kalite ve değer; taban benzeri gün, düşen bıçak ve piyango sıçraması cezaları. Puan “3 ayda mevduatı geçme olasılığı” olarak okunur; ileriye dönük doğrulama ve dilim isabet tablosu (Piyasalar → Puanlama v4).
+- **Getiri (ROI):** Gerçekleşen getiri; seçilen süre için kötü/orta/iyi senaryo, çıkış maliyeti ve vergi sonrası; reel getiri tablosu (TÜFE, mevduat, dolar, altın, BIST 100) ve “enflasyonu yendi mi” satırı.
+- **Çeşitlendirme:** Kalemler arası korelasyon haritası ve “gerçekte kaç bağımsız kalem” sayısı.
+- **What If:** 1.000–10.000 senaryo; geçen yılın gerçek günleri yeniden çekilir, sonuç dağılımı, zarar ve mevduatı geçme olasılığı, zirveden düşüş.
+
 ## v3.3: Executive Line — borsa havası, komut kartı, Kurul ve tek tablo fon düzenleme
 
 - **Borsa şeridi:** Üstte BIST 100, DAX 40, NYSE Composite, S&P 500, USD/TRY ve gram altın; İstanbul, Frankfurt ve New York saatleri, açık/kapalı durumu ve kayan fiyat bandı.

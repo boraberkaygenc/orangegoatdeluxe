@@ -1,0 +1,116 @@
+/* v3.4 · 434 Technical Analysis unit: moving averages (50/200, and 22 days for BIST), support and resistance from swing points, a trend line,
+   double bottom / double top and head-and-shoulders found by rules (Lo-Mamaysky-Wang style, on swing points) with volume confirmation, Wilder RSI.
+   The chart is drawn step by step; the result ends with a lean, a confidence and the reasons. Each signal is weighted by its 2017–2026 record (OG_EVID). */
+const TA_CACHE = {};
+async function taData(sym) { if (TA_CACHE[sym]) return TA_CACHE[sym]; let c = [], v = null;
+  try { const r = await fetch('/api/series?n=262&symbols=' + encodeURIComponent(sym)); if (r.ok) { const j = await r.json(), s = j && j.series && j.series[sym]; if (s && Array.isArray(s.closes)) { c = s.closes; if (Array.isArray(s.hlv) && s.hlv.length === c.length) v = s.hlv.map(h => h && +h[2] || 0); else if (Array.isArray(s.vol) && s.vol.length === c.length) v = s.vol.map(Number); } } } catch (e) { }
+  if (c.length < 60) { const x = xsInst(sym); if (x && Array.isArray(x.closes) && x.closes.length > c.length) { c = x.closes; v = null; } }
+  const rows = c.map((r, i) => [r[0], +r[1], v ? +v[i] || 0 : 0]).filter(r => r[1] > 0);
+  return TA_CACHE[sym] = { d: rows.map(r => r[0]), c: rows.map(r => r[1]), v: v && rows.some(r => r[2] > 0) ? rows.map(r => r[2]) : null }; }
+const taSMA = (c, n) => c.map((_, i) => i + 1 < n ? null : c.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n);
+function taRSI(c, n = 14) { const out = Array(c.length).fill(null); if (c.length <= n) return out; let g = 0, l = 0; for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; if (d > 0) g += d; else l -= d; } g /= n; l /= n; out[n] = l ? 100 - 100 / (1 + g / l) : 100;
+  for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; out[i] = l ? 100 - 100 / (1 + g / l) : 100; } return out; }
+function taPivots(c, k = 5) { const P = []; for (let i = k; i < c.length - k; i++) { const w = c.slice(i - k, i + k + 1), mx = Math.max(...w), mn = Math.min(...w); if (c[i] === mx) P.push({ i, p: c[i], t: 'H' }); else if (c[i] === mn) P.push({ i, p: c[i], t: 'L' }); }
+  const Q = []; for (const p of P) { const q = Q[Q.length - 1]; if (q && q.t === p.t) { if ((p.t === 'H' && p.p > q.p) || (p.t === 'L' && p.p < q.p)) Q[Q.length - 1] = p; } else Q.push(p); } return Q; }
+function taLevels(P, last, tol) { const cl = []; for (const p of P) { const k = cl.find(x => Math.abs(x.p - p.p) / x.p <= tol); if (k) { k.p = (k.p * k.n + p.p) / (k.n + 1); k.n++; k.last = Math.max(k.last, p.i); } else cl.push({ p: p.p, n: 1, last: p.i }); }
+  const sup = cl.filter(x => x.p < last).sort((a, b) => b.n - a.n || b.p - a.p)[0] || null, res = cl.filter(x => x.p > last).sort((a, b) => b.n - a.n || a.p - b.p)[0] || null;
+  const near = (L, up) => L.filter(x => up ? x.p > last : x.p < last).sort((a, b) => up ? a.p - b.p : b.p - a.p)[0] || null;
+  return { sup: sup && sup.n >= 2 ? sup : near(cl, false), res: res && res.n >= 2 ? res : near(cl, true), all: cl }; }
+const taVolOK = (v, i) => { if (!v || i < 20) return null; const a = v.slice(i - 20, i).reduce((s, x) => s + x, 0) / 20; return a > 0 ? v[i] / a : null; };
+function taPatterns(c, v, P) { const out = [], n = c.length, L = P.filter(p => p.t === 'L'), H = P.filter(p => p.t === 'H'), from = n - 140;
+  const brk = (i0, lvl, up) => { for (let i = i0 + 1; i < n; i++) if (up ? c[i] > lvl : c[i] < lvl) return i; return -1; };
+  for (let a = 0; a < L.length - 1; a++) { const l1 = L[a], l2 = L[a + 1]; if (l2.i < from || l2.i - l1.i < 10) continue; if (Math.abs(l1.p - l2.p) / l1.p > 0.03) continue;
+    const pk = H.filter(h => h.i > l1.i && h.i < l2.i).sort((x, y) => y.p - x.p)[0]; if (!pk || pk.p < Math.max(l1.p, l2.p) * 1.05) continue;
+    const b = brk(l2.i, pk.p, true), vr = b >= 0 ? taVolOK(v, b) : null; out.push({ k: 'db', up: 1, pts: [l1, pk, l2], neck: pk.p, b, vr, done: b >= 0, target: pk.p + (pk.p - Math.min(l1.p, l2.p)) }); }
+  for (let a = 0; a < H.length - 1; a++) { const h1 = H[a], h2 = H[a + 1]; if (h2.i < from || h2.i - h1.i < 10) continue; if (Math.abs(h1.p - h2.p) / h1.p > 0.03) continue;
+    const tr = L.filter(l => l.i > h1.i && l.i < h2.i).sort((x, y) => x.p - y.p)[0]; if (!tr || tr.p > Math.min(h1.p, h2.p) * 0.95) continue;
+    const b = brk(h2.i, tr.p, false), vr = b >= 0 ? taVolOK(v, b) : null; out.push({ k: 'dt', up: -1, pts: [h1, tr, h2], neck: tr.p, b, vr, done: b >= 0, target: tr.p - (Math.max(h1.p, h2.p) - tr.p) }); }
+  for (let a = 0; a < H.length - 2; a++) { const [s1, hd, s2] = [H[a], H[a + 1], H[a + 2]]; if (s2.i < from) continue; if (hd.p < s1.p * 1.03 || hd.p < s2.p * 1.03 || Math.abs(s1.p - s2.p) / hd.p > 0.05) continue;
+    const t1 = L.find(l => l.i > s1.i && l.i < hd.i), t2 = L.find(l => l.i > hd.i && l.i < s2.i); if (!t1 || !t2) continue; const neck = (t1.p + t2.p) / 2;
+    const b = brk(s2.i, neck, false), vr = b >= 0 ? taVolOK(v, b) : null; out.push({ k: 'hs', up: -1, pts: [s1, t1, hd, t2, s2], neck, b, vr, done: b >= 0, target: neck - (hd.p - neck) }); }
+  for (let a = 0; a < L.length - 2; a++) { const [s1, hd, s2] = [L[a], L[a + 1], L[a + 2]]; if (s2.i < from) continue; if (hd.p > s1.p * 0.97 || hd.p > s2.p * 0.97 || Math.abs(s1.p - s2.p) / hd.p > 0.05) continue;
+    const t1 = H.find(h => h.i > s1.i && h.i < hd.i), t2 = H.find(h => h.i > hd.i && h.i < s2.i); if (!t1 || !t2) continue; const neck = (t1.p + t2.p) / 2;
+    const b = brk(s2.i, neck, true), vr = b >= 0 ? taVolOK(v, b) : null; out.push({ k: 'ihs', up: 1, pts: [s1, t1, hd, t2, s2], neck, b, vr, done: b >= 0, target: neck + (neck - hd.p) }); }
+  // the most recent pattern of each kind; a pattern broken long ago (>40 bars) is history, not a signal
+  const best = {}; for (const p of out) { const e = p.pts[p.pts.length - 1].i; if (!best[p.k] || e > best[p.k].pts[best[p.k].pts.length - 1].i) best[p.k] = p; }
+  // valid only while the price stays on the breakout side of the neckline; a forming pattern must have its last point in the last 40 days
+  const last = c[n - 1]; return Object.values(best).filter(p => { const e = p.pts[p.pts.length - 1].i; if (p.done) return n - 1 - p.b <= 40 && (p.up > 0 ? last > p.neck : last < p.neck); return n - 1 - e <= 40 && (p.up > 0 ? last > p.pts[p.pts.length - 1].p : last < p.pts[p.pts.length - 1].p); }); }
+const TA_PN = { db: ['Double bottom', 'Çift dip'], dt: ['Double top', 'Çift tepe'], hs: ['Head and shoulders', 'Omuz-baş-omuz'], ihs: ['Inverse head and shoulders', 'Ters omuz-baş-omuz'] };
+function taEvid(key, ccy) { const r = OG_EVID && OG_EVID.rows && OG_EVID.rows[key] && OG_EVID.rows[key][ccy === 'TRY' ? 'TRY' : 'USD']; if (!r || !r['21']) return null; const [ex, hit, t] = r['21']; return { ex, hit, t, n: r.n }; }
+function taAnalyse(sym, D) { const x = xsInst(sym) || {}, ccy = x.ccy || 'TRY', tr = ccy === 'TRY', c = D.c, n = c.length; if (n < 60) return null;
+  const m50 = taSMA(c, 50), m200 = taSMA(c, Math.min(200, n - 1)), m22 = taSMA(c, 22), rsi = taRSI(c), last = c[n - 1], P = taPivots(c), lv = taLevels(P.filter(p => p.i > n - 250), last, tr ? 0.02 : 0.015), pats = taPatterns(c, D.v, P);
+  const S = [], add = (w, en, tr_, ev) => S.push({ w, t: DL(en, tr_), ev });
+  const a50 = m50[n - 1], a200 = m200[n - 1], a22 = m22[n - 1], r = rsi[n - 1], full200 = n > 200;
+  let cross = null; for (let i = Math.max(1, n - 20); i < n; i++) if (m50[i] != null && m200[i] != null && m50[i - 1] != null && m200[i - 1] != null) { if (m50[i - 1] <= m200[i - 1] && m50[i] > m200[i]) cross = { i, up: 1 }; if (m50[i - 1] >= m200[i - 1] && m50[i] < m200[i]) cross = { i, up: -1 }; }
+  if (a200 != null) add(last > a200 ? 1 : -1, `Price ${last > a200 ? 'above' : 'below'} the ${full200 ? 200 : n - 1}-day average (${fmtN(a200, 2)}): the long trend is ${last > a200 ? 'up' : 'down'}.`, `Fiyat ${full200 ? 200 : n - 1} günlük ortalamanın ${last > a200 ? 'üstünde' : 'altında'} (${fmtN(a200, 2)}): uzun eğilim ${last > a200 ? 'yukarı' : 'aşağı'}.`, taEvid(last > a200 ? 'ma200_up' : 'ma200_dn', ccy));
+  if (a50 != null && a200 != null) add(a50 > a200 ? 0.5 : -0.5, `50-day average ${a50 > a200 ? 'above' : 'below'} the 200-day.`, `50 günlük ortalama 200 günlüğün ${a50 > a200 ? 'üstünde' : 'altında'}.`, null);
+  if (cross) add(cross.up, `${cross.up > 0 ? 'Golden' : 'Death'} cross ${n - 1 - cross.i} days ago.`, `${n - 1 - cross.i} gün önce ${cross.up > 0 ? 'altın' : 'ölüm'} kesişimi.`, taEvid(cross.up > 0 ? 'golden' : 'death', ccy));
+  if (tr && a22 != null) add(last > a22 ? 0.5 : -0.5, `BIST month (22 days): price ${last > a22 ? 'above' : 'below'} ${fmtN(a22, 2)}.`, `BIST ayı (22 gün): fiyat ${fmtN(a22, 2)} seviyesinin ${last > a22 ? 'üstünde' : 'altında'}.`, null);
+  if (r != null) { if (r < 30) add(-0.5, `RSI ${fmtN(r, 0)}: oversold, but in 2017–2026 oversold stocks kept lagging.`, `RSI ${fmtN(r, 0)}: aşırı satım; ancak 2017–2026’da aşırı satımdaki hisseler geride kalmaya devam etti.`, taEvid('rsi_lt30', ccy)); else if (r > 70) add(0.5, `RSI ${fmtN(r, 0)}: strong; overbought is not a sell signal on its own.`, `RSI ${fmtN(r, 0)}: güçlü; aşırı alım tek başına satış sinyali değildir.`, taEvid('rsi_gt70', ccy)); else add(0, `RSI ${fmtN(r, 0)}: neutral band.`, `RSI ${fmtN(r, 0)}: nötr bant.`, null); }
+  const hi = Math.max(...c.slice(-250)), lo = Math.min(...c.slice(-250)); if (last >= hi * 0.995) add(1, 'At a new 52-week high.', 'Yeni 52 hafta zirvesinde.', taEvid('hi52', ccy)); else if (last <= lo * 1.005) add(-1, 'At a new 52-week low.', 'Yeni 52 hafta dibinde.', taEvid('lo52', ccy));
+  for (const p of pats) { const vtxt = p.vr == null ? DL('no volume data', 'hacim verisi yok') : p.vr >= 1.3 ? DL(`volume ${fmtN(p.vr, 1)}× the 20-day average: confirmed`, `hacim 20 günlük ortalamanın ${fmtN(p.vr, 1)} katı: teyitli`) : DL(`volume only ${fmtN(p.vr, 1)}×: not confirmed`, `hacim yalnız ${fmtN(p.vr, 1)} kat: teyitsiz`);
+    const w = p.done ? p.up * (p.vr != null && p.vr >= 1.3 ? 1.5 : 0.75) : p.up * 0.3; add(w, `${TA_PN[p.k][0]} ${p.done ? `broke the neckline ${fmtN(p.neck, 2)} (${vtxt}); measured target ${fmtN(p.target, 2)}.` : `forming; neckline ${fmtN(p.neck, 2)} not yet broken.`}`, `${TA_PN[p.k][1]} ${p.done ? `boyun çizgisini (${fmtN(p.neck, 2)}) kırdı (${vtxt}); ölçülen hedef ${fmtN(p.target, 2)}.` : `oluşuyor; boyun çizgisi ${fmtN(p.neck, 2)} henüz kırılmadı.`}`, null); }
+  // trend line through the last two swing lows (rising) or highs (falling)
+  // anchor: the lowest low (highest high) of the last 160 days, then the latest swing point at least 15 days after it
+  const two = (t, up) => { const Q = P.filter(p => p.t === t && p.i > n - 160); if (Q.length < 2) return []; const a = Q.reduce((m, p) => (up ? p.p < m.p : p.p > m.p) ? p : m, Q[0]), b = Q.filter(p => p.i >= a.i + 15).pop(); return b && Math.abs(b.p - a.p) / a.p / (b.i - a.i) <= 0.004 ? [a, b] : []; };
+  const Ls = two('L', true), Hs = two('H', false); let tl = null;
+  if (Ls.length === 2 && Ls[1].p > Ls[0].p) { const k = (Ls[1].p - Ls[0].p) / (Ls[1].i - Ls[0].i), now = Ls[1].p + k * (n - 1 - Ls[1].i); tl = { a: Ls[0], b: Ls[1], k, now, up: 1, broken: last < now * 0.99 }; add(tl.broken ? -1 : 0.5, `Rising trend line at ${fmtN(now, 2)} ${tl.broken ? 'broken' : 'holding'}.`, `Yükselen trend çizgisi ${fmtN(now, 2)} ${tl.broken ? 'kırıldı' : 'korunuyor'}.`, null); }
+  else if (Hs.length === 2 && Hs[1].p < Hs[0].p) { const k = (Hs[1].p - Hs[0].p) / (Hs[1].i - Hs[0].i), now = Hs[1].p + k * (n - 1 - Hs[1].i); tl = { a: Hs[0], b: Hs[1], k, now, up: -1, broken: last > now * 1.01 }; add(tl.broken ? 1 : -0.5, `Falling trend line at ${fmtN(now, 2)} ${tl.broken ? 'broken upward' : 'still capping the price'}.`, `Düşen trend çizgisi ${fmtN(now, 2)} ${tl.broken ? 'yukarı kırıldı' : 'fiyatı hâlâ baskılıyor'}.`, null); }
+  // evidence weighting: a signal whose 21-day record has |t| < 1.5 counts half; one that pointed the wrong way counts a quarter
+  let sc = 0, wsum = 0; for (const s of S) { let k = 1; if (s.ev) { if (Math.abs(s.ev.t) < 1.5) k = 0.5; if (Math.sign(s.ev.ex) !== Math.sign(s.w) && Math.abs(s.ev.t) >= 1.5) k = 0.25; } s.k = k; sc += s.w * k; wsum += Math.abs(s.w) * k; }
+  const lean = sc > 1 ? 1 : sc < -1 ? -1 : 0, agree = wsum ? Math.abs(sc) / wsum : 0, conf = agree > 0.6 && Math.abs(sc) > 2 ? 'mid' : 'low';
+  return { sym, ccy, tr, D, last, m50, m200, m22, rsi, lv, pats, tl, S, sc, lean, conf, cross, hi, lo };
+}
+const TA_LEAN = { 1: ['Upward lean', 'Yükseliş eğilimi'], 0: ['No clear direction', 'Belirgin yön yok'], '-1': ['Downward lean', 'Düşüş eğilimi'] };
+function taSVG(A, W = 640, H = 300) { const c = A.D.c, n = c.length, from = Math.max(0, n - 250), cc = c.slice(from), hiV = Math.max(...cc) * 1.02, loV = Math.min(...cc) * 0.98, RH = 60, PH = H - RH - 8;
+  const X = i => ((i - from) / Math.max(1, n - 1 - from)) * (W - 50), Y = v => PH - ((v - loV) / (hiV - loV)) * PH, path = (arr, k = 1) => arr.map((v, i) => i < from || v == null ? '' : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  const R = A.rsi, ry = v => PH + 8 + RH - (v / 100) * RH; let st = 0; const step = () => `style="--d:${(st++) * 0.55}s"`;
+  const lines = [`<polyline class="ta-px ta-dr" ${step()} points="${path(c)}"/>`];
+  if (A.m200.some(v => v != null)) lines.push(`<polyline class="ta-m200 ta-dr" ${step()} points="${path(A.m200)}"/>`);
+  if (A.m50.some(v => v != null)) lines.push(`<polyline class="ta-m50 ta-dr" ${step()} points="${path(A.m50)}"/>`);
+  if (A.tr) lines.push(`<polyline class="ta-m22 ta-dr" ${step()} points="${path(A.m22)}"/>`);
+  for (const [k, L] of [['sup', A.lv.sup], ['res', A.lv.res]]) if (L && L.p > loV && L.p < hiV) lines.push(`<g class="ta-fade" ${step()}><line class="ta-${k}" x1="0" x2="${W - 50}" y1="${Y(L.p).toFixed(1)}" y2="${Y(L.p).toFixed(1)}"/><text x="${W - 48}" y="${(Y(L.p) + 4).toFixed(1)}">${fmtN(L.p, 2)}</text></g>`);
+  if (A.tl) { const a = A.tl.a; let y2 = A.tl.now; let e = n - 1; while (e > a.i + 1 && (y2 = a.p + A.tl.k * (e - a.i), y2 > hiV || y2 < loV)) e--; lines.push(`<line class="ta-tl ta-dr" ${step()} x1="${X(Math.max(a.i, from)).toFixed(1)}" y1="${Y(a.p + A.tl.k * (Math.max(a.i, from) - a.i)).toFixed(1)}" x2="${X(e).toFixed(1)}" y2="${Y(y2).toFixed(1)}"/>`); }
+  for (const p of A.pats) lines.push(`<g class="ta-fade ta-pat ${p.up > 0 ? 'u' : 'd'}" ${step()}><polyline points="${p.pts.map(q => `${X(q.i).toFixed(1)},${Y(q.p).toFixed(1)}`).join(' ')}"/>${p.pts.map(q => `<circle cx="${X(q.i).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="3"/>`).join('')}<line class="ta-neck" x1="${X(p.pts[0].i).toFixed(1)}" x2="${X(Math.min(n - 1, p.pts[p.pts.length - 1].i + 25)).toFixed(1)}" y1="${Y(p.neck).toFixed(1)}" y2="${Y(p.neck).toFixed(1)}"/><text x="${X(p.pts[0].i).toFixed(1)}" y="${(Y(Math.max(...p.pts.map(q => q.p))) - 6).toFixed(1)}">${esc(DL(...TA_PN[p.k]))}</text></g>`);
+  lines.push(`<g class="ta-fade" ${step()}><line class="ta-rg" x1="0" x2="${W - 50}" y1="${ry(70)}" y2="${ry(70)}"/><line class="ta-rg" x1="0" x2="${W - 50}" y1="${ry(30)}" y2="${ry(30)}"/><polyline class="ta-rsi" points="${R.map((v, i) => i < from || v == null ? '' : `${X(i).toFixed(1)},${ry(v).toFixed(1)}`).filter(Boolean).join(' ')}"/><text x="${W - 48}" y="${ry(50) + 4}">RSI</text></g>`);
+  return `<svg class="ta-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(A.sym)}">${lines.join('')}<text class="ta-last" x="${W - 48}" y="${(Y(A.last) + 4).toFixed(1)}">${fmtN(A.last, 2)}</text></svg>`; }
+function taBody(A) { if (!A) return `<p class="ogb-mut">${DL('Not enough price history (at least 60 days are needed).', 'Yeterli fiyat geçmişi yok (en az 60 gün gerekir).')}</p>`;
+  const lg = `<div class="ta-lg"><span class="px">${DL('Price', 'Fiyat')}</span><span class="m50">MA 50</span><span class="m200">MA 200</span>${A.tr ? '<span class="m22">MA 22</span>' : ''}<span class="sup">${DL('Support', 'Destek')}</span><span class="res">${DL('Resistance', 'Direnç')}</span><span class="tl">${DL('Trend line', 'Trend çizgisi')}</span></div>`;
+  const ev = s => s.ev ? `<span class="ta-ev" title="${DL('2017–2026, 21 trading days later, vs a random stock-day', '2017–2026, 21 işlem günü sonra, rastgele hisse-gününe göre')}">${DL('record', 'karne')}: ${ogPct(s.ev.ex, 2)}, t ${fmtN(s.ev.t, 1)}${s.k < 1 ? ' · ' + DL('counts ' + s.k + '×', s.k + '× sayılır') : ''}</span>` : '';
+  return `${lg}${taSVG(A)}<ol class="ta-steps">${A.S.map((s, i) => `<li style="--d:${(i + 4) * 0.45}s" class="${s.w > 0 ? 'p' : s.w < 0 ? 'm' : 'n'}">${esc(s.t)} ${ev(s)}</li>`).join('')}</ol>
+  <div class="ta-res" style="--d:${(A.S.length + 5) * 0.45}s"><b>${DL('Result', 'Sonuç')}: ${DL(...TA_LEAN[A.lean])}</b> · ${DL('confidence', 'güven')}: ${A.conf === 'mid' ? DL('medium', 'orta') : DL('low', 'düşük')} · ${DL('net', 'net')} ${A.sc > 0 ? '+' : ''}${fmtN(A.sc, 1)}
+  <p>${A.lv.sup ? DL(`Support ${fmtN(A.lv.sup.p, 2)} (${A.lv.sup.n} touches)`, `Destek ${fmtN(A.lv.sup.p, 2)} (${A.lv.sup.n} temas)`) : ''}${A.lv.sup && A.lv.res ? ' · ' : ''}${A.lv.res ? DL(`resistance ${fmtN(A.lv.res.p, 2)} (${A.lv.res.n} touches)`, `direnç ${fmtN(A.lv.res.p, 2)} (${A.lv.res.n} temas)`) : ''}.
+  ${DL('A chart signal never decides alone: the command card weighs it with risk, valuation and the deposit rate.', 'Grafik sinyali tek başına karar vermez: komut kartı onu risk, değerleme ve mevduat faiziyle birlikte tartar.')}</p></div>`; }
+async function taOpen(sym) { sym = String(sym || '').toUpperCase(); $('modal').hidden = false;
+  const pick = taPickList(); $('modal').innerHTML = `<div class="modal ta-m" role="dialog" style="width:min(760px,100%)"><h2>${DL('Technical Analysis', 'Teknik Analiz')} · <span id="ta-sym">${esc(sym || '—')}</span></h2>
+    <div class="row-inline ta-pick">${pick.map(s => `<button class="${s === sym ? 'primary' : ''}" data-ta-sym="${esc(s)}">${esc(s)}</button>`).join('')}<input id="ta-in" placeholder="${DL('symbol', 'sembol')}" size="8"><button data-ta-go>${DL('Analyse', 'Analiz et')}</button></div>
+    <div id="ta-body"><p class="ogb-mut">${sym ? DL('Loading the price history…', 'Fiyat geçmişi yükleniyor…') : DL('Pick a symbol.', 'Bir sembol seçin.')}</p></div>
+    <details class="ta-acad"><summary>${DL('Academic basis', 'Akademik dayanak')}</summary>${typeof libBasisHTML === 'function' ? libBasisHTML() : ''}</details>
+    <div class="row-inline" style="justify-content:flex-end;margin-top:12px"><button onclick="closeModal()">${DL('Close', 'Kapat')}</button></div></div>`;
+  if (!sym) return; const D = await taData(sym), A = taAnalyse(sym, D), b = $('ta-body'); if (b && $('ta-sym') && $('ta-sym').textContent === sym) b.innerHTML = taBody(A); window.__gncTaLast = A; }
+function taPickList() { const s = new Set(); try { for (const p of (state.packages || []).filter(p => p.status !== 'closed')) for (const l of p.lines || []) if (!l.closed && xsInst(l.symbol) && /EQ/.test(xsInst(l.symbol).cls)) s.add(l.symbol); } catch (e) { } return [...s].slice(0, 10); }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ta-sym],[data-ta-open],[data-ta-go]'); if (!t) return; e.preventDefault();
+  if (t.dataset.taGo != null) { const v = ($('ta-in') || {}).value; if (v) taOpen(v.trim()); return; } taOpen(t.dataset.taSym || taPickList()[0] || 'XU100'); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ta-in' && e.target.value) taOpen(e.target.value.trim()); });
+document.head.insertAdjacentHTML('beforeend', `<style id="ta-css">
+.ta-svg{width:100%;height:auto;display:block;margin:6px 0;background:rgba(255,255,255,.015);border:1px solid var(--rule)}
+.ta-svg polyline,.ta-svg line{fill:none;stroke-width:1.3;vector-effect:non-scaling-stroke}.ta-svg text{font:10px var(--xs-mono,monospace);fill:var(--muted)}
+.ta-px{stroke:var(--fg);stroke-width:1.6!important}.ta-m50{stroke:#6ea8ff}.ta-m200{stroke:#e3b65b}.ta-m22{stroke:#9aa7b8;stroke-dasharray:2 3}.ta-sup{stroke:#3fae7a;stroke-dasharray:5 4}.ta-res{stroke:#d9534f;stroke-dasharray:5 4}.ta-tl{stroke:#b48cff}
+.ta-pat polyline{stroke-width:1.6}.ta-pat.u polyline,.ta-pat.u circle{stroke:#3fae7a;fill:none}.ta-pat.d polyline,.ta-pat.d circle{stroke:#d9534f;fill:none}.ta-neck{stroke:var(--muted);stroke-dasharray:3 3}.ta-pat text{fill:var(--fg)}
+.ta-rsi{stroke:#9aa7b8}.ta-rg{stroke:var(--rule);stroke-dasharray:2 3}.ta-last{fill:var(--fg)!important}
+.ta-dr{stroke-dasharray:4000;stroke-dashoffset:4000;animation:ta-draw 1.4s ease-out forwards;animation-delay:var(--d)}.ta-fade,.ta-steps li,.ta-res{opacity:0;animation:ta-in .5s ease-out forwards;animation-delay:var(--d)}
+@keyframes ta-draw{to{stroke-dashoffset:0}}@keyframes ta-in{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ta-dr,.ta-fade,.ta-steps li,.ta-res{animation:none;opacity:1;stroke-dashoffset:0}}
+.ta-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted)}.ta-lg span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:4px;vertical-align:middle;background:currentColor}
+.ta-lg .px::before{background:var(--fg)}.ta-lg .m50::before{background:#6ea8ff}.ta-lg .m200::before{background:#e3b65b}.ta-lg .m22::before{background:#9aa7b8}.ta-lg .sup::before{background:#3fae7a}.ta-lg .res::before{background:#d9534f}.ta-lg .tl::before{background:#b48cff}
+.ta-steps{margin:8px 0 0 18px;padding:0;font-size:13px;line-height:1.5}.ta-steps li.p::marker{color:#3fae7a}.ta-steps li.m::marker{color:#d9534f}.ta-ev{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.ta-res{margin-top:10px;border-left:2px solid var(--accent);padding:6px 10px;font-size:13.5px}.ta-res p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.ta-pick{flex-wrap:wrap;gap:6px;margin:6px 0}.ta-pick button{padding:3px 9px}.ta-acad{margin-top:10px;font-size:13px}
+</style>`);
+// the Technical Analysis Sub deck under Markets: pick any symbol, the same unit view in a page
+ogSub('MARKETS', 'TA', 'Technical analysis', 'Teknik analiz', v => { const pick = taPickList(); setTimeout(async () => { const s = TA_SUB.s || pick[0] || 'XU100'; const D = await taData(s), A = taAnalyse(s, D), b = $('ta-sub-body'); if (b && TA_SUB.s === s) b.innerHTML = taBody(A); }, 0); TA_SUB.s = TA_SUB.s || pick[0] || 'XU100';
+  return `<div class="grid"><div class="panel wide"><h2>${DL('Technical Analysis unit', 'Teknik Analiz birimi')} · ${esc(TA_SUB.s)}</h2><div class="body"><div class="row-inline ta-pick">${pick.map(s => `<button class="${s === TA_SUB.s ? 'primary' : ''}" data-ta-sub="${esc(s)}">${esc(s)}</button>`).join('')}<input id="ta-sub-in" placeholder="${DL('symbol', 'sembol')}" size="8"></div><div id="ta-sub-body"><p class="ogb-mut">${DL('Loading…', 'Yükleniyor…')}</p></div>${libBasisHTML()}</div></div></div>`; });
+const TA_SUB = { s: null };
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ta-sub]'); if (!t) return; TA_SUB.s = t.dataset.taSub; ogRender('TA'); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ta-sub-in' && e.target.value) { TA_SUB.s = e.target.value.trim().toUpperCase(); ogRender('TA'); } });
+window.__gncTa = { data: taData, analyse: taAnalyse, open: taOpen, pivots: taPivots, rsi: taRSI, patterns: taPatterns };

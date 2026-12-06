@@ -51,7 +51,7 @@
     if (u && u.origin === location.origin && u.pathname.startsWith('/api/')) {
       if (u.pathname.startsWith('/api/import/')) return importApi(u, init);
       if (u.pathname === '/api/fundhist') { const r = await nativeFetch(BASE + 'data/fund.json', { cache: 'no-cache' }).catch(() => null); return json(r && r.ok ? await r.json() : { fh: {} }); }
-      if (u.pathname === '/api/series') { const all = (await seriesAll()).series || {}, out = {}; for (const s of String(u.searchParams.get('symbols') || '').split(',').filter(Boolean)) out[s] = { closes: (all[s] && all[s].closes) || [] }; return json({ series: out }); }
+      if (u.pathname === '/api/series') { const all = (await seriesAll()).series || {}, out = {}; for (const s of String(u.searchParams.get('symbols') || '').split(',').filter(Boolean)) out[s] = { closes: (all[s] && all[s].closes) || [], vol: (all[s] && all[s].vol) || null }; return json({ series: out }); }
       return new Response('not available in the GitHub version', { status: 404, headers: { 'Content-Type': 'text/plain' } }); }
     return nativeFetch(input, init); };
   /* ---- broker reports (Ak Yatırım, Midas, generic PDF/CSV) read in the browser: import-browser.js is pdfimport.mjs with browser shims ---- */
