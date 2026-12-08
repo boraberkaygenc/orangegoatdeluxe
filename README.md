@@ -5,6 +5,12 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.7: Add transaction orders from SS's
+
+- **Ekran görüntüsünden geçmiş işlemler:** Fon sayfasındaki “Add transaction orders from SS's” düğmesi, aracı kurumun işlem geçmişi ekran görüntülerinden alış ve satışları okur ve her birini kendi tarihine fon defterine yazar; fonun son durumu buna göre güncellenir.
+- **Adet tahmini:** Listeler tutarı gösterdiği için adet o günün kapanış fiyatından tahmin edilir; fiyat veya adet elle düzeltilebilir, tutar ekrandakiyle aynı kalır.
+- **Sorular:** Tarih, tutar veya kalan pay belirsiz olduğunda uygulama satırın altında soru sorar; yanıtlanmadan kayıt yapılmaz. Aynı görüntü ikinci kez eklendiğinde kayıtlı satırlar atlanır.
+
 ## v3.6: Gonglar
 
 - **Ses:** Borsa açılışındaki elektrikli zil gibidir: tokmak bronz kubbeye hızla vurur, ardından ses salonda yankılanarak söner.

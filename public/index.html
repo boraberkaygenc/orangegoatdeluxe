@@ -228,7 +228,7 @@ window.__dlxSplash=function(p){if(p<mx)return;mx=p;var b=document.getElementById
 window.__dlxSplash(8);setTimeout(function(){window.__dlxSplash(30)},300);setTimeout(function(){window.__dlxSplash(55)},800);setTimeout(function(){window.__dlxSplash(100)},7000);
 sp.addEventListener('click',function(){MIN=0;window.__dlxSplash(100)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done){MIN=0;window.__dlxSplash(100)}});})();</script>
 <header class="top">
-  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v6.24 · orangegoat v3.6 Executive Line · 2026-12-06</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
+  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v6.25 · orangegoat v3.7 Executive Line · 2026-12-08</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
   <nav class="tabs" id="tabs">
     <button data-group="TODAY">Today<span class="k">F1</span></button>
     <button data-group="MARKETS">Markets<span class="k">F2</span></button>
@@ -14187,6 +14187,126 @@ document.addEventListener('change', e => { const k = e.target.dataset && e.targe
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-snd-test]'); if (t) gong(t.dataset.sndTest, true); });
 document.head.insertAdjacentHTML('beforeend', `<style id="snd-css">.snd-g{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}.snd-g label{font-size:13.5px}.snd-g input[type=range]{vertical-align:middle;width:160px}</style>`);
 window.__gncGong = { gong, bell: gongBell, markets: gongMarkets, alerts: gongAlerts, funds: gongFunds, close: gongClose, cfg: GONG.cfg };
+/* ---- ui-exec/99g-history.js ---- */
+/* v3.7 · Trade history from a screenshot (user, 2026-12-08): a screenshot of the broker's "trade history" list (for example
+   "NVDA limit alış · 3 Kasım · $48,07", "NVDA limit satış · 23 Kasım · $24,33", "NVDA piyasa satış · 30 Kasım · $8,38") is read on this device
+   (Tesseract.js, as the single-trade reader), every buy and sell becomes a row with its date, and the chosen rows are written into the fund's
+   ledger on their own dates, oldest first, in one step that can be undone. Such lists show the money, not the units: the units are estimated
+   from that day's close (amount ÷ close) and can be corrected; the money always matches the screen. A sale close to the whole holding sells all of it.
+   Rows already in the ledger (same symbol, side, date, about the same amount) are shown and left out. */
+const HR = { rows: [], p: null };
+const HR_SIDE = s => /sat[ıi1][şs]|\bsell|\bsold/.test(s) ? 'sell' : /(^|[^a-zçğıöşü])al[ıi1][şs]|\bbuy|\bbought/.test(s) ? 'buy' : null;
+const HR_KIND = s => /piyasa|market/.test(s) ? DL('market', 'piyasa') : /stop/.test(s) ? 'stop' : /limit/.test(s) ? 'limit' : '';
+// "30 Kasım", "30 Kasım 2025", "30.11.2026", "Nov 30" → ISO date; without a year the latest such day up to today
+function hrDate(s) { const t = ocrLow(s), now = today(), y0 = +now.slice(0, 4), mk = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  let m = t.match(/\b(\d{1,2})\s+([a-zçğıöşü]{3,8})\.?(?:\s+(\d{4}))?/); if (m && OCR_MON[m[2]] != null && +m[1] >= 1 && +m[1] <= 31) { const d = mk(m[3] || y0, OCR_MON[m[2]], m[1]); return { iso: !m[3] && d > now ? mk(y0 - 1, OCR_MON[m[2]], m[1]) : d, at: m[0] }; }
+  m = t.match(/\b([a-z]{3})\s+(\d{1,2})(?:,?\s+(\d{4}))?/); if (m && OCR_MON[m[1]] != null) { const d = mk(m[3] || y0, OCR_MON[m[1]], m[2]); return { iso: !m[3] && d > now ? mk(y0 - 1, OCR_MON[m[1]], m[2]) : d, at: m[0] }; }
+  m = t.match(/\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/); if (m) return { iso: mk(m[3], m[2], m[1]), at: m[0] }; return null; }
+// money on a line, once the date is taken out. Broker lists show two decimals; the reader often loses the small comma ("$24 33", "$838"):
+// a space before two final digits is read as the decimal mark; a bare number of three or more digits after a currency sign is read with two
+// decimals and marked unsure, so the user is asked to confirm it
+function hrMoney(s, dateAt) { let t = String(s); if (dateAt) t = ocrLow(t).replace(dateAt, ' '); t = t.replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ');
+  const N = '(\\d{1,3}(?:[.,\\s]\\d{3})*(?:[.,\\s]\\d{2})?|\\d+)(?!\\d)', m = t.match(new RegExp('[$€₺]\\s?' + N)) || t.match(new RegExp(N.replace('(?!\\d)', '') + '\\s?(?:tl|try|usd|eur|\\$|€)\\b', 'i'));
+  const tok = m ? m[1] : null;
+  if (!tok) { const v = ocrNums(t).filter(x => x > 0); return v.length ? { v: v[v.length - 1], unsure: true } : null; }
+  const k = tok.search(/[.,\s]\d{2}$/); if (k > 0) return { v: +(tok.slice(0, k).replace(/[.,\s]/g, '') + '.' + tok.slice(k + 1)) };
+  const ip = tok.replace(/[.,\s]/g, ''); if (!/[.,\s]/.test(tok) && ip.length >= 3) return { v: +(ip.slice(0, -2) + '.' + ip.slice(-2)), unsure: true }; return { v: +ip, unsure: true }; }
+function hrSym(line, p) { const toks = (String(line).match(/[A-Z][A-Z0-9.]{1,9}/g) || []).map(w => w.replace(/\.$/, '')), own = (p && p.lines || []).map(l => l.symbol);
+  return toks.find(w => own.includes(w)) || toks.find(w => state.map[w]) || toks.find(w => state.map[w + '.IS']) && toks.find(w => state.map[w + '.IS']) + '.IS' || null; }
+// parse the whole list; one entry per buy / sell line
+function hrParse(text, p) { const L = String(text || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), out = [];
+  for (let i = 0; i < L.length; i++) { const low = ocrLow(L[i]), side = HR_SIDE(low); if (!side) continue; const sym = hrSym(L[i], p); if (!sym) continue;
+    let dt = hrDate(L[i]), am = hrMoney(L[i].replace(sym, ' '), dt && dt.at), ccy = ocrCcy(L[i]);
+    for (let j = i + 1; j <= i + 2 && j < L.length && (!dt || !am); j++) { const lj = ocrLow(L[j]); if (HR_SIDE(lj) && hrSym(L[j], p)) break; const d2 = hrDate(L[j]); if (!dt && d2) dt = d2; if (!am && /[$€₺]|\d[.,]\d{2}\b|\btl\b/i.test(L[j])) { const a = hrMoney(L[j], d2 && d2.at); if (a) { am = a; ccy = ccy || ocrCcy(L[j]); } } }
+    const inst = (state.map[sym] || {}).ccy || 'TRY'; out.push({ sym, side, kind: HR_KIND(low), date: dt ? dt.iso : null, amount: am ? am.v : null, unsure: !!(am && am.unsure), ccy: ccy || inst, inst }); }
+  return out; }
+function hrHeld(p, sym) { return (p.lines || []).filter(l => l.symbol === sym && !l.closed).reduce((a, l) => a + (+l.qty || 0), 0); }
+const hrKey = r => [r.sym, r.side, r.date, (+r.amount).toFixed(2), r.ccy].join('|');
+function hrKnown(p, r) { if ((p.hrSeen || []).includes(hrKey(r))) return true; const tl = r.amount * (r.ccy === 'USD' ? dlFx(r.date) : 1), near = v => Math.abs(v - tl) <= Math.max(1, tl * 0.04);
+  for (const l of p.lines || []) { if (l.symbol !== r.sym) continue;
+    if (r.side === 'buy' && (l.fills || []).some(f => f.date === r.date && near(+f.amount || 0))) return true;
+    if (r.side === 'sell' && ((l.sales || []).some(s => s.date === r.date && near(+s.value || 0)) || (l.closed && l.closed.date === r.date && near(+l.closed.value || 0)))) return true; }
+  return false; }
+// rows → what will be written: price (that day's close), units, checks; the sales run against the holding as it will be
+function hrPlan(p, rows) { const held = {}, peak = {}, R = rows.slice().sort((a, b) => (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : (a.side === 'buy' ? -1 : 1));
+  for (const r of R) { r.err = ''; r.dup = r.date && r.amount ? hrKnown(p, r) : false;
+    if (!r.date) r.err = DL('The date could not be read: which day was it? Enter it in the date box.', 'Tarih okunamadı: hangi gündü? Tarih kutusuna girer misiniz?'); else if (r.amount == null) r.err = DL('The amount could not be read: how much was it? Enter it in the amount box.', 'Tutar okunamadı: ne kadardı? Tutar kutusuna girer misiniz?'); else if (r.date > today()) r.err = DL('The date is in the future: is the year right?', 'Tarih ileride görünüyor: yıl doğru mu?');
+    else if (r.unsure) r.err = DL(`The amount was read as ${fmtN(r.amount, 2)} ${r.ccy}, but its decimal mark was not clear: is that right? Press “Correct” or type the amount.`, `Tutar ${fmtN(r.amount, 2)} ${r.ccy} olarak okundu, ancak kuruş ayracı net değildi: doğru mu? “Doğru”ya basın ya da tutarı yazın.`);
+    else if (p.date && r.date < p.date) r.err = DL(`This is before the fund was set up (${dlDate(p.date)}): is the date right? If the trade belongs to this fund, correct the date or the fund’s start date first.`, `Bu tarih fon kurulmadan önce (${dlDate(p.date)}): tarih doğru mu? İşlem bu fona aitse tarihi ya da önce fonun başlangıç tarihini düzeltin.`);
+    const amtI = r.amount == null ? null : r.ccy === r.inst ? r.amount : r.ccy === 'TRY' && r.inst === 'USD' ? r.amount / dlFx(r.date) : r.ccy === 'USD' && r.inst === 'TRY' ? r.amount * dlFx(r.date) : r.amount; r.amtI = amtI;
+    if (!r.pxSet) r.px = r.date ? ttRefPx(r.sym, r.date) : null; if (!r.err && !(r.px > 0) && !(r.q > 0 && r.qSet)) r.err = DL('There is no price for that day: what was the price? Enter it in the price box.', 'O güne fiyat yok: fiyat neydi? Fiyat kutusuna girer misiniz?');
+    if (!(r.sym in held)) peak[r.sym] = held[r.sym] = hrHeld(p, r.sym); r.all = false;
+    if (!r.qSet) r.q = r.px > 0 && amtI ? amtI / r.px : null;
+    if (r.side === 'sell' && !r.err && !r.dup && r.on !== false) { const h = held[r.sym]; if (!(h > 1e-9)) r.err = DL(`The fund holds no ${r.sym} on that day: was the purchase left out? Add the screenshot with the purchase too.`, `Fonda o gün ${r.sym} yok: alış atlanmış olabilir mi? Alışın göründüğü ekran görüntüsünü de ekler misiniz?`); else if (r.q >= h * 0.97 || r.q > h || r.allAns === 'all') { r.q = h; r.all = true; } }
+    if (r.on == null) r.on = !r.err && !r.dup; if (r.err) r.on = false;
+    if (r.on && r.q > 0) { held[r.sym] = (held[r.sym] || 0) + (r.side === 'buy' ? r.q : -r.q); peak[r.sym] = Math.max(peak[r.sym] || 0, held[r.sym]); } r.askAll = 0; }
+  // a small remainder after the last sale: ask whether everything was sold (lists show money, so the units are only an estimate)
+  for (const sym of Object.keys(held)) { const last = R.filter(r => r.sym === sym && r.side === 'sell' && r.on && !r.err).pop(), h = held[sym];
+    if (last && !last.all && !last.allAns && h > 1e-9 && h < 0.25 * (peak[sym] || 0)) last.askAll = h; }
+  return R; }
+function hrDraw() { const p = HR.p, box = $('hr-rows'); if (!box || !p) return; const R = HR.rows = hrPlan(p, HR.rows), cur = c => c === 'USD' ? '$' : c === 'EUR' ? '€' : '';
+  if (!R.length) { box.innerHTML = `<p class="hint">${DL('No buy or sell lines yet. Pick one or more screenshots of the broker’s trade history.', 'Henüz alış veya satış satırı yok. Aracı kurumun işlem geçmişinden bir veya birkaç ekran görüntüsü seçin.')}</p>`; $('hr-ok').disabled = true; return; }
+  box.innerHTML = `<div class="hr-scroll"><table class="hr-t"><thead><tr><th></th><th>${DL('Date', 'Tarih')}</th><th>${DL('Trade', 'İşlem')}</th><th class="r">${DL('Amount', 'Tutar')}</th><th class="r">${DL('Price', 'Fiyat')}</th><th class="r">${DL('Units', 'Adet')}</th><th>${DL('Note', 'Not')}</th></tr></thead><tbody>${R.map((r, i) => `<tr class="${r.on ? '' : 'off'}">
+    <td><input type="checkbox" data-hr-on="${i}" ${r.on ? 'checked' : ''} ${r.err ? 'disabled' : ''} aria-label="${DL('Include', 'Dahil et')}"></td><td><input type="date" data-hr-d="${i}" value="${r.date || ''}" max="${today()}"></td>
+    <td><b>${esc(r.sym)}</b> ${r.kind ? esc(r.kind) + ' ' : ''}<span class="tag">${r.side === 'buy' ? DL('buy', 'alış') : DL('sell', 'satış')}</span></td>
+    <td class="r" data-l="${DL('Amount', 'Tutar')}">${r.amount == null || r.unsure ? `<input type="number" step="any" min="0" data-hr-a="${i}" value="${r.amount == null ? '' : r.amount}" placeholder="${cur(r.ccy) || r.ccy}">${r.unsure ? `<button type="button" class="quiet" data-hr-yes="${i}">${DL('Correct', 'Doğru')}</button>` : ''}` : cur(r.ccy) + fmtN(r.amount, 2) + (cur(r.ccy) ? '' : ' ' + r.ccy)}</td>
+    <td class="r" data-l="${DL('Price', 'Fiyat')}"><input type="number" step="any" min="0" data-hr-px="${i}" value="${r.px > 0 ? +r.px.toFixed(4) : ''}" ${r.err && !/price|fiyat/i.test(r.err) ? 'disabled' : ''}></td>
+    <td class="r" data-l="${DL('Units', 'Adet')}"><input type="number" step="any" min="0" data-hr-q="${i}" value="${r.q > 0 ? +r.q.toFixed(6) : ''}" ${r.err || r.all ? 'disabled' : ''}></td>
+    <td class="hint">${r.askAll || r.err ? `❓ ${DL('see below', 'aşağıya bakın')}` : r.dup ? DL('already in the ledger', 'defterde zaten var') : r.all ? DL('sells the whole holding', 'pozisyonun tamamı satılır') : r.qSet ? DL('units entered', 'adet elle girildi') : DL('units from that day’s close', 'adet o günün kapanışından')}</td></tr>${r.askAll || r.err ? `<tr class="hr-q"><td></td><td colspan="6">❓ ${r.askAll ? `${DL(`After this sale about ${fmtN(r.askAll, 4)} ${esc(r.sym)} would stay in the fund (≈ ${cur(r.inst)}${fmtN(r.askAll * (r.px || 0), 2)}). Was all of it sold?`, `Bu satıştan sonra fonda yaklaşık ${fmtN(r.askAll, 4)} ${esc(r.sym)} kalıyor (≈ ${cur(r.inst)}${fmtN(r.askAll * (r.px || 0), 2)}). Tamamı mı satıldı?`)} <button type="button" data-hr-all="${i}">${DL('Yes, all of it', 'Evet, tamamı')}</button> <button type="button" class="quiet" data-hr-keep="${i}">${DL('No, some is left', 'Hayır, kalan var')}</button>` : esc(r.err)}</td></tr>` : ''}`).join('')}</tbody></table></div>`;
+  const n = R.filter(r => r.on).length, ask = R.filter(r => r.err || r.askAll).length; if (ask) box.insertAdjacentHTML('afterbegin', `<p class="hr-ask">❓ ${DL(`${ask} line(s) need an answer from you before they can be recorded (see the questions under the lines).`, `${ask} satır kaydedilmeden önce sizin yanıtınızı bekliyor (satırların altındaki sorulara bakın).`)}</p>`); $('hr-ok').disabled = !n || R.some(r => r.askAll && r.on); $('hr-ok').textContent = DL(`Record ${n} trade${n === 1 ? '' : 's'}`, `${n} işlemi kaydet`); }
+// the list reader: the same on-device engine, the image enlarged more so that small decimal commas survive
+async function hrOcr(file, onp, k = 2.6) { const T0 = await ocrLib(), base = new URL('lib/ocr/', location.href).href;
+  const img = await new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(DL('This file is not an image.', 'Bu dosya bir görüntü değil.'))); i.src = u; });
+  const sc = Math.max(1, Math.min(k, 3600 / Math.max(img.width, img.height))), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height), A = d.data; let sum = 0; for (let i = 0; i < A.length; i += 4) { const y = 0.299 * A[i] + 0.587 * A[i + 1] + 0.114 * A[i + 2]; A[i] = A[i + 1] = A[i + 2] = y; sum += y; }
+  const inv = sum / (A.length / 4) < 128; for (let i = 0; i < A.length; i += 4) { let y = inv ? 255 - A[i] : A[i]; y = y < 150 ? 0 : 255; A[i] = A[i + 1] = A[i + 2] = y; } g.putImageData(d, 0, 0);
+  const w = await T0.createWorker(['tur', 'eng'], 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true, logger: m => { if (onp && m.status === 'recognizing text') onp(m.progress); } });
+  try { await w.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' }); const r = await w.recognize(c); return r.data.text; } finally { w.terminate(); } }
+async function hrRead(files) { const st = $('hr-st'); const all = [];
+  for (let k = 0; k < files.length; k++) { if (st) st.innerHTML = `📷 ${DL('Reading', 'Okunuyor')} ${files.length > 1 ? `${k + 1}/${files.length} ` : ''}<span id="hr-pc">0%</span> <span class="hint">${DL('on this device; the image is not sent anywhere', 'bu cihazda; görüntü hiçbir yere gönderilmez')}</span>`;
+    try { const txt = await hrOcr(files[k], v => { const e = $('hr-pc'); if (e) e.textContent = Math.round(v * 100) + '%'; }); (window.__gncHrText = window.__gncHrText || []).push(txt); all.push(...hrParse(txt, HR.p)); }
+    catch (e) { if (st) st.innerHTML = `<span class="down">${esc(e.message || String(e))}</span>`; return; } }
+  const key = r => [r.sym, r.side, r.date, r.amount].join('|'); for (const r of all) { const same = HR.rows.find(x => key(x) === key(r)); if (same) { if (!r.unsure) same.unsure = false; continue; } HR.rows.push(r); }
+  const nU = new Set(all.map(r => [r.sym, r.side, r.date, r.amount].join('|'))).size; if (st) st.innerHTML = all.length ? DL(`${nU} trade(s) read. Check the dates and the units, then record.`, `${nU} işlem okundu. Tarihleri ve adetleri kontrol edip kaydedin.`) : `<span class="down">${DL('No buy or sell line was found in the image.', 'Görüntüde alış veya satış satırı bulunamadı.')}</span>`; hrDraw(); }
+// a made-up example list drawn on a canvas, marked as an example (no real account data)
+function hrSample(p) { const l = (p.lines || []).find(z => !z.closed && z.qty > 0), sym = l ? l.symbol : 'THYAO', usd = ((state.map[sym] || {}).ccy) === 'USD', M = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const dd = k => { const d = new Date(Date.now() - k * 86400000); while ([0, 6].includes(d.getDay())) d.setDate(d.getDate() - 1); return d; }, f = v => usd ? '$' + v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+  const v0 = usd ? 48.07 : 4807, rows = [[`${sym} piyasa satış`, dd(3), v0 * .17], [`${sym} limit satış`, dd(10), v0 * .5], [`${sym} limit alış`, dd(24), v0]];
+  const c = document.createElement('canvas'); c.width = 900; c.height = 300 + rows.length * 160; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#f2f2f2'; g.font = '600 46px system-ui, sans-serif'; g.fillText('Yatırım işlem geçmişi — ÖRNEK', 48, 110);
+  rows.forEach(([a, d, v], i) => { const y = 260 + i * 160; g.font = '400 42px system-ui, sans-serif'; g.fillStyle = '#fff'; g.fillText(a, 48, y); g.font = '400 34px system-ui, sans-serif'; g.fillStyle = '#bbb'; g.fillText(`${d.getDate()} ${M[d.getMonth()]}`, 48, y + 52); g.font = '500 42px system-ui, sans-serif'; g.fillStyle = '#fff'; const t = f(v), w = g.measureText(t).width; g.fillText(t, c.width - 80 - w, y + 20); g.fillStyle = '#26262b'; g.fillRect(48, y + 90, c.width - 96, 2); });
+  return new Promise(ok => c.toBlob(b => ok(new File([b], 'ornek-gecmis.png', { type: 'image/png' })), 'image/png')); }
+function hrDialog(p) { if (!p || p.status === 'closed') return; HR.p = p; HR.rows = [];
+  $('modal').hidden = false; $('modal').innerHTML = `<div class="modal dlx-tt hr-m" role="dialog" aria-label="Add transaction orders from SS's" style="width:min(860px,100%)"><h3>🗂 <span lang="en">Add transaction orders from SS's</span> · ${esc(p.name)}</h3>
+    <p class="hint">${DL('Pick one or more screenshots of the trade history (orders, buys, sells). Each trade is written on its own date; the fund’s figures follow. Such lists show the amount, not the units: the units are estimated from that day’s close and can be corrected.', 'İşlem geçmişinin (emirler, alışlar, satışlar) bir veya birkaç ekran görüntüsünü seçin. Her işlem kendi tarihine yazılır; fonun rakamları buna göre güncellenir. Bu listeler adedi değil tutarı gösterir: adet o günün kapanış fiyatından tahmin edilir ve düzeltilebilir.')}</p>
+    <div class="ocr-row"><button type="button" class="primary" id="hr-pick">📷 ${DL('Pick screenshots', 'Ekran görüntüsü seç')}</button><button type="button" class="quiet" id="hr-ex">${DL('Try with an example', 'Örnekle dene')}</button><input type="file" id="hr-f" accept="image/*" multiple hidden></div>
+    <div id="hr-st" class="hint" style="margin:6px 0"></div><div id="hr-rows"></div>
+    <label class="hint" style="display:block;margin-top:8px"><input type="checkbox" id="hr-cash" checked> ${DL('Pay purchases from the fund’s cash first (from earlier sales); the rest is new money', 'Alışları önce fondaki nakitten (önceki satışlardan) öde; kalanı yeni para sayılsın')}</label>
+    <div class="actions"><button type="button" id="hr-cancel">${DL('Cancel', 'Vazgeç')}</button><button type="button" class="primary" id="hr-ok" disabled>${DL('Record', 'Kaydet')}</button></div></div>`;
+  $('hr-pick').onclick = () => $('hr-f').click(); $('hr-f').onchange = e => { const fs = [...(e.target.files || [])]; e.target.value = ''; if (fs.length) hrRead(fs); };
+  $('hr-ex').onclick = async () => hrRead([await hrSample(p)]); $('hr-cancel').onclick = closeModal;
+  $('modal').querySelector('.hr-m').addEventListener('paste', e => { const it = [...((e.clipboardData || {}).items || [])].filter(i => /^image\//.test(i.type)); if (it.length) { e.preventDefault(); hrRead(it.map(i => i.getAsFile())); } });
+  $('hr-rows').addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.hrOn != null) HR.rows[+d.hrOn].on = t.checked;
+    if (d.hrD != null) { const r = HR.rows[+d.hrD]; r.date = t.value || null; r.pxSet = r.qSet = false; r.on = null; }
+    if (d.hrA != null) { const r = HR.rows[+d.hrA]; r.amount = +t.value > 0 ? +t.value : null; r.unsure = false; r.qSet = false; r.on = null; }
+    if (d.hrPx != null) { const r = HR.rows[+d.hrPx]; r.px = +t.value || null; r.pxSet = true; r.qSet = false; r.on = null; }
+    if (d.hrQ != null) { const r = HR.rows[+d.hrQ]; r.q = +t.value || null; r.qSet = true; if (r.q > 0 && r.amtI) { r.px = r.amtI / r.q; r.pxSet = true; } } hrDraw(); });
+  $('hr-rows').addEventListener('click', e => { const ya = e.target.closest && e.target.closest('[data-hr-all],[data-hr-keep]'); if (ya) { const r = HR.rows[+(ya.dataset.hrAll || ya.dataset.hrKeep)]; r.allAns = ya.dataset.hrAll != null ? 'all' : 'keep'; hrDraw(); return; } const b = e.target.closest && e.target.closest('[data-hr-yes]'); if (!b) return; const r = HR.rows[+b.dataset.hrYes], inp = $('hr-rows').querySelector(`[data-hr-a="${b.dataset.hrYes}"]`); if (inp && +inp.value > 0) r.amount = +inp.value; r.unsure = false; r.on = null; hrDraw(); });
+  $('hr-ok').onclick = () => hrApply(p); hrDraw(); }
+// write the chosen rows, oldest first, as one undoable step
+function hrApply(p) { const R = hrPlan(p, HR.rows).filter(r => r.on && !r.err && r.q > 0), useCash = $('hr-cash') && $('hr-cash').checked, why = DL('From the broker’s trade history', 'Aracı kurum işlem geçmişinden'); if (!R.length) return;
+  const ok = dlEntryChange(p, () => { for (const r of R) {
+      if (r.side === 'buy') { let cash = 0; if (useCash) try { cash = Math.max(0, dlSleeve(p, r.date).cash.TRY); } catch (e) { } dlApplyBuy(p, r.sym, r.q, r.amtI / r.q, r.date, 0, cash, why); }
+      else { const li = (p.lines || []).findIndex(l => l.symbol === r.sym && !l.closed); if (li < 0) return DL(`${r.sym}: nothing to sell on ${dlDate(r.date)}`, `${r.sym}: ${dlDate(r.date)} tarihinde satılacak pay yok`); const l = p.lines[li]; dlApplySale(p, li, Math.min(r.q, l.qty), r.amtI / r.q, r.date, 0, why); } }
+    p.hrSeen = [...new Set([...(p.hrSeen || []), ...R.map(hrKey)])]; dlAfterLines(p); dlNormalize(p); return null; }, () => DL(`${R.length} trade(s) from the broker’s history`, `aracı kurum geçmişinden ${R.length} işlem`) + ' (' + R.map(r => `${r.sym} ${r.side === 'buy' ? DL('buy', 'alış') : DL('sell', 'satış')} ${dlDate(r.date)}`).join(', ') + ')');
+  if (ok) closeModal(); }
+// a button next to "From a screenshot" on the fund page
+function hrBar() { const bar = $('dlx-ttbar'); if (!bar || bar.querySelector('[data-hr-open]')) return; const o = bar.querySelector('[data-ocr-open]'), u = bar.querySelector('[data-dlx-undo]'), h = `<button data-hr-open="1" title="${esc(DL('Record past trades from a screenshot of the broker’s trade history', 'Aracı kurumun işlem geçmişi görüntüsünden geçmiş işlemleri kaydet'))}">🗂 Add transaction orders from SS's</button>`;
+  if (o) o.insertAdjacentHTML('afterend', h); else (u || bar.lastElementChild).insertAdjacentHTML(u ? 'beforebegin' : 'afterend', h); }
+function hrBar2() { const bar = $('xf-qbar'); if (!bar || bar.querySelector('[data-hr-open]')) return; const o = bar.querySelector('[data-ocr-open]'); if (o) o.insertAdjacentHTML('afterend', `<button data-hr-open="1" class="ocr-qb" title="${esc(DL('Record past trades from a screenshot of the broker’s trade history', 'Aracı kurumun işlem geçmişi görüntüsünden geçmiş işlemleri kaydet'))}">🗂 ${DL('Orders from SS', 'SS’ten emir')}</button>`); }
+{ const _rs = renderSheet; renderSheet = function () { _rs.apply(this, arguments); try { hrBar(); hrBar2(); } catch (e) { } }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hr-open]'); if (!b || !state.sheet || state.sheet.type !== 'pkg') return; e.stopPropagation(); e.preventDefault(); hrDialog(state.packages.find(q => q.id === state.sheet.id)); }, true);
+document.head.insertAdjacentHTML('beforeend', `<style id="hr-css">.hr-scroll{overflow-x:auto;max-width:100%}.hr-t{width:100%;border-collapse:collapse;font-size:13px}.hr-t th,.hr-t td{padding:5px 6px;border-bottom:1px solid var(--rule,#ddd);text-align:left;white-space:nowrap}.hr-t .r{text-align:right}.hr-t input[type=number]{width:96px;text-align:right}.hr-t tr.off td{opacity:.55}.hr-t td.hint{white-space:normal;min-width:160px}.hr-t input[type=date]{width:132px}.hr-ask{margin:4px 0 8px;font-size:13px}.hr-t tr.hr-q td{white-space:normal;border-bottom:1px solid var(--rule,#ddd);font-size:13px;padding:2px 6px 8px}.hr-t tr.hr-q button{margin:4px 6px 0 0}.hr-t tr:has(+tr.hr-q) td{border-bottom:0}@media (max-width:700px){.hr-scroll{overflow:visible}.hr-t thead{display:none}.hr-t,.hr-t tbody{display:block}.hr-t tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--rule,#ddd)}.hr-t tr>td:first-child{position:absolute;left:0;top:12px}.hr-t tr>td:nth-child(3){grid-column:1/-1;grid-row:1}.hr-t tr>td:nth-child(2){grid-column:1/3;grid-row:2}.hr-t tr>td:nth-child(4){grid-column:3;grid-row:2}.hr-t tr>td:nth-child(5){grid-column:1/2;grid-row:3}.hr-t tr>td:nth-child(6){grid-column:2/4;grid-row:3}.hr-t input{box-sizing:border-box;min-width:0}.hr-t td{border:0!important;padding:0;white-space:normal;text-align:left!important}.hr-t td[data-l]::before{content:attr(data-l);display:block;font-size:11px;opacity:.7}.hr-t td.hint{grid-column:1/-1;min-width:0}.hr-t tr.hr-q{display:block;padding:0 0 8px 30px}.hr-t tr.hr-q td:first-child{display:none}.hr-t input[type=number],.hr-t input[type=date]{width:100%;text-align:left}.hr-t tr:has(+tr.hr-q){border-bottom:0}}</style>`);
+window.__gncHr = { parse: hrParse, plan: hrPlan, open: hrDialog, read: hrRead, sample: hrSample, date: hrDate, rows: () => HR.rows, apply: hrApply };
 /*</EXEC>*/
 applyLook(); showView(pref.get('view', 'TODAY')); fillSettings(); renderAll(); initStore();
 window.__gnc = state;
