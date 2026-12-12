@@ -9,17 +9,19 @@ function feBuild(p) { const pos = dlPositions(p), V = pos.reduce((a, q) => a + (
   const cash = pos.filter(q => q.kind === 'try_cash').reduce((a, q) => a + q.valueTRY, 0);
   Object.assign(FE, { pid: p.id, rows, fixed, V, cash, cash0: cash, menu: null }); }
 const feFixedPct = () => FE.fixed.reduce((a, f) => a + f.cur, 0);
-const feCashPct = () => 100 - feFixedPct() - FE.rows.reduce((a, r) => a + r.tgt, 0);
+// a target left as shown (the current weight rounded to 0.1%) means "keep": no trade and no rounding drift in the cash line
+const feT = r => Math.abs(r.tgt - r.cur) < 0.051 ? r.cur : r.tgt;
+const feCashPct = () => 100 - feFixedPct() - FE.rows.reduce((a, r) => a + feT(r), 0);
 // fractional shares (US shares, funds, or a holding that is already fractional) trade in steps of 0.0001; others in whole lots
 const feFrac = r => /^(US_EQ|TEFAS)$/.test((r.x || {}).cls || '') || (+r.qty || 0) % 1 !== 0, feQ = (r, v) => feFrac(r) ? Math.floor(v * 1e4 + 1e-9) / 1e4 : Math.floor(v);
-function feTrades() { const T = []; for (const r of FE.rows) { const tv = r.tgt / 100 * FE.V, d = tv - r.val; if (!r.pxTL) continue; let q = d < 0 ? (r.tgt <= 0.0001 ? r.qty : feQ(r, -d / r.pxTL)) : feQ(r, d / r.pxTL); if (!(q > 0) || (!feFrac(r) && q < 1)) continue; if (d < 0) q = Math.min(q, r.qty);
+function feTrades() { const T = []; for (const r of FE.rows) { const tv = feT(r) / 100 * FE.V, d = tv - r.val; if (!r.pxTL || Math.abs(d) < 1e-6 || (r.tgt > 0.0001 && Math.abs(d) < FE.V * 5e-4)) continue; let q = d < 0 ? (r.tgt <= 0.0001 ? r.qty : feQ(r, -d / r.pxTL)) : feQ(r, d / r.pxTL); if (!(q > 0) || (!feFrac(r) && q < 1)) continue; if (d < 0) q = Math.min(q, r.qty);
     const tl = q * r.pxTL, fee = tl * cmdCostPct(r.x) / 100; T.push({ side: d < 0 ? 'sell' : 'buy', sym: r.sym, li: r.li, q, tl, fee, px: r.x.e ? r.x.e.price : r.pxTL, x: r.x }); }
   return T.sort((a, b) => a.side === b.side ? b.tl - a.tl : a.side === 'sell' ? -1 : 1); }
 // expected 12-month return and yearly swing of the fund, before and after (correlation 0.3 between shares)
 function feStats(useTgt) { const dep = dlDep12(), W = [], fx = FE.V || 1; for (const r of FE.rows) { const w = (useTgt ? r.tgt : r.cur) / 100; let mu = null; try { const ex = dlExp1y(r.x); mu = ex ? ex.mu : null; } catch (e) { } W.push({ w, mu: mu != null ? mu : dep, s: (r.x.e && (r.x.e.volUsed || r.x.e.vol)) || 30 }); }
   const cw = Math.max(0, (useTgt ? feCashPct() : 100 - feFixedPct() - FE.rows.reduce((a, r) => a + r.cur, 0)) / 100) + feFixedPct() / 100; let mu = W.reduce((a, o) => a + o.w * o.mu, 0) + cw * dep, v = 0;
   for (let i = 0; i < W.length; i++) for (let j = 0; j < W.length; j++) v += W[i].w * W[j].w * W[i].s * W[j].s * (i === j ? 1 : 0.3); void fx; return { mu, vol: Math.sqrt(v) }; }
-function feRowHTML(r, i) { const tv = r.tgt / 100 * FE.V, d = tv - r.val, lots = r.pxTL ? (d < 0 ? (r.tgt <= 0.0001 ? -r.qty : -feQ(r, -d / r.pxTL)) : feQ(r, d / r.pxTL)) : 0;
+function feRowHTML(r, i) { const tv = feT(r) / 100 * FE.V, d = tv - r.val, lots = r.pxTL && Math.abs(d) >= 1e-6 ? (d < 0 ? (r.tgt <= 0.0001 ? -r.qty : -feQ(r, -d / r.pxTL)) : feQ(r, d / r.pxTL)) : 0;
   return `<tr data-fe-i="${i}"><td class="l"><b>${esc(r.sym)}</b></td><td class="num">${dlN(r.x.e ? r.x.e.price : r.pxTL)}</td><td class="num">${fmtN(r.qty, r.qty % 1 ? 2 : 0)}</td><td class="num">${ogTL(r.val)}</td><td class="num">%${fmtN(r.cur, 1)}</td>
     <td class="num"><span class="fe-stp"><button data-fe-step="-1" aria-label="−1%">−</button><input data-fe-pct="${i}" value="${fmtN(r.tgt, 1)}" inputmode="decimal" aria-label="${DL('target %', 'hedef %')}"><button data-fe-step="1" aria-label="+1%">+</button></span></td>
     <td class="num"><input class="fe-amt" data-fe-amt="${i}" value="${fmtN(Math.round(tv), 0)}" inputmode="decimal" aria-label="${DL('target amount', 'hedef tutar')}"></td><td class="num ${lots > 0 ? 'up' : lots < 0 ? 'down' : ''}">${lots ? `${lots > 0 ? '+' : '−'}${fmtN(Math.abs(lots), lots % 1 ? 4 : 0)}` : '·'}</td>

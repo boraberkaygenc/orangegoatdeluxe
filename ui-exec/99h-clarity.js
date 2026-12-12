@@ -26,7 +26,7 @@ function clTerms(root) { if (!root) return; root.querySelectorAll('.panel > h2, 
   const sub = h.querySelector(':scope > .sub'), q = `<span class="gl-q" data-gl="${esc(m[1])}" tabindex="0" role="button" aria-label="${DL('What is this?', 'Bu nedir?')}">?</span> `; if (sub) sub.insertAdjacentHTML('beforebegin', q); else h.insertAdjacentHTML('beforeend', ' ' + q); }); }
 // ---- 3. fewer panels at once ----
 // on each fund tab: these stay in view (in this order); every other panel of the tab goes into one fold at the end
-const CL_FKEEP = { ov: ['dlx-glance', 'vp-chk', 'dlx-rcstrip', 'ex-fh', 'dlx-totals', 'dlx-sleeve', 'fe-open'], hold: ['dlx-recon', 'dlx-content', 'dlx-viop'], ptr: ['dlx-fptr'], hist: ['og-moves', 'dlx-ledger', 'dlx-per'], wim: ['dlx-wim', 'dlx-wi'] };
+const CL_FKEEP = { ov: ['dlx-glance', 'vp-chk', 'dlx-rcstrip', 'ex-fh', 'dlx-totals', 'dlx-sleeve', 'fe-open'], hold: ['dlx-recon', 'dlx-content', 'dlx-viop'], ptr: ['dlx-fptr'], hist: ['og-moves', 'dlx-ledger', 'dlx-per'], wim: ['dlx-wim'] };
 // on the busiest screens: panels whose heading matches stay, the rest go into the fold
 const CL_VKEEP = { TODAY: [/^(Günlük not|Daily note)/i, /^(Bugün \d+ karar|Today: \d+ decision|\d+ decisions today)/i, /^(Toplam varlık|Total assets)/i, /^(Bugün dikkat|Watch today|Today’s watch)/i, /^(Fonlarım|My funds)/i],
   PERF: [/^(Performans|Performance)/i, /^(Aynı para|Same money)/i, /^(Alınan temettü|Dividends received)/i], MODEL: [/^(Puan tutuyor|Does the score)/i, /^(Model karnesi|Model scorecard)/i] };

@@ -5,6 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.9: Bugün, son 6 saat, sade What If
+
+- **Günlük kâr/zarar:** Yalnızca kendi piyasasının son seansına ait fiyatlar sayılır; piyasa ve tarih yazılır, fiyatı eski olan kalemler ayrıca listelenir. Günlük not, “Şu an” satırı ve kapanış zili aynı rakamı kullanır.
+- **Bugün ve son 6 saat:** Bugün ekranında her fonun günlük sonucu ile son 6 saatteki piyasa açılış ve kapanışları, kaydedilen işlemler, önemli uyarılar, veri güncellemesi ve büyük fiyat hareketleri saat sırasıyla görünür.
+- **Sade What If:** Fon sayfasındaki What If sekmesi, fonu mevduat, dolar, altın, BIST 100 ve S&P 500 ile tek kartta karşılaştırır; grafik, senaryolar ve ayarlar “Ayrıntılı karşılaştırma” bölümündedir. Verisi eksik ya da başka bir satırla aynı olan senaryolar gösterilmez.
+- **Fon düzenleyici:** Açılışta görünen hayali küçük işlem ve “%100’ü aşıyor” uyarısı giderildi.
+
 ## v3.8: Anlaşılırlık
 
 - **Şu an:** Fon sayfasında her sekmenin üstünde fon değeri, yatırılan para, kâr/zarar, fondaki nakit, son seans ve son hareket tek satırda görünür.
