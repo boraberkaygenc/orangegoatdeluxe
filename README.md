@@ -5,6 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.8: Anlaşılırlık
+
+- **Şu an:** Fon sayfasında her sekmenin üstünde fon değeri, yatırılan para, kâr/zarar, fondaki nakit, son seans ve son hareket tek satırda görünür.
+- **Hareketler:** Geçmiş sekmesi, fonun bütün hareketlerini sade cümlelerle ve aylara göre gösterir; “Tam defteri göster” ile düzenlenebilir defter açılır.
+- **Daha az panel:** Ana paneller görünür kalır; diğerleri adları yazılı tek bir “Daha fazlası” bölümündedir. Hiçbir araç kaldırılmamıştır.
+- **Terimler:** Teknik terim içeren başlıkların yanındaki “?” tek cümlelik açıklama gösterir; yeni terimler Sözlük'e eklenmiştir.
+
 ## v3.7: Add transaction orders from SS's
 
 - **Ekran görüntüsünden geçmiş işlemler:** Fon sayfasındaki “Add transaction orders from SS's” düğmesi, aracı kurumun işlem geçmişi ekran görüntülerinden alış ve satışları okur ve her birini kendi tarihine fon defterine yazar; fonun son durumu buna göre güncellenir.
