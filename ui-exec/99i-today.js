@@ -5,7 +5,7 @@
       Daily note, "Right now", the closing bell.
    2. "Today and the last 6 hours" on the Today screen: each fund's day, then a timeline of market opens and closes,
       trades recorded, important alerts, the data update and big moves in your holdings.
-   3. What If: one plain card first (your fund against a deposit, dollars, gold, BIST 100, S&P 500, from the fund's first
+   3. What If: one plain card first (your fund against a deposit, dollars and gold, from the fund's first
       day, the fund's figure being the same as in "Right now"); the chart, the scenarios and the settings sit in one fold.
       Scenarios that only repeat another (missing data) are dropped. */
 // ---- 1. the daily P/L, fresh prices only ----
@@ -47,6 +47,8 @@ function tdSentence(A) { const g = A.G.filter(o => o.mk !== 'fx' && Math.abs(o.t
 const TD_H = 6 * 3600e3;
 function tdLog(k, t) { const L = ogJ('og_6h', []), now = Date.now(); L.push({ ts: now, k, t: String(t).replace(/<[^>]*>/g, '').slice(0, 200) }); ogPut('og_6h', L.filter(o => now - o.ts < 48 * 3600e3).slice(-200)); }
 { const _ec = dlEntryChange; dlEntryChange = function (p, fn, label) { const r = _ec.apply(this, arguments); if (r !== false) { try { let l = typeof label === 'function' ? '' : String(label || ''); if (!l) { const last = (p.tx || [])[(p.tx || []).length - 1]; l = last ? last.note || last.t || '' : ''; } tdLog('trade', `${p.name}: ${l}`.replace(/:\s*$/, '')); } catch (e) { } } return r; }; }
+// trades saved elsewhere (fund editor, orders) reach the journal; one already logged by the ledger a moment ago is not repeated
+{ const _j = journal; journal = function (text, extra) { const r = _j.apply(this, arguments); try { const L = ogJ('og_6h', []), last = L[L.length - 1]; if (!(last && last.k === 'trade' && Date.now() - last.ts < 3000)) tdLog('trade', text); } catch (e) { } return r; }; }
 function tdAlerts() { let L = []; try { L = liveAlerts().filter(gongImportant); } catch (e) { return; } const seen = ogJ('og_6h_al', null), now = L.map(gongKey), first = seen == null, S = seen || {}, nx = {};
   L.forEach((a, i) => { const k = now[i]; nx[k] = S[k] || Date.now(); if (!S[k] && !first) tdLog('alert', (a.symbol ? a.symbol + ': ' : '') + String(a.text || '')); }); ogPut('og_6h_al', nx); }
 function tdEvents() { const now = Date.now(), E = ogJ('og_6h', []).filter(o => now - o.ts <= TD_H), A = tdAll();
@@ -88,7 +90,8 @@ const wsSame = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v -
   for (const s of S) { if (s.k === 'act' || s.k === 'dep') { keep.push(s); continue; } if ((dep && s.grp !== 'rule' && s.grp !== 'time' && wsSame(s.ser, dep.ser)) || keep.some(k => k.k !== 'act' && wsSame(k.ser, s.ser))) { WS_DROP.push(s.name); continue; }
     if (act && s.grp === 'rule' && wsSame(s.ser, act.ser)) { WS_DROP.push(s.name); continue; } keep.push(s); }
   return keep; }; }
-const WS_ALT = [['dep', ['In a time deposit', 'Vadeli mevduatta']], ['USD', ['In dollars', 'Dolarda']], ['GAUTRY', ['In gold', 'Altında']], ['XU100', ['In BIST 100', 'BIST 100’de']], ['SPX', ['In the S&P 500', 'S&P 500’de']]];
+// the user's choice (2026-12-12): deposit, dollars and gold; the indices stay in the detailed comparison
+const WS_ALT = [['dep', ['In a time deposit', 'Vadeli mevduatta']], ['USD', ['In dollars', 'Dolarda']], ['GAUTRY', ['In gold', 'Altında']]];
 function wsHTML(p) { const S = WX.S || [], act = S.find(s => s.k === 'act'), M = WX.M; if (!act || !M) return ''; const n = act.ser.length - 1, pl = clStat(p).pl;
   const R = WS_ALT.map(([k, nm]) => { const s = S.find(z => z.k === k); return s ? { k, nm: DL(...nm), v: pl + (s.ser[n] - act.ser[n]), d: act.ser[n] - s.ser[n] } : null; }).filter(Boolean); if (!R.length) return '';
   const mx = Math.max(1, Math.abs(pl), ...R.map(r => Math.abs(r.v))), bar = (v, me) => `<span class="ws-bar"><i class="${v >= 0 ? 'up' : 'down'}${me ? ' me' : ''}" style="width:${Math.max(2, Math.abs(v) / mx * 100).toFixed(1)}%"></i></span>`;
