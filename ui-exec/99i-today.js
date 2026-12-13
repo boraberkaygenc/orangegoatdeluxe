@@ -12,15 +12,22 @@
 const TD_MK = x => !x ? 'other' : x.cls === 'US_EQ' ? 'nyc' : x.cls === 'TEFAS' ? 'tefas' : /^TR_/.test(x.cls || '') ? 'ist' : x.cls === 'CMDTY' ? 'cmd' : 'other';
 const TD_MKN = { ist: ['Borsa Istanbul', 'Borsa İstanbul'], nyc: ['New York', 'New York'], tefas: ['TEFAS funds', 'TEFAS fonları'], cmd: ['Commodities', 'Emtia'], other: ['Other', 'Diğer'], dep: ['Deposit interest', 'Mevduat faizi'], fx: ['Dollar cash', 'Dolar nakit'] };
 const tdMkN = k => DL(...(TD_MKN[k] || TD_MKN.other));
-const tdAsOf = x => { if (!x) return null; const a = x.asOf || (x.e && x.e.asOf); if (a) return String(a).slice(0, 10); const c = x.closes || []; return c.length ? String(c[c.length - 1][0]).slice(0, 10) : null; };
+// the day and the day's change of an instrument: from its daily closes (the last close against the one before), unless a
+// quote newer than the last close carries its own change. The quote's date and change can lag the closes (THYAO's said
+// 22 Oct and +19.7% while its closes ran to 4 Dec); the closes are what the holding's value is computed from.
+function tdQ(x) { if (!x) return null; const c = (x.closes || []).filter(r => r && +r[1] > 0), a = x.asOf || (x.e && x.e.asOf), qa = a ? String(a).slice(0, 10) : null, cd = c.length ? String(c[c.length - 1][0]).slice(0, 10) : null;
+  if (qa && (!cd || qa > cd) && x.e && x.e.r1d != null) return { d: qa, r: +x.e.r1d };
+  if (c.length >= 2) return { d: cd, r: (c[c.length - 1][1] / c[c.length - 2][1] - 1) * 100 };
+  return qa && x.e && x.e.r1d != null ? { d: qa, r: +x.e.r1d } : cd ? { d: cd, r: null } : null; }
+const tdAsOf = x => { const q = tdQ(x); return q ? q.d : null; };
 let TD_L = { t: 0, m: null, d: {} };
 function tdLatest() { if (TD_L.m === state.map && Date.now() - TD_L.t < 30000) return TD_L.d; const d = {}; for (const x of Object.values(state.map || {})) { if (!x || x.cls === 'MACRO') continue; const k = TD_MK(x), a = tdAsOf(x); if (a && (!d[k] || a > d[k])) d[k] = a; } TD_L = { t: Date.now(), m: state.map, d }; return d; }
 const tdWd = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(state.S.lang === 'tr' ? 'tr-TR' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }); } catch (e) { return ''; } };
 const tdDay = d => !d ? '—' : d === today() ? DL('today', 'bugün') : `${tdWd(d)}, ${dlDate(d).replace(/, \d{4}$/, '')}`;
-ogbDay = function (p) { const rows = ogbRows(p), L = tdLatest(), fxA = tdAsOf(xsInst('USD/TRY')), fxOk = !!fxA && fxA >= (L.ist || L.nyc || fxA), fxd = fxOk ? ogbFxD() : 0, out = [], stale = [];
-  for (const r of rows) { const x = r.x; if (!x || !x.e || x.e.r1d == null || !(r.posValue > 0)) continue; const mk = TD_MK(x), a = tdAsOf(x);
+ogbDay = function (p) { const rows = ogbRows(p), L = tdLatest(), fxq = tdQ(xsInst('USD/TRY')), fxA = fxq && fxq.d, fxOk = !!fxA && fxq.r != null && fxA >= (L.ist || L.nyc || fxA), fxd = fxOk ? fxq.r : 0, out = [], stale = [];
+  for (const r of rows) { const x = r.x; if (!x || !(r.posValue > 0)) continue; const q = tdQ(x), mk = TD_MK(x), a = q && q.r != null ? q.d : null;
     if (!a || (L[mk] && a < L[mk])) { stale.push({ k: r.symbol, asOf: a, mk }); continue; }
-    let g = x.e.r1d / 100; if (x.ccy === 'USD') g = (1 + g) * (1 + fxd / 100) - 1; out.push({ k: r.symbol, tl: r.posValue * g / (1 + g), mk, d: a, pct: x.e.r1d }); }
+    let g = q.r / 100; if (x.ccy === 'USD') g = (1 + g) * (1 + fxd / 100) - 1; out.push({ k: r.symbol, tl: r.posValue * g / (1 + g), mk, d: a, pct: q.r }); }
   if (dlHasSleeve(p)) { const sl = dlSleeve(p), dep = dlDep12(); let d = 0; for (const o of sl.open) d += (o.principal || 0) * (o.ccy === 'USD' ? dlFxSell(today()) : 1) * (o.maturity ? dep : 0) / 100 / 365; if (d) out.push({ k: 'DEP', tl: d, mk: 'dep', d: today() });
     if (sl.cash.USD > 0.005 && fxOk) { const fx = dlFxSell(today()); out.push({ k: 'USD', tl: sl.cash.USD * fx * (fxd / 100) / (1 + fxd / 100), mk: 'fx', d: fxA }); } }
   const G = {}; for (const o of out) { if (o.mk === 'dep') continue; const g = G[o.mk] || (G[o.mk] = { mk: o.mk, d: o.d, tot: 0 }); g.tot += o.tl; if (o.d > g.d) g.d = o.d; }
