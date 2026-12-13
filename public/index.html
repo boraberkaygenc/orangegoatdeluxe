@@ -228,7 +228,7 @@ window.__dlxSplash=function(p){if(p<mx)return;mx=p;var b=document.getElementById
 window.__dlxSplash(8);setTimeout(function(){window.__dlxSplash(30)},300);setTimeout(function(){window.__dlxSplash(55)},800);setTimeout(function(){window.__dlxSplash(100)},7000);
 sp.addEventListener('click',function(){MIN=0;window.__dlxSplash(100)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done){MIN=0;window.__dlxSplash(100)}});})();</script>
 <header class="top">
-  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v6.29 · orangegoat v3.9.2 Executive Line · 2026-12-13</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
+  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v6.30 · orangegoat v3.9.3 Executive Line · 2026-12-13</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
   <nav class="tabs" id="tabs">
     <button data-group="TODAY">Today<span class="k">F1</span></button>
     <button data-group="MARKETS">Markets<span class="k">F2</span></button>
@@ -14483,22 +14483,25 @@ ogbDay = function (p) { const rows = ogbRows(p), L = tdLatest(), fxq = tdQ(xsIns
   const ds = out.filter(o => o.mk !== 'dep').map(o => o.d).sort();
   return { rows: out, tot: out.reduce((a, o) => a + o.tl, 0), asOf: ds.pop() || ogbAsOf(rows), fxd, stale, groups: Object.values(G), fxOk, fxA }; };
 // all open funds together: total, by market, left out
-function tdAll() { const fs = ogbOpen(), F = [], G = {}, stale = new Map(); let tot = 0;
+function tdAll() { const fs = ogbOpen(), F = [], G = {}, stale = new Map(); let tot = 0, sTot = 0, sInv = 0;
   for (const p of fs) { let d; try { d = ogbDay(p); } catch (e) { continue; } if (!d.rows.length && !d.stale.length) continue; let V = 0; try { V = pkgValue(p); } catch (e) { }
     const top = d.rows.filter(o => o.mk !== 'dep').sort((a, b) => Math.abs(b.tl) - Math.abs(a.tl))[0];
-    F.push({ p, tot: d.tot, pct: V > 0 ? d.tot / (V - d.tot) * 100 : null, top, d }); tot += d.tot;
+    // since the fund was set up: its value now less the money put in (the "Right now" figure)
+    let st = null, d0 = null; try { st = clStat(p); } catch (e) { } try { d0 = DX.fundStart(p); } catch (e) { }
+    F.push({ p, tot: d.tot, pct: V > 0 ? d.tot / (V - d.tot) * 100 : null, top, d, since: st ? st.pl : null, sPct: st ? st.pct : null, d0 }); tot += d.tot; if (st) { sTot += st.pl; sInv += st.inv; }
     for (const g of d.groups) { const k = g.mk === 'fx' ? 'fx' : g.mk; const o = G[k] || (G[k] = { mk: k, d: g.d, tot: 0 }); o.tot += g.tot; if (g.d > o.d) o.d = g.d; }
     for (const s of d.stale) if (!stale.has(s.k)) stale.set(s.k, s); }
   const days = Object.values(G).filter(g => g.mk !== 'fx').map(g => g.d).sort(), last = days.pop() || null;
-  return { F, tot, G: Object.values(G).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot)), stale: [...stale.values()], last, any: F.length > 0 }; }
+  return { F, tot, sTot, sPct: sInv > 0 ? sTot / sInv * 100 : null, G: Object.values(G).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot)), stale: [...stale.values()], last, any: F.length > 0 }; }
 function tdSentence(A) { const g = A.G.filter(o => o.mk !== 'fx' && Math.abs(o.tot) >= 0.5), sameDay = g.every(o => o.d === A.last);
   const head = A.last === today() ? DL('Today your funds made', 'Fonlarınız bugün') : DL(`On the last trading day (${tdDay(A.last)}) your funds made`, `Fonlarınız son işlem gününde (${tdDay(A.last)})`);
   const parts = g.length > 1 || !sameDay ? ` (${g.map(o => `${tdMkN(o.mk)}${sameDay ? '' : ' ' + tdDay(o.d)} <b class="${ogbCls(o.tot)}">${ogbTL(o.tot)}</b>`).join(', ')})` : g.length ? ` (${tdMkN(g[0].mk)})` : '';
   const st = A.stale.length ? DL(` ${A.stale.length} holding${A.stale.length > 1 ? 's' : ''} with an older price ${A.stale.length > 1 ? 'are' : 'is'} not counted: ${A.stale.slice(0, 4).map(s => s.k).join(', ')}.`, ` Fiyatı eski olan ${A.stale.length} kalem sayılmadı: ${A.stale.slice(0, 4).map(s => s.k).join(', ')}.`) : '';
-  return DL(`${head} <b class="${ogbCls(A.tot)}">${ogbTL(A.tot)}</b>${parts}.${st}`, `${head} <b class="${ogbCls(A.tot)}">${ogbTL(A.tot)}</b> ${A.tot >= 0 ? 'kâr' : 'zarar'} etti${parts}.${st}`); }
+  const sc = A.sPct != null ? ` (${A.sTot >= 0 ? '+' : '−'}%${fmtN(Math.abs(A.sPct), 1)})` : '', since = DL(` Since the funds were set up: <b class="${ogbCls(A.sTot)}">${ogbTL(A.sTot)}</b>${sc}.`, ` Fonların kuruluşundan bu yana toplam: <b class="${ogbCls(A.sTot)}">${ogbTL(A.sTot)}</b>${sc}.`);
+  return DL(`${head} <b class="${ogbCls(A.tot)}">${ogbTL(A.tot)}</b>${parts}.${since}${st}`, `${head} <b class="${ogbCls(A.tot)}">${ogbTL(A.tot)}</b> ${A.tot >= 0 ? 'kâr' : 'zarar'} etti${parts}.${since}${st}`); }
 { const _od = oguDaily; oguDaily = function () { const L = _od.apply(this, arguments); try { const i = L.findIndex(o => o.id === 'cio'); if (i >= 0) { const A = tdAll(); if (A.any) L[i].t = tdSentence(A); } } catch (e) { } return L; }; }
 // the "Right now" strip says which day its figure is for
-{ const _n = clNowHTML; clNowHTML = function (p) { let h = _n.apply(this, arguments); try { const d = ogbDay(p); h = h.replace(/<small>(Last session|Son seans)<\/small>/, `<small>${DL('Day’s profit / loss', 'Günlük kâr / zarar')} · ${tdDay(d.asOf)}</small>`); } catch (e) { } return h; }; }
+{ const _n = clNowHTML; clNowHTML = function (p) { let h = _n.apply(this, arguments); try { const d = ogbDay(p); h = h.replace(/<small>(Profit \/ loss|Kâr \/ zarar)<\/small>/, `<small>${DL('Since set-up', 'Kuruluştan beri')}</small>`).replace(/<small>(Last session|Son seans)<\/small>/, `<small>${DL('Day’s profit / loss', 'Günlük kâr / zarar')} · ${tdDay(d.asOf)}</small>`); } catch (e) { } return h; }; }
 // ---- 2. the last 6 hours ----
 const TD_H = 6 * 3600e3;
 function tdLog(k, t) { const L = ogJ('og_6h', []), now = Date.now(); L.push({ ts: now, k, t: String(t).replace(/<[^>]*>/g, '').slice(0, 200) }); ogPut('og_6h', L.filter(o => now - o.ts < 48 * 3600e3).slice(-200)); }
@@ -14522,12 +14525,13 @@ function tdEvents() { const now = Date.now(), E = ogJ('og_6h', []).filter(o => n
 const TD_IC = { open: '🔔', close: '🏁', trade: '🧾', alert: '⚠', data: '⟳', up: '▲', down: '▼' };
 const tdHM = ts => new Date(ts).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
 function tdHTML() { const A = tdAll(), E = tdEvents(), noSess = A.last && A.last !== today();
-  const fund = A.F.map(f => `<tr><td class="l"><b>${esc(f.p.name)}</b></td><td class="num"><b class="${ogbCls(f.tot)}">${ogbTL(f.tot)}</b></td><td class="num">${f.pct != null ? `<span class="${ogbCls(f.tot)}">${f.tot >= 0 ? '+' : '−'}%${fmtN(Math.abs(f.pct), 2)}</span>` : '—'}</td><td class="l td-top">${f.top ? `${esc(f.top.k)} <span class="${ogbCls(f.top.tl)}">${ogbTL(f.top.tl)}</span>` : '—'}</td></tr>`).join('');
+  const pc = (v, c) => v != null ? `<span class="${ogbCls(c)}">${c >= 0 ? '+' : '−'}%${fmtN(Math.abs(v), v != null && Math.abs(v) < 1 ? 2 : 1)}</span>` : '—';
+  const fund = A.F.map(f => `<tr><td class="l"><b>${esc(f.p.name.replace(/ \(.*\)$/, ''))}</b>${f.d0 ? `<small class="td-d0">${DL('set up', 'kuruluş')} ${dlDate(f.d0)}</small>` : ''}</td><td class="num"><b class="${ogbCls(f.tot)}">${ogbTL(f.tot)}</b></td><td class="num">${f.pct != null ? `<span class="${ogbCls(f.tot)}">${f.tot >= 0 ? '+' : '−'}%${fmtN(Math.abs(f.pct), 2)}</span>` : '—'}</td><td class="num td-s"><b class="${ogbCls(f.since)}">${f.since != null ? ogbTL(f.since) : '—'}</b><small class="td-sp">${pc(f.sPct, f.since)}</small></td><td class="num td-s">${pc(f.sPct, f.since)}</td><td class="l td-top">${f.top ? `${esc(f.top.k)} <span class="${ogbCls(f.top.tl)}">${ogbTL(f.top.tl)}</span>` : '—'}</td></tr>`).join('');
   return `<div class="panel wide ex-f" id="dlx-td"><h2>${DL('Today and the last 6 hours', 'Bugün ve son 6 saat')} <span class="sub">${DL('the day’s profit or loss, then what happened', 'günün kârı veya zararı, ardından olanlar')}</span></h2><div class="body">
-    ${A.any ? `<div class="td-big"><small>${A.last === today() ? DL('Day’s profit / loss · today', 'Günlük kâr / zarar · bugün') : DL(`Day’s profit / loss · last trading day, ${tdDay(A.last)}`, `Günlük kâr / zarar · son işlem günü, ${tdDay(A.last)}`)}</small><b class="${ogbCls(A.tot)}">${ogbTL(A.tot)}</b></div>
+    ${A.any ? `<div class="td-bigs"><div class="td-big"><small>${A.last === today() ? DL('Day’s profit / loss · today', 'Günlük kâr / zarar · bugün') : DL(`Day’s profit / loss · last trading day, ${tdDay(A.last)}`, `Günlük kâr / zarar · son işlem günü, ${tdDay(A.last)}`)}</small><b class="${ogbCls(A.tot)}">${ogbTL(A.tot)}</b></div><div class="td-big"><small>${DL('Since the funds were set up', 'Fonların kuruluşundan bu yana')}</small><b class="${ogbCls(A.sTot)}">${ogbTL(A.sTot)}${A.sPct != null ? ` <span>(${A.sTot >= 0 ? '+' : '−'}%${fmtN(Math.abs(A.sPct), 1)})</span>` : ''}</b></div></div>
     ${noSess ? `<p class="hint">${DL('No session has closed today yet (or there is none); the figures are for the last trading day.', 'Bugün henüz kapanmış bir seans yok (veya bugün seans yok); rakamlar son işlem gününe aittir.')}</p>` : ''}
     <div class="td-mk">${A.G.filter(g => Math.abs(g.tot) >= 0.5).map(g => `<span>${tdMkN(g.mk)} · ${tdDay(g.d)} <b class="${ogbCls(g.tot)}">${ogbTL(g.tot)}</b></span>`).join('')}</div>
-    <table class="tbl td-t"><thead><tr><th class="l">${DL('Fund', 'Fon')}</th><th class="num">${DL('Day', 'Gün')}</th><th class="num">%</th><th class="l td-top">${DL('Moved it most', 'En çok etkileyen')}</th></tr></thead><tbody>${fund}</tbody></table>
+    <table class="tbl td-t"><thead><tr><th class="l">${DL('Fund', 'Fon')}</th><th class="num">${DL('Day', 'Gün')}</th><th class="num">%</th><th class="num td-s">${DL('Since set-up', 'Kuruluştan beri')}</th><th class="num td-s">%</th><th class="l td-top">${DL('Moved it most', 'En çok etkileyen')}</th></tr></thead><tbody>${fund}</tbody></table>
     ${A.stale.length ? `<p class="hint">${DL('Not counted, the price is older than its market’s last session: ', 'Sayılmadı, fiyatı piyasasının son seansından eski: ')}${A.stale.map(s => `${esc(s.k)} (${s.asOf ? dlDate(s.asOf).replace(/, \d{4}$/, '') : '—'})`).join(', ')}</p>` : ''}` : `<p class="hint">${DL('Open a fund to see its day here.', 'Günün sonucunu burada görmek için bir fon açın.')}</p>`}
     <h4 class="td-h">${DL('The last 6 hours', 'Son 6 saat')} <span class="dim">${DL('Istanbul time', 'İstanbul saati')}</span></h4>
     ${E.length ? `<ol class="td-tl">${E.map(e => `<li class="td-${e.k}"><span class="td-tm">${tdHM(e.ts)}</span><span class="td-ic">${TD_IC[e.k] || '•'}</span><span>${esc(e.t)}</span></li>`).join('')}</ol>` : `<p class="hint">${DL('Nothing recorded in the last 6 hours: no market opened or closed, no trade, no important alert.', 'Son 6 saatte kayda geçen bir gelişme yok: açılan veya kapanan piyasa, işlem ya da önemli uyarı olmadı.')}</p>`}
@@ -14565,14 +14569,14 @@ function wsApply() { const box = $('wim-body'); if (!box || !state.sheet || stat
   const d = box.querySelector(':scope > details.ws-more'), inn = d.querySelector('.ws-in'); for (const k of kids) inn.appendChild(k); d.addEventListener('toggle', () => { try { localStorage.setItem('og_wx_more', d.open ? '1' : '0'); } catch (e) { } }); }
 { const _p = wxPost; wxPost = async function () { const r = await _p.apply(this, arguments); try { wsApply(); } catch (e) { console.error('ws', e); } return r; }; }
 document.head.insertAdjacentHTML('beforeend', `<style id="td-css">
-#dlx-td .td-big{display:flex;flex-direction:column;margin:0 0 4px}#dlx-td .td-big small{font-size:12px;opacity:.75}#dlx-td .td-big b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+#dlx-td .td-sp{display:none;font-size:11.5px}#dlx-td .td-bigs{display:flex;flex-wrap:wrap;gap:6px 32px}#dlx-td .td-big b span{font-size:14px;font-weight:500}#dlx-td .td-d0{display:block;font-size:11px;opacity:.7;font-weight:400}#dlx-td .td-big{display:flex;flex-direction:column;margin:0 0 4px}#dlx-td .td-big small{font-size:12px;opacity:.75}#dlx-td .td-big b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
 #dlx-td .td-mk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:4px 0 8px}#dlx-td .td-t{width:100%}#dlx-td .td-t td,#dlx-td .td-t th{padding:5px 6px}#dlx-td .td-top{font-size:12.5px}
 #dlx-td .td-h{margin:14px 0 4px;font-size:13px}#dlx-td .td-tl{list-style:none;margin:0;padding:0}#dlx-td .td-tl li{display:grid;grid-template-columns:46px 22px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--rule,#e5e5e5);font-size:13px;align-items:baseline}
 #dlx-td .td-tm{font-variant-numeric:tabular-nums;opacity:.8}#dlx-td .td-up .td-ic{color:var(--up,#1a7f37)}#dlx-td .td-down .td-ic{color:var(--down,#c0392b)}
 .ws{display:grid;gap:6px;margin:0 0 12px}.ws-q{margin:0 0 4px;font-size:13.5px}.ws-r{display:grid;grid-template-columns:150px 1fr 110px 150px;gap:8px;align-items:center;font-size:13.5px}.ws-r.me .ws-n{font-weight:600}
 .ws-r b{text-align:right;font-variant-numeric:tabular-nums}.ws-r small{font-size:12px}.ws-bar{height:10px;background:var(--rule,#eee);border-radius:5px;overflow:hidden}.ws-bar i{display:block;height:100%;border-radius:5px;background:currentColor;opacity:.55}.ws-bar i.up{color:var(--up,#1a7f37)}.ws-bar i.down{color:var(--down,#c0392b)}.ws-bar i.me{opacity:.9}
 .ws-say{margin:6px 0 0;font-size:13.5px}details.ws-more{margin-top:6px;border-top:1px solid var(--rule,#e5e5e5);padding-top:6px}details.ws-more>summary{cursor:pointer;font-size:13px;padding:6px 0}
-@media (max-width:700px){.ws-r{grid-template-columns:1fr auto;row-gap:2px}.ws-r .ws-bar{grid-column:1/-1;grid-row:2}.ws-r small{grid-column:1/-1}#dlx-td .td-t .td-top{display:none}}
+@media (max-width:700px){.ws-r{grid-template-columns:1fr auto;row-gap:2px}.ws-r .ws-bar{grid-column:1/-1;grid-row:2}.ws-r small{grid-column:1/-1}#dlx-td .td-t .td-top{display:none}#dlx-td .td-t th:nth-child(3),#dlx-td .td-t td:nth-child(3),#dlx-td .td-t th:nth-child(5),#dlx-td .td-t td:nth-child(5){display:none}#dlx-td .td-sp{display:block}#dlx-td .td-t td,#dlx-td .td-t th{padding:5px 3px}}
 </style>`);
 window.__gncTd = { day: p => ogbDay(p), all: tdAll, events: tdEvents, html: tdHTML, ws: wsHTML, log: tdLog };
 /*</EXEC>*/

@@ -8,7 +8,7 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 ## v3.9: Bugün, son 6 saat, sade What If
 
 - **Günlük kâr/zarar:** Yalnızca kendi piyasasının son seansına ait fiyatlar sayılır; piyasa ve tarih yazılır, fiyatı eski olan kalemler ayrıca listelenir. Günlük not, “Şu an” satırı ve kapanış zili aynı rakamı kullanır.
-- **Bugün ve son 6 saat:** Bugün ekranında her fonun günlük sonucu ile son 6 saatteki piyasa açılış ve kapanışları, kaydedilen işlemler, önemli uyarılar, veri güncellemesi ve büyük fiyat hareketleri saat sırasıyla görünür.
+- **Bugün ve son 6 saat:** Bugün ekranında günlük kâr/zarar ile fonların kuruluşundan bu yana kâr/zarar yan yana görünür; her fonun günlük ve kuruluştan beri sonucu ile son 6 saatteki piyasa açılış ve kapanışları, kaydedilen işlemler, önemli uyarılar, veri güncellemesi ve büyük fiyat hareketleri saat sırasıyla görünür.
 - **Sade What If:** Fon sayfasındaki What If sekmesi, fonu mevduat, dolar ve altınla tek kartta karşılaştırır (endeksler ayrıntılı bölümde kalır); grafik, senaryolar ve ayarlar “Ayrıntılı karşılaştırma” bölümündedir. Verisi eksik ya da başka bir satırla aynı olan senaryolar gösterilmez.
 - **Fon düzenleyici:** Açılışta görünen hayali küçük işlem ve “%100’ü aşıyor” uyarısı giderildi. Önizlemedeki her işlemin tarihi, fiyatı ve masrafı değiştirilebilir (tarih değişince fiyat o günün kapanışından gelir); “Hepsi için tek tarih” seçilebilir. Hedef yalnızca yüzde ile girilir; telefonda her kalemin altında alınacak veya satılacak adet yazar; ABD hisselerinin fiyatı $ işaretiyle gösterilir.
 
