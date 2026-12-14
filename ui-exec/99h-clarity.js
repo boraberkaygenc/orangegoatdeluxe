@@ -85,7 +85,7 @@ function clNow() { const sh = $('sheet'); if (!sh || !state.sheet || state.sheet
 // ---- 2. movements ----
 function clMovesHTML(p) { const rows = clRows(p); let m = '', out = '';
   for (const r of rows) { const mk = r.date.slice(0, 7); if (mk !== m) { m = mk; out += `<div class="cl-m">${esc(dlDate(mk + '-01').replace(/ \d+,/, ''))}</div>`; }
-    const k = CL_KIND[r.kind] || ['•', ''], amt = r.amountTRY != null ? r.amountTRY : null;
+    const k = CL_KIND[r.tfx ? 'tfx' : r.kind] || ['•', ''], amt = r.amountTRY != null ? r.amountTRY : null;
     out += `<div class="cl-r"><span class="cl-d">${dlDate(r.date).replace(/, \d{4}$/, '')}</span><span class="cl-i ${k[1]}">${k[0]}</span><span class="cl-t">${clSentence(p, r)}${r.note ? ` <small class="hint">· ${esc(r.note)}</small>` : ''}</span></div>`; }
   return `<div class="panel wide" id="og-moves" data-ftab="hist"><h2>${DL('Movements', 'Hareketler')} <span class="sub">${DL(`${rows.length} entries in plain words, newest first; newest first`, `${rows.length} kayıt sade cümlelerle, en yeni üstte`)}</span></h2>
     <div class="cl-list">${out || `<p class="hint">${DL('No movements yet.', 'Henüz hareket yok.')}</p>`}</div>

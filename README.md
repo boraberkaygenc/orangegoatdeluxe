@@ -5,6 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.10: Fonlar arası devir
+
+- **Başka fona devret:** Fon sayfasında (Özet sekmesindeki “Fonu düzenle” yanında ve İçerik ve İşlem sekmesinde) hisse, TL veya dolar nakit ve mevduat, yeni ya da mevcut başka bir fona devredilebilir. Hisse ve nakitte miktar seçilir; mevduat tamamıyla geçer.
+- **Değer ve tarih:** Devir, seçilen günün piyasa değeriyle yapılır (varsayılan bugün, fiyat o günün kapanışı). Eski fon o güne kadar kazandığını korur, diğer fon bu değerden başlar; iki fonun toplam değeri ve toplam kârı değişmez.
+- **Mevduat:** Kaynak fonda o güne kadarki faiziyle kapanır; hedef fonda aynı anapara, faiz, vade ve stopajla açılır, birikmiş faiz nakit olarak geçer. Vade sonunda iki fon birlikte mevduatın ödeyeceği tutarı tutar.
+- **Hareketler:** Devirler “⇄ devredildi / devirle geldi” diye görünür.
+
 ## v3.9: Bugün, son 6 saat, sade What If
 
 - **Günlük kâr/zarar:** Yalnızca kendi piyasasının son seansına ait fiyatlar sayılır; piyasa ve tarih yazılır, fiyatı eski olan kalemler ayrıca listelenir. Günlük not, “Şu an” satırı ve kapanış zili aynı rakamı kullanır.
