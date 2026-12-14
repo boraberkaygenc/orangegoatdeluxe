@@ -7,7 +7,7 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 ## v3.10: Fonlar arası devir
 
-- **Başka fona devret:** Fon sayfasında (Özet sekmesindeki “Fonu düzenle” yanında ve İçerik ve İşlem sekmesinde) hisse, TL veya dolar nakit ve mevduat, yeni ya da mevcut başka bir fona devredilebilir. Hisse ve nakitte miktar seçilir; mevduat tamamıyla geçer.
+- **Başka fona devret:** Fon sayfasının üstündeki işlem çubuğunda (Al, Sat, Değiştir’in altındaki satırın başında; İçerik ve İşlem sekmesinde işlem düğmelerinin yanında) hisse, TL veya dolar nakit ve mevduat, yeni ya da mevcut başka bir fona devredilebilir. Hisse ve nakitte miktar seçilir; mevduat tamamıyla geçer.
 - **Değer ve tarih:** Devir, seçilen günün piyasa değeriyle yapılır (varsayılan bugün, fiyat o günün kapanışı). Eski fon o güne kadar kazandığını korur, diğer fon bu değerden başlar; iki fonun toplam değeri ve toplam kârı değişmez.
 - **Mevduat:** Kaynak fonda o güne kadarki faiziyle kapanır; hedef fonda aynı anapara, faiz, vade ve stopajla açılır, birikmiş faiz nakit olarak geçer. Vade sonunda iki fon birlikte mevduatın ödeyeceği tutarı tutar.
 - **Hareketler:** Devirler “⇄ devredildi / devirle geldi” diye görünür.

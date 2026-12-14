@@ -228,7 +228,7 @@ window.__dlxSplash=function(p){if(p<mx)return;mx=p;var b=document.getElementById
 window.__dlxSplash(8);setTimeout(function(){window.__dlxSplash(30)},300);setTimeout(function(){window.__dlxSplash(55)},800);setTimeout(function(){window.__dlxSplash(100)},7000);
 sp.addEventListener('click',function(){MIN=0;window.__dlxSplash(100)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!done){MIN=0;window.__dlxSplash(100)}});})();</script>
 <header class="top">
-  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v6.31 · orangegoat v3.10 Executive Line · 2026-12-14</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
+  <span class="brand">GNC Terminal<small id="app-ver" title="Build date">v6.32 · orangegoat v3.10.1 Executive Line · 2026-12-14</small></span><span id="mkt-badges" class="mkt" aria-live="off"></span>
   <nav class="tabs" id="tabs">
     <button data-group="TODAY">Today<span class="k">F1</span></button>
     <button data-group="MARKETS">Markets<span class="k">F2</span></button>
@@ -14697,12 +14697,18 @@ try { CL_KIND.tfx = ['⇄', '']; } catch (e) { }
 function tfxBar() { const bar = $('dlx-ttbar'); if (!bar || bar.querySelector('[data-tfx-open]') || !state.sheet || state.sheet.type !== 'pkg') return; const p = state.packages.find(q => q.id === state.sheet.id); if (!p || p.status === 'closed') return;
   const u = bar.querySelector('[data-dlx-undo]'), h = `<button data-tfx-open="${esc(p.id)}" title="${esc(DL('Move shares, cash or a deposit to another fund, new or existing', 'Hisse, nakit veya mevduatı yeni ya da mevcut başka bir fona taşı'))}">⇄ ${DL('Transfer to another fund', 'Başka fona devret')}</button>`;
   if (u) u.insertAdjacentHTML('beforebegin', h); else bar.insertAdjacentHTML('beforeend', h);}
+// at the top of the fund page, on every tab (the user could not find it lower down, 2026-12-14)
+function tfxTop() { const sh = $('sheet'), grid = sh && sh.querySelector('.grid'); if (!grid || !state.sheet || state.sheet.type !== 'pkg') return; const p = state.packages.find(q => q.id === state.sheet.id); const old = $('tfx-top');
+  if (!p || p.status === 'closed') { if (old) old.remove(); return; } const qb = $('xf-qbar'); if (qb) { if (old) old.remove(); if (!qb.querySelector('[data-tfx-open]')) { const ss = qb.querySelector('[data-hr-open]'); (ss || qb).insertAdjacentHTML(ss ? 'beforebegin' : 'beforeend', `<button data-tfx-open="${esc(p.id)}" title="${esc(DL('Move shares, cash or a deposit to another fund, new or existing', 'Hisse, nakit veya mevduatı yeni ya da mevcut başka bir fona taşı'))}">⇄ ${DL('To another fund', 'Başka fona devret')}</button>`); } return; }
+  if (old && old.dataset.pid === p.id && old.nextElementSibling) return; if (old) old.remove();
+  const at = $('og-now') && $('og-now').parentElement === grid.parentElement ? $('og-now') : grid;
+  at.insertAdjacentHTML('beforebegin', `<div id="tfx-top" class="tfx-top" data-pid="${esc(p.id)}"><button class="primary" data-tfx-open="${esc(p.id)}">⇄ ${DL('Transfer to another fund', 'Başka fona devret')}</button><small>${DL('shares, cash or a deposit, to a new or an existing fund', 'hisse, nakit veya mevduatı yeni ya da mevcut bir fona')}</small></div>`); }
 function tfxBar2() { const fe = $('fe-open'); if (!fe || fe.querySelector('[data-tfx-open]') || !state.sheet || state.sheet.type !== 'pkg') return; const b = fe.querySelector('[data-fe-open]'); if (!b) return;
   b.insertAdjacentHTML('afterend', ` <button data-tfx-open="${esc(state.sheet.id)}">⇄ ${DL('Transfer to another fund', 'Başka fona devret')}</button>`); }
-{ const _rs = renderSheet; renderSheet = function () { const r = _rs.apply(this, arguments); setTimeout(() => { tfxBar(); tfxBar2(); }, 0); return r; }; }
-{ const _af = dlApplyFtabs; dlApplyFtabs = function () { const r = _af.apply(this, arguments); setTimeout(() => { tfxBar(); tfxBar2(); }, 40); return r; }; }
+{ const _rs = renderSheet; renderSheet = function () { const r = _rs.apply(this, arguments); setTimeout(() => { tfxBar(); tfxBar2(); tfxTop(); }, 0); return r; }; }
+{ const _af = dlApplyFtabs; dlApplyFtabs = function () { const r = _af.apply(this, arguments); setTimeout(() => { tfxBar(); tfxBar2(); tfxTop(); }, 80); return r; }; }
 document.head.insertAdjacentHTML('beforeend', `<style id="tfx-css">
-.tfx-f{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:8px 0 10px}.tfx-f select,.tfx-f input{max-width:360px}
+.tfx-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px}.tfx-top small{opacity:.75;font-size:12px}.tfx-f{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:8px 0 10px}.tfx-f select,.tfx-f input{max-width:360px}
 .tfx-t{width:100%;border-collapse:collapse;font-size:13px}.tfx-t th,.tfx-t td{padding:6px;border-bottom:1px solid var(--rule)}.tfx-t th{color:var(--muted);font-weight:500;font-size:11.5px}.tfx-t .l{text-align:left}.tfx-t small{opacity:.8}
 .tfx-amt{white-space:nowrap}.tfx-amt input{width:96px;text-align:right}.tfx-amt button{margin-left:4px;padding:3px 8px!important;font-size:12px}.tfx-no{opacity:.6}.tfx-why{display:block}.tfx-sum{margin:10px 0 0;font-size:13.5px}.tfx-whole{font-size:12px;opacity:.8}
 @media (max-width:700px){.tfx-f{grid-template-columns:1fr}.tfx-t thead{display:none}.tfx-t tr{display:grid;grid-template-columns:28px 1fr auto;align-items:center;border-bottom:1px solid var(--rule)}.tfx-t td{border:0!important;padding:4px 3px}.tfx-t td:nth-child(4){grid-column:3;grid-row:1}.tfx-t td.tfx-amt{grid-column:2/4;grid-row:2;text-align:left}.tfx-amt input{width:110px}}
