@@ -7,7 +7,7 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 ## v3.11: Büyük fonlar, Wall Street Expert, ayırt edici not
 
-- **Büyük fonlar:** Piyasalar › Büyük fonlar ekranı, tanınmış 20 ABD yöneticisinin (Berkshire Hathaway, Bridgewater, Pershing Square ve diğerleri) son SEC 13F bildirimine göre hangi şirketleri tuttuğunu gösterir: sizin ABD hisselerinizi kimlerin tuttuğu, en çok tutulan şirketler ve fon fon en büyük pozisyonlar. Bildirim çeyrek sonundan 45 gün içinde geldiği için bugünkü değil o tarihteki durumdur. Veri 3 günde bir güncellenir.
+- **Büyük fonlar:** Piyasalar › Büyük fonlar ekranı, tanınmış 18 ABD yöneticisinin (Berkshire Hathaway, Bridgewater, Pershing Square ve diğerleri) son SEC 13F bildirimine göre hangi şirketleri tuttuğunu gösterir: sizin ABD hisselerinizi kimlerin tuttuğu, en çok tutulan şirketler ve fon fon en büyük pozisyonlar. Bildirim çeyrek sonundan 45 gün içinde geldiği için bugünkü değil o tarihteki durumdur. Veri 3 günde bir güncellenir.
 - **Basit / Wall Street Expert:** Basit görünümde fon ekranında yalnızca temel bilgiler ve Al, Sat, Değiştir, Başka fona devret düğmeleri kalır; diğer işlemler “Diğer işlemler” altındadır. Wall Street Expert görünümü risk ve getiri masasını (Sharpe, Sortino, Calmar, VaR/CVaR, beta, Jensen alfa, bilgi oranı, yoğunlaşma ve diğerleri) ve büyük fonların çeyreklik alım satımlarını ekler.
 - **Not cetveli:** Her hisse ve fon için tek not: A+, A, A−, B+, B, B−, C+, C, C−, D, F. Eski veri, veri kapısı veya kaçınma kuralı notu sınırlar (yıldız ve neden görünür). Harf ve “Güçlü/Zayıf” kelimesi artık aynı kuraldan gelir.
 
