@@ -4,7 +4,7 @@
 // purpose: they hold the whole market. Sequential requests, about 6 per second, descriptive User-Agent (SEC fair-access policy).
 // Also runnable by hand: node tools/f13.mjs [out.json]
 import fs from 'node:fs';
-export const F13_VER = 3; // bump to refetch every filing once after a parser change
+export const F13_VER = 4; // bump to refetch every filing once after a parser change
 export const F13_FUNDS = [
   ['0001067983', 'Berkshire Hathaway', 'Warren Buffett'], ['0001350694', 'Bridgewater Associates', 'Ray Dalio'], ['0001336528', 'Pershing Square', 'Bill Ackman'],
 ['0001536411', 'Duquesne Family Office', 'Stanley Druckenmiller'], ['0001656456', 'Appaloosa', 'David Tepper'],
@@ -19,7 +19,7 @@ const errMsg = e => { const c = e && e.cause; return [e && e.message, c && (c.co
 // issuer names -> a comparable key: "ALPHABET INC CAP STK CL A" and "Alphabet Inc." both give "ALPHABET"
 const STOP = new Set(['INC', 'INCORPORATED', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'LTD', 'LIMITED', 'PLC', 'THE', 'SA', 'NV', 'N', 'V', 'AG', 'SE', 'LP', 'LLC', 'HLDGS', 'HOLDINGS', 'HOLDING', 'GROUP', 'GRP', 'DEL', 'NEW', 'COM', 'CL', 'CLASS', 'A', 'B', 'C', 'ORD', 'SHS', 'ADR', 'SPONSORED', 'SPON', 'ADS', 'REIT', 'TR', 'TRUST', 'INTL', 'INTERNATIONAL', 'CAP', 'STK', 'COMMON', 'STOCK', 'NPV', 'PAR']);
 const ABBR = { AMER: 'AMERICA', AMERN: 'AMERICAN', FINL: 'FINANCIAL', SVCS: 'SERVICES', SVC: 'SERVICE', MGMT: 'MANAGEMENT', TECHNOLOGIES: 'TECHNOLOGY', TECHS: 'TECHNOLOGY', PHARMACEUTICALS: 'PHARMA', PHARMACEUTICAL: 'PHARMA', SYS: 'SYSTEMS', COMMUNICATIONS: 'COMMUNICATION', COMMNS: 'COMMUNICATION', ENTMT: 'ENTERTAINMENT', INDS: 'INDUSTRIES', MFG: 'MANUFACTURING', BANCORPORATION: 'BANCORP', LABS: 'LABORATORIES', NATL: 'NATIONAL', RY: 'RAILWAY', PETE: 'PETROLEUM', MTRS: 'MOTORS', ELEC: 'ELECTRIC', PWR: 'POWER', CHEM: 'CHEMICAL', PPTYS: 'PROPERTIES', RLTY: 'REALTY', BK: 'BANK', SCIENTIFIC: 'SCIENTIFIC' };
-export const nameKey = s => String(s || '').toUpperCase().replace(/['’`]/g, '').replace(/&/g, ' ').replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).map(w => ABBR[w] || w).filter(w => w && !STOP.has(w) && w !== 'OF' && w !== 'AND').join(' ').trim();
+export const nameKey = s => String(s || '').toUpperCase().replace(/['’`]/g, '').replace(/&/g, ' ').replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).map(w => ABBR[w] || w).filter(w => w && !STOP.has(w) && w !== 'OF' && w !== 'AND' && !/^[A-Z]$/.test(w)).join(' ').trim();
 const tag = (b, t) => { const m = new RegExp(`<(?:\\w+:)?${t}>([\\s\\S]*?)</(?:\\w+:)?${t}>`, 'i').exec(b); return m ? m[1].trim() : ''; };
 export function parseInfoTable(xml, reportDate) {
   const rows = [], re = /<(?:\w+:)?infoTable>([\s\S]*?)<\/(?:\w+:)?infoTable>/gi; let m;
@@ -36,12 +36,13 @@ export async function f13Build({ prev = null, ua, log = console.log, funds = F13
   if (!force && prev && prev.v === F13_VER && prev.at && Date.now() - new Date(prev.at) < maxAgeDays * 864e5 && (prev.funds || []).length) { log(`13F: kept (${prev.funds.length} funds, ${prev.at.slice(0, 10)})`); return prev; }
   const H = { 'User-Agent': ua || 'GNC Terminal personal research contact@example.com', 'Accept-Encoding': 'gzip, deflate' };
   let last = 0; const get = async (url, kind = 'json') => { const w = 170 - (Date.now() - last); if (w > 0) await sleep(w); last = Date.now(); const r = await fetch(url, { headers: H, signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url.replace(/^https:\/\/[^/]+/, '')); return kind === 'json' ? r.json() : r.text(); };
-  // ticker of each SEC registrant, found by its name (13F lists names and CUSIPs, not tickers)
-  const tick = new Map(); try { const j = await get('https://www.sec.gov/files/company_tickers.json'); for (const v of Object.values(j || {})) { const k = nameKey(v.title); if (k && !tick.has(k)) tick.set(k, String(v.ticker).toUpperCase()); } } catch (e) { log('13F: company_tickers ' + errMsg(e)); }
+  // ticker of each SEC registrant, found by its name (13F lists names and CUSIPs, not tickers); state suffixes go: "MOODYS CORP /DE/" -> MOODYS
+  const tick = new Map(); try { const j = await get('https://www.sec.gov/files/company_tickers.json'); for (const v of Object.values(j || {})) { const k = nameKey(String(v.title || '').replace(/\s*\/.*$/, '')); if (k && !tick.has(k)) tick.set(k, String(v.ticker).toUpperCase()); } } catch (e) { log('13F: company_tickers ' + errMsg(e)); }
   // abbreviations ("CANADIAN NATL RY" for "Canadian National Railway"): same first word, same number of words, every other word an ordered subset of letters
   const sub = (t, c) => { if (t[0] !== c[0] || t.length < 3) return t === c; let i = 0; for (const ch of c) if (ch === t[i]) i++; return i === t.length; };
   const byFirst = new Map(); for (const [k, t] of tick) { const w = k.split(' '); (byFirst.get(w[0]) || byFirst.set(w[0], []).get(w[0])).push([w, t]); }
-  const tickOf = nm => { const k = nameKey(nm); if (!k) return null; if (tick.has(k)) return tick.get(k); const w = k.split(' ');
+  const bag = new Map(); for (const [k, t] of tick) { const b = k.split(' ').sort().join(' '); if (!bag.has(b)) bag.set(b, t); } // "DISNEY WALT" = "WALT DISNEY"
+  const tickOf = nm => { const k = nameKey(nm); if (!k) return null; if (tick.has(k)) return tick.get(k); const w = k.split(' '), b = bag.get(w.slice().sort().join(' ')); if (b) return b;
     const c = (byFirst.get(w[0]) || []).filter(([cw]) => cw.length === w.length && w.every((x, i) => i === 0 || sub(x, cw[i]))); if (c.length === 1) return c[0][1];
     for (let n = w.length - 1; n >= 1; n--) { const t = tick.get(w.slice(0, n).join(' ')); if (t && n >= Math.min(2, w.length)) return t; } return null; };
   const out = { v: F13_VER, at: new Date().toISOString(), src: 'SEC EDGAR Form 13F-HR', funds: [], errors: [] }, old = new Map(((prev && prev.funds) || []).map(f => [f.cik, f]));
