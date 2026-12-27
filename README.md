@@ -5,6 +5,11 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.12: Lot bazında maliyet
+
+- **Lotlar (FIFO):** Fon sayfasının İçerik ve İşlem sekmesinde her hissenin alış lotları görünür: alış tarihi, adet, fiyat, maliyet, bugünkü değer ve kazanç. Satışta en eski lot önce çıkar; vergi dairesi de böyle hesaplar. Wall Street Expert görünümünde ortalama maliyetle fark, geçmiş satışların FIFO kazancı ve ABD lotlarında bugün satılsa vergiye esas kazanç (Yİ-ÜFE endeksli) de gösterilir.
+- **Vergi yardımcısı:** Yıllık kazanç hesabı aynı lot motorunu kullanır; satıştan sonra yapılan alışlar artık yanlışlıkla büyütülmez.
+
 ## v3.11: Büyük fonlar, Wall Street Expert, ayırt edici not
 
 - **Büyük fonlar:** Piyasalar › Büyük fonlar ekranı, tanınmış 18 ABD yöneticisinin (Berkshire Hathaway, Bridgewater, Pershing Square ve diğerleri) son SEC 13F bildirimine göre hangi şirketleri tuttuğunu gösterir: sizin ABD hisselerinizi kimlerin tuttuğu, en çok tutulan şirketler ve fon fon en büyük pozisyonlar. Bildirim çeyrek sonundan 45 gün içinde geldiği için bugünkü değil o tarihteki durumdur. Veri 3 günde bir güncellenir.
