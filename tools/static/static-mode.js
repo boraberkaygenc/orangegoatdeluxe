@@ -118,10 +118,11 @@
   window.claude = { use: async n => ({ db, downloads, mcp, user: { id: async () => 'local', isOwner: () => true } })[n] || null };
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register(BASE + 'sw.js').catch(() => { }));
   /* ---- v2.40 · a new version is noticed: on opening, the page reloads itself once onto the new version; later, a strip offers it ---- */
-  const myVer = () => { const m = (document.getElementById('app-ver') || {}).textContent || document.body.textContent.slice(0, 4000); const x = /orangegoat v(\d+\.\d+) (?:Deluxe|Executive Line)/.exec(m || ''); return x ? x[1] : null; };
+  const myVer = () => { const m = (document.getElementById('app-ver') || {}).textContent || document.body.textContent.slice(0, 4000); const x = /orangegoat v(\d+(?:\.\d+)+) (?:Deluxe|Executive Line)/.exec(m || ''); return x ? x[1] : null; };
+  const verCmp = (a, b) => { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < Math.max(A.length, B.length); i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return d; } return 0; }; // 3.10.1 > 3.2 (parseFloat read 3.10 as 3.1)
   const tr = () => { try { const l = localStorage.getItem('dlx_lang'); if (l) return l === 'tr'; } catch (e) { } return document.documentElement.lang === 'tr' || /^tr/i.test(navigator.language || ''); };
   async function freshen(v) { try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) { } try { await fetch(BASE + 'index.html', { cache: 'reload' }); await fetch(BASE, { cache: 'reload' }); } catch (e) { } try { sessionStorage.setItem('dlx_upd', v); } catch (e) { } location.reload(); }
-  async function checkVer(atStart) { const mine = myVer(); if (!mine) return; const st = await fetch(BASE + 'data/stamp.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null); const v = st && st.ver; if (!v || v === mine || parseFloat(v) < parseFloat(mine)) return;
+  async function checkVer(atStart) { const mine = myVer(); if (!mine) return; const st = await fetch(BASE + 'data/stamp.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null); const v = st && st.ver; if (!v || v === mine || verCmp(v, mine) < 0) return;
     let done = null; try { done = sessionStorage.getItem('dlx_upd'); } catch (e) { }
     if (atStart && done !== v) return freshen(v);
     if (document.getElementById('dlx-upd')) return; const b = document.createElement('div'); b.id = 'dlx-upd'; b.setAttribute('role', 'status');

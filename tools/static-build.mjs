@@ -91,7 +91,7 @@ try {
       if (ics.length) { const m = ics.reduce((a, b) => a + b, 0) / ics.length, sd = Math.sqrt(ics.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, ics.length - 1)); test.res.push({ h, market: mk ? 'US' : 'BIST', n: ics.length, ic: +m.toFixed(3), t: ics.length > 1 && sd ? +(m / (sd / Math.sqrt(ics.length))).toFixed(2) : null }); } }
     fs.writeFileSync(path.join(SITE, 'data', 'fundtest.json'), JSON.stringify(test)); } catch (e) { notes.push('fundamentals log: ' + e.message); }
   // a tiny file the open page polls; it downloads view.json again only when this changes
-  const appVer = ((fs.readFileSync(path.join(DIR, 'public', 'index.html'), 'utf8').match(/orangegoat v(\d+\.\d+) (?:Deluxe|Executive Line)/) || [])[1]) || null; // the page compares it with its own version
+  const appVer = ((fs.readFileSync(path.join(DIR, 'public', 'index.html'), 'utf8').match(/orangegoat v(\d+(?:\.\d+)+) (?:Deluxe|Executive Line)/) || [])[1]) || null; // the page compares it with its own version
   fs.writeFileSync(path.join(SITE, 'data', 'stamp.json'), JSON.stringify({ generatedAt: payload.generatedAt, nextRun: payload.nextRun, ver: appVer }));
   fs.writeFileSync(path.join(SITE, 'data', 'series.json'), JSON.stringify({ generatedAt: payload.generatedAt, series }));
   // weekly closes since 2015, one small file per symbol (data/long/<SYM>.json), loaded only when a fund's history player or crisis cards ask for it
@@ -102,6 +102,11 @@ try {
         const w = [...m.values()]; if (w.length > 52) { fs.writeFileSync(path.join(LD, f), JSON.stringify({ s: s.symbol, w })); n++; } } catch (e) { } } }
     log(`long history: ${n} symbols (weekly closes since 2015)`); }
   { const fh = await j('/api/fundhist').catch(() => ({ fh: {} })); fs.writeFileSync(path.join(SITE, 'data', 'fund.json'), JSON.stringify({ generatedAt: payload.generatedAt, fh: fh.fh || {} })); log(`fund.json: ${Object.keys(fh.fh || {}).length} companies`); }
+  // 452 · what the big funds hold (SEC 13F, quarterly): refreshed at most every 3 days, kept in data/f13.json between runs
+  try { const { f13Build } = await import('./f13.mjs'); const FP = path.join(DIR, 'data', 'f13.json'); let prev = null; try { prev = JSON.parse(fs.readFileSync(FP, 'utf8')); } catch (e) { }
+    const r = await f13Build({ prev, ua: cfg.edgarUserAgent, log, deadline: Date.now() + 5 * 60000 });
+    if (r && (r.funds || []).length) { if (r !== prev) fs.writeFileSync(FP, JSON.stringify(r)); fs.writeFileSync(path.join(SITE, 'data', 'f13.json'), JSON.stringify(r)); log(`13F: ${r.funds.length} funds published${r.errors.length ? ', errors: ' + r.errors.join(' | ').slice(0, 300) : ''}`); }
+    else fs.writeFileSync(path.join(SITE, 'data', 'f13.json'), JSON.stringify(prev || { at: null, funds: [], errors: (r && r.errors) || [] })); } catch (e) { notes.push('13F: ' + e.message); try { fs.copyFileSync(path.join(DIR, 'data', 'f13.json'), path.join(SITE, 'data', 'f13.json')); } catch (e2) { fs.writeFileSync(path.join(SITE, 'data', 'f13.json'), JSON.stringify({ at: null, funds: [], errors: [e.message] })); } }
   fs.copyFileSync(path.join(DIR, 'tools', 'static', 'static-mode.js'), path.join(SITE, 'static-mode.js'));
   fs.copyFileSync(path.join(DIR, 'tools', 'static', 'sw.js'), path.join(SITE, 'sw.js'));
   const man = JSON.parse(fs.readFileSync(path.join(DIR, 'public', 'manifest.webmanifest'), 'utf8')); man.name = 'orangegoat Executive Line'; man.short_name = 'orangegoat'; man.id = './'; man.start_url = './'; man.scope = './';
