@@ -5,6 +5,10 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.13.1: Ekstre bırakma düzeltmesi
+
+- **Ekstreler doğru okuyucuya gider:** Housekeeping açıkken sayfanın herhangi bir yerine bırakılan veya yapıştırılan PDF ve fotoğraflar Ekstre oku’ya gider. Önceden ekran görüntüsü okuyucusu dosyayı önce alıyor ve taranmış PDF’lerde “no text in the PDF (scanned image?)” diyordu.
+
 ## v3.13: Housekeeping
 
 - **Housekeeping Deck:** Tüm varlıklar tek, düzenlenebilir listede: banka hesapları, vadeli hesaplar, döviz, hisseler ve fonlardaki varlıklar. Liste kalem kalem, fon bazlı, tür bazlı veya kurum bazlı gösterilir. Her hücre yerinde değiştirilir (Enter alttaki satıra, Tab yandaki hücreye geçer); çoklu seçimle fona taşıma, tür veya kurum değiştirme, toplamdan çıkarma ve silme yapılır; her değişiklik geri alınabilir (Ctrl+Z, Ctrl+Shift+Z).
