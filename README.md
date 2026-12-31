@@ -5,6 +5,13 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.13: Housekeeping
+
+- **Housekeeping Deck:** Tüm varlıklar tek, düzenlenebilir listede: banka hesapları, vadeli hesaplar, döviz, hisseler ve fonlardaki varlıklar. Liste kalem kalem, fon bazlı, tür bazlı veya kurum bazlı gösterilir. Her hücre yerinde değiştirilir (Enter alttaki satıra, Tab yandaki hücreye geçer); çoklu seçimle fona taşıma, tür veya kurum değiştirme, toplamdan çıkarma ve silme yapılır; her değişiklik geri alınabilir (Ctrl+Z, Ctrl+Shift+Z).
+- **Ekstre oku:** Banka ekstreleri (taranmış veya indirilmiş PDF, fotoğraf) bu cihazda okunur; dosya hiçbir yere gönderilmez ve saklanmaz. Banka, hesabın son haneleri, döviz, bakiye, vadeli hesabın faizi ve vadesi, hisse varlıkları (kod, adet, ortalama maliyet) okunur; her kalem kaydetmeden önce düzeltilebilir. İmza sirküleri gibi sayfalar atlanır.
+- **Vadesiz TL:** Vadesiz TL hesapları kendi Sub deck’inde elle girilir; ekstrede görülen bakiye yalnızca ipucu olarak gösterilir.
+- **Vadeli hesaplar:** Bugüne kadar işleyen faiz stopaj düşülerek hesaplanır; vadesi yaklaşan hesaplar listelenir, vadesi dolan hesap faiziyle tek tıkla yenilenir.
+
 ## v3.12: Lot bazında maliyet
 
 - **Lotlar (FIFO):** Fon sayfasının İçerik ve İşlem sekmesinde her hissenin alış lotları görünür: alış tarihi, adet, fiyat, maliyet, bugünkü değer ve kazanç. Satışta en eski lot önce çıkar; vergi dairesi de böyle hesaplar. Wall Street Expert görünümünde ortalama maliyetle fark, geçmiş satışların FIFO kazancı ve ABD lotlarında bugün satılsa vergiye esas kazanç (Yİ-ÜFE endeksli) de gösterilir.
