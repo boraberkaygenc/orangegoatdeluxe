@@ -5,6 +5,12 @@ stres testi, raporlar. İnternet adresinden açılır, tarayıcıdan **uygulama 
 
 **Adres:** https://boraberkaygenc.github.io/orangegoatdeluxe/
 
+## v3.14: Hesap numaraları, sirküler okunmaz
+
+- **Hesap numaraları:** Ekstreden tam IBAN ve bankanın hesap numarası okunur. IBAN'ın denetim haneleri (mod 97) kontrol edilir; tutmayan IBAN “kontrol edin” diye işaretlenir. Numaralar Varlıklar'da kalemin altında ve ayrıntı satırında (Kopyala düğmesiyle), Vadesiz TL tablosunda ve Ekstre oku önizlemesinde görünür ve düzenlenebilir. Aynı IBAN'lı kalem yeniden okunduğunda yeni kalem açılmaz, mevcut kalem güncellenir.
+- **Raporlarda:** Varlıklar'daki “Hesap raporu” banka, IBAN, hesap no, bakiye ve TL değerini yazdırılabilir bir sayfada verir. Raporlar ekranına “Hesaplar ve varlıklar (Housekeeping)” bölümü eklendi; aylık ve muhasebeci şablonlarında hazır gelir. CSV dışa aktarımı IBAN ve hesap no sütunlarını içerir.
+- **Sirküler ve resmî evrak okunmaz:** İmza sirküleri, noter ve sicil gazetesi sayfaları, sözleşmeler, aydınlatma metinleri ve vekâletnameler tanınmak için yalnızca sayfanın üst kısmına kısaca bakılarak atlanır; sayfanın geri kalanı okunmaz ve hiçbir metni saklanmaz.
+
 ## v3.13.1: Ekstre bırakma düzeltmesi
 
 - **Ekstreler doğru okuyucuya gider:** Housekeeping açıkken sayfanın herhangi bir yerine bırakılan veya yapıştırılan PDF ve fotoğraflar Ekstre oku’ya gider. Önceden ekran görüntüsü okuyucusu dosyayı önce alıyor ve taranmış PDF’lerde “no text in the PDF (scanned image?)” diyordu.
